@@ -10,7 +10,6 @@ export const metadata = {
 export default function LoginPage() {
     return (
         <main style={{ padding: 24, fontFamily: "sans-serif"}}>
-            <TopBar />
             <NavBar />
             <h1>Main Section (Dynamic)</h1>
             <BottomBar />
