@@ -1,13 +1,12 @@
-/* Login page */
-import TopBar from "../components/TopBar";
-import BottomBar from "../components/BottomBar";
-import NavBar from "../components/NavBar";
+/* Settings page */
+import BottomBar from "../../../components/BottomBar";
+import NavBar from "../../../components/NavBar";
 
 export const metadata = {
-    title: "Login | TripTribe",
+    title: "Settings | TripTribe",
 };
 
-export default function LoginPage() {
+export default function SettingsPage() {
     return (
         <main style={{ padding: 24, fontFamily: "sans-serif"}}>
             <NavBar />
