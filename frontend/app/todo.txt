@@ -1,0 +1,15 @@
+For TSX
+    1. Complete Base TSX for the following pages
+        a. emergencies
+        b. friends
+        c. search
+        d. settings
+        e. trips
+    
+    2. Complete dynamic TSX for the following pages
+        a. emergencies
+        b. friends
+        c. home
+        d. search
+        e. settings
+        f. trips

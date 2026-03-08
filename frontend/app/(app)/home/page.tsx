@@ -1,17 +1,21 @@
 /* Login page */
-import BottomBar from "../../../components/BottomBar";
-import NavBar from "../../../components/NavBar";
 
 export const metadata = {
     title: "Login | TripTribe",
 };
 
-export default function LoginPage() {
+export default function HomePage() {
     return (
-        <main style={{ padding: 24, fontFamily: "sans-serif"}}>
-            <NavBar />
-            <h1>Main Section (Dynamic)</h1>
-            <BottomBar />
+        <main>
+            <h1>Welcome home, name</h1>
+            <div className="dashboardContainer">
+                <h3>Featured Trip</h3>
+                <div className="nextTripSummary"></div>
+                <h3>Unanswered Polls</h3>
+                <div className="pollSummary"></div>
+                <h3>Friend Requests</h3>
+                <div className="friendRequestSummary"></div>
+            </div>
         </main>
     )
 }
