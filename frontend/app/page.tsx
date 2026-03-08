@@ -1,3 +1,8 @@
+/* Main Page - First Entry */
+import Link from "next/link";
+import TopBar from "./components/TopBar";
+import BottomBar from "./components/BottomBar";
+
 export default async function Home() {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://backend:8000";
   let health: any = null;
@@ -12,9 +17,25 @@ export default async function Home() {
 
   return (
     <main style={{ padding: 24, fontFamily: "sans-serif" }}>
-      <h1>TripTribe</h1>
-      <p>Skeleton is running.</p>
-      <pre>{JSON.stringify(health, null, 2)}</pre>
+      {/* Includes a top bar, 2 buttons and a buttom bar*/}
+      <TopBar />
+
+      <div className="entryButtons">
+        <div className="loginButton">
+          <Link href="/login">
+            <img src="FIX"/>
+            <h2>Login Here</h2>
+          </Link>
+        </div>
+        <div className="signUpButton">
+        <Link href="/signup">
+            <img src="FIX"/>
+            <h2>Sign Up Now</h2>
+          </Link>
+        </div>
+      </div>
+
+      <BottomBar />
     </main>
   );
 }
