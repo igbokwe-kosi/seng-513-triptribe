@@ -1,17 +1,16 @@
 /* Search page */
-import BottomBar from "../../../components/BottomBar";
-import NavBar from "../../../components/NavBar";
-
 export const metadata = {
     title: "Search | TripTribe",
 };
 
 export default function SearchPage() {
     return (
-        <main style={{ padding: 24, fontFamily: "sans-serif"}}>
-            <NavBar />
-            <h1>Main Section (Dynamic)</h1>
-            <BottomBar />
+        <main>
+            <h1>Search For Ideas</h1>
+            <label htmlFor="activitySearchBar">Search</label>
+            <input id="activitySearchBar" name="activitySearchBar" type="text" defaultValue="Type Country Name Here..."/>
+            <button type="submit">Search</button>
+            <h1>Dynamic Database Return Here</h1>
         </main>
     )
 }

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function NavBar() {
     return (
       <nav className="navBar">
@@ -7,24 +9,24 @@ export default function NavBar() {
         </div>
   
         <ul className="navLinks">
-          <li>
-            <a href="/home">Home</a>
-          </li>
-          <li>
-            <a href="/trips">All Trips</a>
-          </li>
-          <li>
-            <a href="/friends">Friends</a>
-          </li>
-          <li>
-            <a href="/emergencies">Emergencies</a>
-          </li>
-          <li>
-            <a href="/search">Search</a>
-          </li>
-          <li>
-            <a href="/settings">Settings</a>
-          </li>
+          <p>
+            <Link href="/home">Home</Link>
+          </p>
+          <p>
+            <Link href="/trips">All Trips</Link>
+          </p>
+          <p>
+            <Link href="/friends">Friends</Link>
+          </p>
+          <p>
+            <Link href="/emergencies">Emergencies</Link>
+          </p>
+          <p>
+            <Link href="/search">Search</Link>
+          </p>
+          <p>
+            <Link href="/settings">Settings</Link>
+          </p>
         </ul>
       </nav>
     );
