@@ -7,7 +7,11 @@ export const metadata = {
 export default function EmergenciesPage() {
     return (
         <main>
-            <h1>Main Section (Dynamic)</h1>
+            <h1>Search For Emergency Information</h1>
+            <label htmlFor="emergencySearchBar">Search</label>
+            <input id="emergencySearchBar" name="emergencySearchBar" type="text" defaultValue="Type Country Name Here..."/>
+            <button type="submit">Search</button>
+            <h1>Dynamic Database Return Here</h1>
         </main>
     )
 }

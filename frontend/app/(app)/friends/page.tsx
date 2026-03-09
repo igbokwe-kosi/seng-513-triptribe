@@ -6,6 +6,7 @@ export const metadata = {
 export default function FriendsPage() {
     return (
         <main>
+            <h1>Your Friends</h1>
             <h1>Main Section (Dynamic)</h1>
         </main>
     )

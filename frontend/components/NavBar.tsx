@@ -9,24 +9,24 @@ export default function NavBar() {
         </div>
   
         <ul className="navLinks">
-          <li>
+          <p>
             <Link href="/home">Home</Link>
-          </li>
-          <li>
+          </p>
+          <p>
             <Link href="/trips">All Trips</Link>
-          </li>
-          <li>
+          </p>
+          <p>
             <Link href="/friends">Friends</Link>
-          </li>
-          <li>
+          </p>
+          <p>
             <Link href="/emergencies">Emergencies</Link>
-          </li>
-          <li>
+          </p>
+          <p>
             <Link href="/search">Search</Link>
-          </li>
-          <li>
+          </p>
+          <p>
             <Link href="/settings">Settings</Link>
-          </li>
+          </p>
         </ul>
       </nav>
     );
