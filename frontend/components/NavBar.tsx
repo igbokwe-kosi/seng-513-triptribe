@@ -5,7 +5,7 @@ export default function NavBar() {
       <nav className="navBar">
         <div className="navLogo">
           <img src="/logo.png" alt="TripTribe Logo" />
-          <h1>TripTribe</h1>
+          <h3>TripTribe</h3>
         </div>
   
         <ul className="navLinks">
