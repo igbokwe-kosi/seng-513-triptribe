@@ -5,9 +5,9 @@ export const metadata = {
 
 export default function FriendsPage() {
     return (
-        <main>
+        <main className="friendsContainer">
             <h1>Your Friends</h1>
-            <h1>Main Section (Dynamic)</h1>
+            <h1 className="friendsContainerList">Main Section (Dynamic)</h1>
         </main>
     )
 }

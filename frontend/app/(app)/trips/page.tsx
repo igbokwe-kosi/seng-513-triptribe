@@ -5,9 +5,9 @@ export const metadata = {
 
 export default function SettingsPage() {
     return (
-        <main>
+        <main className="tripsContainer">
             <h1>See All Of Your Trips</h1>
-            <h1>Main Section (Dynamic)</h1>
+            <h1 className="tripsContainerList">Main Section (Dynamic)</h1>
         </main>
     )
 }

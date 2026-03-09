@@ -1,17 +1,6 @@
 For CSS
-    1. All CSS for the following pages
-        a. login
-        b. signup
-        c. home
-        d. aboutus
-        e. contactus
-        f. emergencies
-        g. friends
-        h. home
-        i. search
-        j. settings
-        k. trips
-        
+    1. CSS Upgrade All Pages
+
 For TSX
     1. Complete dynamic TSX for the following pages
         a. emergencies
@@ -20,3 +9,7 @@ For TSX
         d. search
         e. settings
         f. trips
+
+For Database
+    1. Design Schema
+    2. Begin Creating Database

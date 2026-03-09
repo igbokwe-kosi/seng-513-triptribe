@@ -6,7 +6,7 @@ export const metadata = {
 
 export default function HomePage() {
     return (
-        <main>
+        <main className="pageContainer">
             <h1>Welcome home, name</h1>
             <div className="dashboardContainer">
                 <h3>Featured Trip</h3>

@@ -27,6 +27,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Basic Tags CSS*/
+a {
+  color: black;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  color:#3e59e0;
+}
+
 /* Components CSS*/
 
 .bottomBar {
@@ -35,21 +46,30 @@ body {
   justify-content: space-between;
   padding: 1rem 2rem;
   background-color: #01FFFF;
-  color:white;
-  text-shadow: 
-    -1px -1px 0 #000,
-     1px -1px 0 #000,
-    -1px  1px 0 #000,
-     1px  1px 0 #000;
+  color:black;
   box-shadow:
    -1px -1px 0 #000,
     1px -1px 0 #000,
    -1px  1px 0 #000,
     1px  1px 0 #000;
+  height:15vh;
 }
 
-.bottomBar Link {
-  color: white;
+.bottomBar h3 {
+  padding: 1rem;
+}
+
+.navBar {
+  background-color: #01FFFF;
+  display:flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.navBar p {
+  display:inline;
+  padding: 1rem;
+  justify-content: right;
 }
 
 /* (auth) Pages CSS*/
@@ -57,11 +77,24 @@ body {
 .loginContainer {
   display: flex;
   align-items: center;
-  padding: 1rem;
+  height:85vh;
+}
+
+.signupContainer {
+  align-items: center;
+  display:flex;
+  width:50%;
+  height:85vh;
 }
 
 .loginForm {
   padding: 1rem;
+  width:50%;
+}
+
+.signupForm {
+  padding: 1rem;
+  width:50%;
 }
 
 label {
@@ -71,4 +104,130 @@ label {
 
 input {
   margin-bottom: 0.5rem
+}
+
+img {
+  width:50%;
+}
+
+/* (app) Pages */
+
+.pageContainer {
+  padding:1rem;
+}
+
+/* Home Page */
+
+.dashboardContainer {
+  display:block;
+  padding:1rem;
+  justify-items: center;
+}
+
+/* All Trips Page */
+
+.tripsContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.tripsContainerList {
+  width:100%;
+  display:flex;
+  justify-content: center;
+}
+
+/* Friends Page */
+
+.friendsContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.friendsContainerList {
+  width:100%;
+  display:flex;
+  justify-content: center;
+}
+
+/* Emergencies Page */
+
+.emergenciesContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.emergenciesResult {
+  width:100%;
+  display:flex;
+  justify-content: center;
+}
+
+/* Search Page */
+
+.searchContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.searchResult {
+  width:100%;
+  display:flex;
+  justify-content: center;
+}
+
+/* Settings Page */
+
+.settingsContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.settings {
+  width:100%;
+  justify-items: center;
+}
+
+.preferences {
+  width:100%;
+  justify-items: center;
+}
+
+.disclaimer {
+  width:100%;
+  justify-items: center;
+}
+
+.settingButton {
+  display:block;
+}
+
+
+/* About Us Page */
+
+.aboutUsContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.aboutUsContainer h1 {
+  text-align: center;
+}
+
+/* Contact Us Page */
+
+.contactUsContainer {
+  padding:1rem;
+  display:block;
+  width:100%
+}
+
+.contactUsText {
+  text-align: center;
 }
