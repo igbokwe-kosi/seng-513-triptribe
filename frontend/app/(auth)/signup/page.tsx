@@ -15,6 +15,10 @@ export default function SignupPage() {
                     <input id="username" type="text" required/>
                 </div>
                 <div>
+                    <label htmlFor="email">Email</label>
+                    <input id="email" type="text" required/>
+                </div>
+                <div>
                     <label htmlFor="password">Password</label>
                     <input id="password" type="password" required/>
                 </div>
@@ -25,6 +29,7 @@ export default function SignupPage() {
                 <Link href="/home" className="loginButton">Sign Up</Link>
             </form>
             <h3>Already have an account?<Link href="/login">Log in here.</Link></h3>
+            <img src="FIX"/>
         </div>
     )
 }

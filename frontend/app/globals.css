@@ -12,15 +12,63 @@ body { font-family: sans-serif; margin: 0; padding: 0; }
   --font-mono: var(--font-geist-mono);
 }
 
+/*
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
 }
+*/
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Components CSS*/
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background-color: #01FFFF;
+  color:white;
+  text-shadow: 
+    -1px -1px 0 #000,
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000;
+  box-shadow:
+   -1px -1px 0 #000,
+    1px -1px 0 #000,
+   -1px  1px 0 #000,
+    1px  1px 0 #000;
+}
+
+.bottomBar Link {
+  color: white;
+}
+
+/* (auth) Pages CSS*/
+
+.loginContainer {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+}
+
+.loginForm {
+  padding: 1rem;
+}
+
+label {
+  display:block;
+  margin-bottom: 0.5rem;
+}
+
+input {
+  margin-bottom: 0.5rem
 }

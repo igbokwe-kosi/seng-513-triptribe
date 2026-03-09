@@ -1,3 +1,17 @@
+For CSS
+    1. All CSS for the following pages
+        a. login
+        b. signup
+        c. home
+        d. aboutus
+        e. contactus
+        f. emergencies
+        g. friends
+        h. home
+        i. search
+        j. settings
+        k. trips
+        
 For TSX
     1. Complete dynamic TSX for the following pages
         a. emergencies
