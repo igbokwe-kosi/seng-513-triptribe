@@ -1,0 +1,458 @@
+[
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Saudi Arabia",
+            "code": "SAU",
+            "safety_info_locations": "Riyadh, Jeddah, Dammam, Mecca, Medina – urban areas are generally safe but crowded pilgrimage sites have higher risks.",
+            "safety_info_precautions": "Respect local customs and laws, avoid political protests, secure valuables, and monitor official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "United Arab Emirates",
+            "code": "ARE",
+            "safety_info_locations": "Dubai, Abu Dhabi, Sharjah – low violent crime, some petty theft possible.",
+            "safety_info_precautions": "Follow local laws, secure valuables, monitor regional security alerts."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Qatar",
+            "code": "QAT",
+            "safety_info_locations": "Doha and urban areas are generally safe; public demonstrations rare but possible.",
+            "safety_info_precautions": "Stay alert to regional advisories and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Kuwait",
+            "code": "KWT",
+            "safety_info_locations": "Kuwait City – low crime in urban areas, avoid political protests.",
+            "safety_info_precautions": "Secure personal items, stay updated on travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Bahrain",
+            "code": "BHR",
+            "safety_info_locations": "Manama – generally safe, but political demonstrations occur occasionally.",
+            "safety_info_precautions": "Avoid protests, follow official guidance, secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Oman",
+            "code": "OMN",
+            "safety_info_locations": "Muscat and other main cities – low risk; border areas near Yemen have higher security concerns.",
+            "safety_info_precautions": "Avoid border regions, secure valuables, follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Yemen",
+            "code": "YEM",
+            "safety_info_locations": "Nationwide – extremely high risk due to ongoing conflict.",
+            "safety_info_precautions": "Travel is strongly discouraged. Evacuate if already in-country and follow embassy instructions."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Israel",
+            "code": "ISR",
+            "safety_info_locations": "Tel Aviv, Jerusalem – mixed security conditions; Gaza Strip extremely unsafe.",
+            "safety_info_precautions": "Avoid conflict zones, follow official guidance, register with embassy if traveling."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Palestine",
+            "code": "PSE",
+            "safety_info_locations": "West Bank – variable security; Gaza Strip – extremely high risk.",
+            "safety_info_precautions": "Avoid high-risk zones, follow local advisories, coordinate with embassies."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Lebanon",
+            "code": "LBN",
+            "safety_info_locations": "Beirut and major cities – political unrest, demonstrations, crime possible.",
+            "safety_info_precautions": "Avoid protests, monitor advisories, secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Jordan",
+            "code": "JOR",
+            "safety_info_locations": "Amman, Petra, Aqaba – generally safe; border regions near Syria/Iraq higher risk.",
+            "safety_info_precautions": "Avoid remote border areas, monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Syria",
+            "code": "SYR",
+            "safety_info_locations": "Nationwide – extremely high risk due to ongoing conflict.",
+            "safety_info_precautions": "Travel is strongly discouraged. Evacuate if in-country."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Iraq",
+            "code": "IRQ",
+            "safety_info_locations": "Baghdad and border areas – high risk due to terrorism and conflict.",
+            "safety_info_precautions": "Avoid travel outside secure zones, follow official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Azerbaijan",
+            "code": "AZE",
+            "safety_info_locations": "Baku – generally safe; border areas near Nagorno-Karabakh higher risk.",
+            "safety_info_precautions": "Avoid disputed regions, secure valuables, monitor regional advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Iran",
+            "code": "IRN",
+            "safety_info_sources": "Dial 110 for police or 115 for medical emergencies. Embassies and local authorities can provide guidance.",
+            "safety_info_locations": "Tehran, Isfahan, Shiraz, and other major cities are popular with tourists and generally safe, though political demonstrations can occur. Crime against foreigners is uncommon but petty theft can occur in crowded bazaars and transit hubs.",
+            "safety_info_precautions": "Respect local laws and cultural norms (especially dress codes), avoid political protests, keep valuables secure, avoid photographing sensitive infrastructure, and monitor official travel advisories." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Kazakhstan",
+            "code": "KAZ",
+            "safety_info_sources": "Dial 102 for police or 103 for medical emergencies. Embassies and local authorities can assist.",
+            "safety_info_locations": "Nur‑Sultan (Astana), Almaty, and other urban centers are generally safe with low violent crime. Petty theft can occur in crowded areas and at transport hubs. Urban road traffic can be a safety concern.",
+            "safety_info_precautions": "Use reputable transport services, secure valuables in crowded areas, follow local guidance around protests or demonstrations, and monitor travel advisories." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Kyrgyzstan",
+            "code": "KGZ",
+            "safety_info_sources": "Dial 102 for police or 103 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Bishkek, Osh and popular mountain or trekking regions are typical destinations, but petty crime like pickpocketing can occur. Some political demonstrations have happened historically.",
+            "safety_info_precautions": "Avoid large crowds or protests, secure valuables, be cautious in dimly‑lit areas at night, follow local guidance, and stay updated on current advisories. Central Asia overall can be subject to sudden political or police actions." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tajikistan",
+            "code": "TJK",
+            "safety_info_sources": "Dial 102 for police or 105 for medical emergencies. Embassies and local authorities can assist.",
+            "safety_info_locations": "Dushanbe and other major cities are common for visitors; certain border and remote regions (especially near Afghanistan) have higher security advisories.",
+            "safety_info_precautions": "Avoid border areas near Afghanistan, secure valuables, remain aware that seismic activity and landslides can occur, and follow official travel advisories." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Turkmenistan",
+            "code": "TKM",
+            "safety_info_sources": "Dial 102 for police or 103 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Ashgabat and other urban centers are relatively safe with low violent crime, though social restrictions are strict.",
+            "safety_info_precautions": "Respect local laws and regulations (including restrictions on public behavior), secure valuables, and be aware that services and communications may be restricted compared to other destinations." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Uzbekistan",
+            "code": "UZB",
+            "safety_info_sources": "Dial 102 for police or 103 for medical emergencies. Embassies and tourist offices can assist.",
+            "safety_info_locations": "Tashkent, Samarkand, Bukhara, Khiva and other Silk Road cities are popular tourist destinations. Petty crime can occur in crowded areas such as bazaars or transport terminals.",
+            "safety_info_precautions": "Secure valuables, use licensed taxis, avoid walking alone at night, check restrictions on photography near government or infrastructure sites, and stay updated on travel advisories." 
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "India",
+            "code": "IND",
+            "safety_info_sources": "Dial 100 for police or 102 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Major cities like Delhi, Mumbai, Bengaluru, Chennai, and tourist regions (Rajasthan, Kerala, Goa) are generally safe, though petty theft, scams, and occasional protests occur.",
+            "safety_info_precautions": "Avoid large protests, be cautious with valuables, follow local advice on transport and traffic, avoid traveling at night in remote areas, and check official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Pakistan",
+            "code": "PAK",
+            "safety_info_sources": "Dial 15 for police or 115 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Major urban centers (Karachi, Lahore, Islamabad) have security risks. Northern tourist regions (Gilgit-Baltistan) are more frequented by tourists but check current advisories.",
+            "safety_info_precautions": "Avoid areas near the Afghan border, remain cautious of protests, secure valuables, follow official travel advisories, and register with your embassy if traveling in higher-risk areas."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Afghanistan",
+            "code": "AFG",
+            "safety_info_sources": "Dial 119 for police or 112 for emergencies. Embassy guidance is essential.",
+            "safety_info_locations": "Most of the country is currently considered high-risk due to political instability, armed conflict, and terrorism.",
+            "safety_info_precautions": "Travel is strongly discouraged. Follow all official travel advisories, avoid all non-essential travel, and coordinate closely with embassies or international organizations."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Nepal",
+            "code": "NPL",
+            "safety_info_sources": "Dial 100 for police or 102 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Kathmandu, Pokhara, Chitwan, and trekking regions like Everest or Annapurna are popular with tourists. Petty crime occurs in crowded urban areas.",
+            "safety_info_precautions": "Be cautious with valuables, follow trekking regulations, hire reputable guides, monitor weather and landslide risks, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Bhutan",
+            "code": "BTN",
+            "safety_info_sources": "Dial 113 for police or 110 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Thimphu, Paro, and other urban centers are generally safe. The country has very low crime rates.",
+            "safety_info_precautions": "Respect local cultural and religious norms, register with your hotel for trekking permits, and follow official travel advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Bangladesh",
+            "code": "BGD",
+            "safety_info_sources": "Dial 999 for police or 199 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Dhaka, Chittagong, and other urban centers experience petty crime. Rural and coastal areas are subject to flooding and cyclone risks.",
+            "safety_info_precautions": "Avoid political demonstrations, secure valuables, monitor weather and flood alerts, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Sri Lanka",
+            "code": "LKA",
+            "safety_info_sources": "Dial 119 for police or 110 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Colombo, Kandy, Galle, and tourist areas are generally safe, though petty theft occurs. Certain northern and eastern regions may have occasional unrest.",
+            "safety_info_precautions": "Avoid areas with civil unrest, secure valuables, use licensed transport, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Maldives",
+            "code": "MDV",
+            "safety_info_sources": "Dial 119 for police or 102 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Tourist resort islands are generally very safe. Male’ (capital) has typical city petty crime risks.",
+            "safety_info_precautions": "Respect local laws, especially regarding alcohol and public behavior, secure valuables, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "China",
+            "code": "CHN",
+            "safety_info_sources": "Dial 110 for police or 120 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Major cities like Beijing, Shanghai, Guangzhou, and tourist regions (Xi’an, Guilin, Chengdu) are generally safe. Petty theft and scams exist, particularly in crowded tourist areas.",
+            "safety_info_precautions": "Carry ID at all times, avoid political demonstrations, be cautious with valuables, follow local laws, and check official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Hong Kong SAR",
+            "code": "HKG",
+            "safety_info_sources": "Dial 999 for police or 112 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Urban areas including Central, Kowloon, and tourist districts are generally safe. Protests may occur periodically.",
+            "safety_info_precautions": "Avoid large protests, secure valuables, follow local laws, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Macau SAR",
+            "code": "MAC",
+            "safety_info_sources": "Dial 999 for police or 110 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Tourist and casino areas are generally safe, though petty theft can occur.",
+            "safety_info_precautions": "Follow local laws, protect valuables, avoid gambling beyond your limits, and check official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Mongolia",
+            "code": "MNG",
+            "safety_info_sources": "Dial 102 for police or 103 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Ulaanbaatar is the largest city with typical urban crime risks. Rural areas are generally safe but can be remote.",
+            "safety_info_precautions": "Travel with sufficient supplies, monitor weather and road conditions, secure valuables, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Taiwan",
+            "code": "TWN",
+            "safety_info_sources": "Dial 110 for police or 119 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Taipei, Kaohsiung, Taichung, and tourist areas are generally very safe. Petty theft is rare but possible in crowded areas.",
+            "safety_info_precautions": "Carry ID, follow local laws, avoid political demonstrations, and monitor weather advisories for typhoon season."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Japan",
+            "code": "JPN",
+            "safety_info_sources": "Dial 110 for police or 119 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Major cities (Tokyo, Osaka, Kyoto) and tourist areas are very safe. Natural hazards like earthquakes and typhoons exist.",
+            "safety_info_precautions": "Follow local disaster protocols, secure valuables, respect local laws and customs, and monitor official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "South Korea",
+            "code": "KOR",
+            "safety_info_sources": "Dial 112 for police or 119 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Seoul, Busan, Incheon, and tourist regions are generally safe. Petty crime is uncommon.",
+            "safety_info_precautions": "Follow local laws, avoid political demonstrations, secure valuables, and monitor official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "North Korea",
+            "code": "PRK",
+            "safety_info_sources": "Dialing may not be accessible for foreigners. Embassy contact is essential.",
+            "safety_info_locations": "All travel is highly restricted and tightly controlled by the government. Unauthorized movement is dangerous.",
+            "safety_info_precautions": "Travel is only possible with official guided tours. Follow all government rules strictly. Non-compliance can have severe consequences."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Myanmar",
+            "code": "MMR",
+            "safety_info_sources": "Dial 199 for police or 192 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Urban centers like Yangon and Mandalay are moderately safe. Conflict zones in border regions are dangerous.",
+            "safety_info_precautions": "Avoid conflict areas, follow local laws, monitor travel advisories, and register with your embassy if traveling."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Thailand",
+            "code": "THA",
+            "safety_info_sources": "Dial 191 for police or 1669 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Bangkok, Chiang Mai, Phuket, and tourist areas are generally safe. Petty crime occurs in crowded tourist spots.",
+            "safety_info_precautions": "Secure valuables, avoid political demonstrations, follow local laws, and check official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Laos",
+            "code": "LAO",
+            "safety_info_sources": "Dial 119 for police or 150 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Vientiane, Luang Prabang, and tourist areas are safe. Rural travel can be remote with limited services.",
+            "safety_info_precautions": "Travel with sufficient supplies, monitor road and weather conditions, and follow local laws."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Cambodia",
+            "code": "KHM",
+            "safety_info_sources": "Dial 117 for police or 119 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Phnom Penh, Siem Reap, and tourist areas are moderately safe. Petty theft and scams are common in tourist zones.",
+            "safety_info_precautions": "Protect valuables, avoid remote areas at night, follow local laws, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Vietnam",
+            "code": "VNM",
+            "safety_info_sources": "Dial 113 for police or 115 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Hanoi, Ho Chi Minh City, Da Nang, and tourist areas are generally safe. Petty theft occurs in crowded areas.",
+            "safety_info_precautions": "Keep valuables secure, avoid political demonstrations, follow local laws, and check official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Malaysia",
+            "code": "MYS",
+            "safety_info_sources": "Dial 999 for police or 991 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Kuala Lumpur, Penang, Johor Bahru, and tourist areas are generally safe. Petty crime exists in crowded spots.",
+            "safety_info_precautions": "Protect valuables, avoid political gatherings, follow local laws, and check travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Singapore",
+            "code": "SGP",
+            "safety_info_sources": "Dial 999 for police or 995 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "All urban and tourist areas are very safe. Violent crime is extremely rare.",
+            "safety_info_precautions": "Follow local laws strictly (fines are common for minor offenses), secure valuables, and monitor official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Brunei",
+            "code": "BRN",
+            "safety_info_sources": "Dial 993 for police or 991 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Bandar Seri Begawan and tourist zones are safe. Crime is very low.",
+            "safety_info_precautions": "Follow local laws, respect local customs, protect valuables, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Philippines",
+            "code": "PHL",
+            "safety_info_sources": "Dial 911 for police or 117 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Manila, Cebu, and tourist areas are moderately safe. Some regions, especially in Mindanao, have conflict and high crime rates.",
+            "safety_info_precautions": "Avoid conflict areas, secure valuables, follow local laws, monitor travel advisories, and register with your embassy."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Timor-Leste",
+            "code": "TLS",
+            "safety_info_sources": "Dial 112 for police or medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Dili and main tourist areas are generally safe. Rural areas may be remote with limited infrastructure.",
+            "safety_info_precautions": "Travel with sufficient supplies, follow local laws, monitor road and weather conditions, and check travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Indonesia",
+            "code": "IDN",
+            "safety_info_sources": "Dial 112 for emergencies (police, medical, fire). Embassies can assist.",
+            "safety_info_locations": "Jakarta, Bali, Yogyakarta, and main tourist areas are generally safe. Some regions, especially in Papua and parts of Sulawesi, may have security risks or natural hazards.",
+            "safety_info_precautions": "Avoid conflict-prone areas, secure valuables, follow local laws, monitor travel advisories, and be aware of natural hazards like earthquakes and volcanic activity."
+        }
+    }
+]

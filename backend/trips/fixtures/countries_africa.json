@@ -1,0 +1,552 @@
+[
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Mauritania",
+            "code": "MRT",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Contact local tourist offices or embassies for guidance.",
+            "safety_info_locations": "Nouakchott and other urban centers can have petty crime. Remote desert regions pose security risks due to banditry and political instability.",
+            "safety_info_precautions": "Avoid isolated desert areas, secure valuables, travel with reputable guides, and monitor official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Mali",
+            "code": "MLI",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Tourist offices and embassies can provide guidance.",
+            "safety_info_locations": "Bamako city center has higher crime rates. Northern Mali, including Gao, Kidal, and Timbuktu, is a high-risk conflict zone.",
+            "safety_info_precautions": "Avoid northern regions, stay in secure accommodations, do not travel alone in urban areas at night, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Niger",
+            "code": "NER",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Contact tourist offices or embassies for guidance.",
+            "safety_info_locations": "Niamey is generally safer but petty crime exists. Northern and eastern regions are high-risk due to terrorism and banditry.",
+            "safety_info_precautions": "Avoid travel to high-risk areas, remain alert in urban centers, secure valuables, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Chad",
+            "code": "TCD",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies can provide additional support.",
+            "safety_info_locations": "N'Djamena and other major cities have higher crime. Northern Chad is considered unstable due to rebel activity.",
+            "safety_info_precautions": "Avoid northern regions, travel with guides in urban areas, secure valuables, and monitor local security advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Algeria",
+            "code": "DZA",
+            "safety_info_sources": "Dial 17 for police or 14 for medical emergencies. Tourist offices and embassies can provide guidance.",
+            "safety_info_locations": "Algiers and Oran have petty crime. Southern desert regions and border areas with Mali and Libya are high-risk due to terrorism and banditry.",
+            "safety_info_precautions": "Avoid high-risk regions, secure valuables, travel with trusted guides, and follow official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tunisia",
+            "code": "TUN",
+            "safety_info_sources": "Dial 197 for police or 190 for medical emergencies. Tourist offices and embassies can assist.",
+            "safety_info_locations": "Tunis city center, Sousse, and popular tourist beaches are generally safe but watch for petty theft. Border regions with Libya are high-risk.",
+            "safety_info_precautions": "Stay alert in crowded areas, secure valuables, avoid border areas, and monitor local travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Morocco",
+            "code": "MAR",
+            "safety_info_sources": "Dial 19 for police or 150 for medical emergencies. Tourist offices can assist.",
+            "safety_info_locations": "Casablanca, Marrakesh medina, and Fez medina have petty theft risks. Remote southern desert regions near borders may have security concerns.",
+            "safety_info_precautions": "Keep valuables secure, avoid poorly lit streets at night, and travel with reputable guides in remote areas."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Egypt",
+            "code": "EGY",
+            "safety_info_sources": "Dial 122 for police or 123 for medical emergencies. Tourist police and embassies can provide guidance.",
+            "safety_info_locations": "Cairo, Alexandria, and tourist sites like Giza Pyramids can have petty crime. Sinai Peninsula and border areas with Libya and Sudan are high-risk.",
+            "safety_info_precautions": "Avoid isolated areas, stay in well-secured accommodations, be vigilant in crowded tourist spots, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Libya",
+            "code": "LBY",
+            "safety_info_sources": "Dial 197 for police or 190 for medical emergencies. Contact your embassy for assistance.",
+            "safety_info_locations": "Tripoli and Benghazi have militia activity. The entire country is high-risk due to ongoing conflict and kidnapping threats.",
+            "safety_info_precautions": "Avoid all non-essential travel, do not travel alone, and follow embassy security advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Sudan",
+            "code": "SDN",
+            "safety_info_sources": "Dial 999 for police or 122 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Khartoum city center has petty crime. Darfur, South Kordofan, and Blue Nile regions are conflict zones.",
+            "safety_info_precautions": "Avoid conflict zones, travel only with authorized security arrangements, and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Eritrea",
+            "code": "ERI",
+            "safety_info_sources": "Dial 113 for police or 115 for medical emergencies. Embassies can provide support.",
+            "safety_info_locations": "Asmara is generally safe, but travel outside urban centers is restricted and border areas with Ethiopia, Djibouti, and Sudan can be dangerous.",
+            "safety_info_precautions": "Avoid border regions, secure valuables, travel with permission and guidance, and monitor local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Djibouti",
+            "code": "DJI",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Tourist offices and embassies can assist.",
+            "safety_info_locations": "Djibouti City is relatively safe but petty crime occurs. Border regions with Eritrea and Somalia are high-risk.",
+            "safety_info_precautions": "Avoid border areas, secure valuables, stay alert in urban centers, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Ethiopia",
+            "code": "ETH",
+            "safety_info_sources": "Dial 991 for police or 939 for medical emergencies. Tourist offices and embassies can provide guidance.",
+            "safety_info_locations": "Addis Ababa and Gondar are generally safe but petty crime occurs. Tigray, Somali, and Afar regions are conflict zones.",
+            "safety_info_precautions": "Avoid conflict areas, secure valuables, travel with reputable guides, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Somalia",
+            "code": "SOM",
+            "safety_info_sources": "Dial 888 for police or medical assistance if available. Contact your embassy for guidance.",
+            "safety_info_locations": "The entire country is high-risk due to terrorism, piracy, and civil conflict. Mogadishu and regional centers experience violent crime.",
+            "safety_info_precautions": "Avoid all non-essential travel, do not travel alone, and follow embassy security instructions."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "South Sudan",
+            "code": "SSD",
+            "safety_info_sources": "Dial 999 for police or 991 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Juba and other urban centers are unsafe due to civil unrest. Most of the country has conflict and humanitarian risks.",
+            "safety_info_precautions": "Avoid all travel except with authorized organizations, secure valuables, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Kenya",
+            "code": "KEN",
+            "safety_info_sources": "Dial 999 for police or 911 for medical emergencies. Tourist police and embassies can assist.",
+            "safety_info_locations": "Nairobi and Mombasa have petty and violent crime in some neighborhoods. Northern regions near the Somali border are high-risk due to terrorism.",
+            "safety_info_precautions": "Avoid high-risk areas, travel in groups, secure valuables, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Uganda",
+            "code": "UGA",
+            "safety_info_sources": "Dial 112 for police or 991 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Kampala city center may have petty crime. Northern regions near South Sudan border have security risks.",
+            "safety_info_precautions": "Secure valuables, avoid travel to conflict areas, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tanzania",
+            "code": "TZA",
+            "safety_info_sources": "Dial 112 for police or 114 for medical emergencies. Tourist offices and embassies can assist.",
+            "safety_info_locations": "Dar es Salaam, Zanzibar City, and Arusha have petty crime in urban areas. Northern and western border regions have occasional security concerns.",
+            "safety_info_precautions": "Secure valuables, avoid poorly lit streets, and follow guidance from local authorities."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Rwanda",
+            "code": "RWA",
+            "safety_info_sources": "Dial 112 for police or 114 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Kigali city center is generally safe. Rural areas are safe with standard precautions.",
+            "safety_info_precautions": "Keep valuables secure, remain aware in crowded areas, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Burundi",
+            "code": "BDI",
+            "safety_info_sources": "Dial 112 for police or 114 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Bujumbura and major towns may experience petty crime. Some rural areas have political unrest risks.",
+            "safety_info_precautions": "Avoid demonstrations, secure valuables, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Gambia",
+            "code": "GMB",
+            "safety_info_sources": "Dial 117 for police or 999 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Banjul and tourist areas are generally safe but petty crime occurs. Some rural areas may have security concerns.",
+            "safety_info_precautions": "Secure valuables, avoid poorly lit streets, and travel with reputable guides if exploring rural areas."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Guinea-Bissau",
+            "code": "GNB",
+            "safety_info_sources": "Dial 117 for police or 112 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Bissau has petty crime. Border regions can be unsafe due to smuggling or banditry.",
+            "safety_info_precautions": "Avoid remote border areas, remain alert in urban centers, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Guinea",
+            "code": "GIN",
+            "safety_info_sources": "Dial 117 for police or 112 for medical emergencies. Tourist offices can assist.",
+            "safety_info_locations": "Conakry and other urban centers may have petty crime. Some border and rural regions are unstable.",
+            "safety_info_precautions": "Stay vigilant in cities, avoid conflict-prone areas, and monitor official travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Sierra Leone",
+            "code": "SLE",
+            "safety_info_sources": "Dial 999 for police or 911 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Freetown has petty crime, especially in crowded markets. Rural areas may have limited security.",
+            "safety_info_precautions": "Avoid poorly lit streets, secure valuables, and follow local advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Liberia",
+            "code": "LBR",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Monrovia may experience petty and violent crime. Border areas with Sierra Leone are sometimes unstable.",
+            "safety_info_precautions": "Avoid conflict-prone areas, secure valuables, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Ivory Coast",
+            "code": "CIV",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies and tourist offices can assist.",
+            "safety_info_locations": "Abidjan has petty crime and occasional civil unrest. Northern regions may have occasional security incidents.",
+            "safety_info_precautions": "Stay alert in cities, avoid demonstrations, and follow local and embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Ghana",
+            "code": "GHA",
+            "safety_info_sources": "Dial 191 for police or 193 for medical emergencies. Tourist offices and embassies can assist.",
+            "safety_info_locations": "Accra and Kumasi may have petty crime, including pickpocketing. Coastal tourist areas are generally safer.",
+            "safety_info_precautions": "Stay vigilant in crowded areas, secure valuables, and avoid isolated locations at night."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Togo",
+            "code": "TGO",
+            "safety_info_sources": "Dial 117 for police or 118 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Lomé and other urban centers may have petty crime. Border regions require caution.",
+            "safety_info_precautions": "Travel with awareness in cities, secure valuables, and avoid demonstrations."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Benin",
+            "code": "BEN",
+            "safety_info_sources": "Dial 17 for police or 18 for medical emergencies. Embassies and tourist offices can provide guidance.",
+            "safety_info_locations": "Cotonou has petty crime, especially in markets. Northern border areas may be unstable.",
+            "safety_info_precautions": "Avoid poorly lit areas at night, stay vigilant in urban centers, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Burkina Faso",
+            "code": "BFA",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Ouagadougou has petty crime. Northern and eastern regions are high-risk due to terrorism.",
+            "safety_info_precautions": "Avoid travel to high-risk regions, secure valuables, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Nigeria",
+            "code": "NGA",
+            "safety_info_sources": "Dial 112 for police or 911 for medical emergencies. Embassies provide support.",
+            "safety_info_locations": "Lagos, Abuja, and other major cities have petty and violent crime. Northeast region is high-risk due to Boko Haram insurgency.",
+            "safety_info_precautions": "Avoid conflict zones, remain vigilant in cities, secure valuables, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Senegal",
+            "code": "SEN",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Tourist offices and embassies can provide guidance.",
+            "safety_info_locations": "Dakar has petty crime in crowded areas. Border regions near Mali can be unstable.",
+            "safety_info_precautions": "Avoid isolated areas, stay vigilant in urban centers, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Cameroon",
+            "code": "CMR",
+            "safety_info_sources": "Dial 117 for police or 118 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Yaoundé and Douala have petty crime. Anglophone regions and border areas with Nigeria and Central African Republic are prone to unrest.",
+            "safety_info_precautions": "Avoid conflict zones, travel with reputable guides, secure valuables, and monitor official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Central African Republic",
+            "code": "CAF",
+            "safety_info_sources": "Dial 117 for police or 118 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Bangui and major towns have security risks. Most rural areas are high-risk due to armed groups.",
+            "safety_info_precautions": "Avoid all non-essential travel, travel only with authorized security, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Republic of the Congo",
+            "code": "COG",
+            "safety_info_sources": "Dial 117 for police or 118 for medical emergencies. Embassies provide support.",
+            "safety_info_locations": "Brazzaville and Pointe-Noire are generally safe but petty crime occurs. Some remote areas are less secure.",
+            "safety_info_precautions": "Stay alert in cities, avoid isolated areas, and follow local and embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Democratic Republic of the Congo",
+            "code": "COD",
+            "safety_info_sources": "Dial 112 for police or 111 for medical emergencies. Embassies provide support.",
+            "safety_info_locations": "Kinshasa and Lubumbashi have petty crime, but eastern regions like North Kivu, South Kivu, and Ituri are conflict zones.",
+            "safety_info_precautions": "Avoid eastern provinces, travel only with authorized security or guides, secure valuables, and follow travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Gabon",
+            "code": "GAB",
+            "safety_info_sources": "Dial 117 for police or 118 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Libreville has petty crime. Rural areas are generally safe but can be isolated.",
+            "safety_info_precautions": "Secure valuables, avoid poorly lit areas, and travel with reputable guides if exploring remote regions."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Equatorial Guinea",
+            "code": "GNQ",
+            "safety_info_sources": "Dial 112 for police or 110 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Malabo and Bata are generally safe but petty crime exists. Rural regions may lack security services.",
+            "safety_info_precautions": "Stay alert in urban centers, secure valuables, and travel with local guidance in remote areas."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Sao Tome and Principe",
+            "code": "STP",
+            "safety_info_sources": "Dial 112 for police or 110 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Sao Tome city is generally safe. Island is peaceful but small-scale petty crime can occur.",
+            "safety_info_precautions": "Maintain normal urban precautions, secure valuables, and avoid isolated areas at night."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Angola",
+            "code": "AGO",
+            "safety_info_sources": "Dial 113 for police or 118 for medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Luanda has petty crime and some violent crime. Border regions and rural areas may have landmines from past conflicts.",
+            "safety_info_precautions": "Avoid isolated areas, secure valuables, travel with trusted guides, and monitor embassy advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Zambia",
+            "code": "ZMB",
+            "safety_info_sources": "Dial 999 for police or 991 for medical emergencies. Tourist offices and embassies can assist.",
+            "safety_info_locations": "Lusaka and major towns have petty crime. Border regions may experience occasional banditry.",
+            "safety_info_precautions": "Stay alert in urban centers, avoid poorly lit areas, travel in groups in rural regions, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Zimbabwe",
+            "code": "ZWE",
+            "safety_info_sources": "Dial 999 for police or 911 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Harare and Bulawayo may experience petty crime. Political demonstrations can become unsafe.",
+            "safety_info_precautions": "Avoid protests, secure valuables, stay aware in urban areas, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Botswana",
+            "code": "BWA",
+            "safety_info_sources": "Dial 999 for police or 997 for medical emergencies. Embassies and tourist offices can guide.",
+            "safety_info_locations": "Gaborone and tourist areas are generally safe. Rural regions may have limited services.",
+            "safety_info_precautions": "Secure valuables, remain aware of surroundings, and follow guidance from local authorities."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Namibia",
+            "code": "NAM",
+            "safety_info_sources": "Dial 10111 for police or 112 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Windhoek and major towns have petty crime. Desert regions are remote and can be hazardous.",
+            "safety_info_precautions": "Avoid traveling alone in remote areas, secure valuables, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "South Africa",
+            "code": "ZAF",
+            "safety_info_sources": "Dial 10111 for police or 112 for medical emergencies. Embassies and tourist offices provide guidance.",
+            "safety_info_locations": "Johannesburg, Cape Town, Durban, and Pretoria have areas of high crime. Rural and border areas may have security concerns.",
+            "safety_info_precautions": "Avoid high-crime neighborhoods, travel in groups, secure valuables, use reputable transportation, and monitor official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Lesotho",
+            "code": "LSO",
+            "safety_info_sources": "Dial 999 for police or 977 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Maseru and other towns have petty crime. Rural areas are generally safe but can be isolated.",
+            "safety_info_precautions": "Secure valuables, remain alert in urban areas, avoid traveling alone at night, and follow local advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Eswatini",
+            "code": "SWZ",
+            "safety_info_sources": "Dial 999 for police or 911 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Mbabane and Manzini have petty crime. Rural areas are generally safe.",
+            "safety_info_precautions": "Remain aware in urban centers, secure valuables, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Mozambique",
+            "code": "MOZ",
+            "safety_info_sources": "Dial 112 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Maputo and major towns have petty crime. Northern provinces may experience insurgency and banditry.",
+            "safety_info_precautions": "Avoid high-risk northern areas, secure valuables, travel in groups, and follow embassy advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Malawi",
+            "code": "MWI",
+            "safety_info_sources": "Dial 997 for police or 991 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Lilongwe and Blantyre have petty crime. Rural areas are generally safe with standard precautions.",
+            "safety_info_precautions": "Secure valuables, avoid isolated areas at night, and follow guidance from local authorities."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Madagascar",
+            "code": "MDG",
+            "safety_info_sources": "Dial 117 for police or 15 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Antananarivo has petty crime. Rural areas may have limited security and healthcare access.",
+            "safety_info_precautions": "Secure valuables, avoid traveling alone at night, use reputable guides, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Seychelles",
+            "code": "SYC",
+            "safety_info_sources": "Dial 999 for police or 999 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Victoria and main islands are generally safe. Petty theft can occur in tourist areas.",
+            "safety_info_precautions": "Secure valuables, avoid isolated beaches at night, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Mauritius",
+            "code": "MUS",
+            "safety_info_sources": "Dial 999 for police or 999 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Port Louis and tourist areas are generally safe. Petty crime exists in crowded areas.",
+            "safety_info_precautions": "Keep valuables secure, avoid poorly lit streets at night, and follow local safety advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Comoros",
+            "code": "COM",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Moroni and main islands are generally safe. Petty crime occurs in urban areas.",
+            "safety_info_precautions": "Stay vigilant in urban centers, secure valuables, avoid isolated areas at night, and follow embassy guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Cape Verde",
+            "code": "CPV",
+            "safety_info_sources": "Dial 131 for police or 132 for medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Praia and major islands are generally safe. Petty crime may occur in crowded areas.",
+            "safety_info_precautions": "Keep valuables secure, avoid poorly lit streets, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Western Sahara",
+            "code": "ESH",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Contact local authorities or embassies for guidance.",
+            "safety_info_locations": "Laayoune and other towns under Moroccan control are relatively safe. Eastern desert regions are sparsely populated and can be hazardous.",
+            "safety_info_precautions": "Western Sahara is a disputed territory claimed by Morocco and the Sahrawi Arab Democratic Republic. Avoid traveling to remote areas, secure valuables, and monitor official advisories carefully."
+        }
+    }
+]
