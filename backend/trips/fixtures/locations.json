@@ -1,0 +1,3866 @@
+[
+    {
+      "model": "trips.location",
+      "pk": 1,
+      "fields": {
+        "name": "Borobudur",
+        "slug": "borobudur",
+        "country_code": 1,
+        "description": "Borobudur is the largest Buddhist temple in the world, located in Central Java, Indonesia. It was constructed in the 9th century during the Sailendra dynasty and is recognized as a UNESCO World Heritage site. The monument consists of multiple stone terraces adorned with intricate relief panels and hundreds of Buddha statues, forming a vast and carefully designed architectural structure.",
+        "activities": "Visitors are encouraged to walk the temple grounds and examine the detailed carvings and reliefs that depict Buddhist teachings and Javanese life of the period. Each level of the monument offers a different perspective, providing an opportunity to appreciate both the artistry and the layout of the temple. Many scholars and travelers suggest visiting at sunrise, when the soft morning light illuminates the stone reliefs and offers a tranquil atmosphere for reflection.",
+        "reason_to_visit": "Borobudur is significant both historically and culturally, representing an exceptional example of Buddhist architecture and Indonesian craftsmanship. The site is valued for its architectural sophistication, its detailed sculptural reliefs, and its spiritual significance as a place of pilgrimage. Observing the temple allows one to understand the religious, artistic, and societal values of Java during the 9th century, making it a notable destination for both study and appreciation of world heritage."
+      }
+    },
+    {
+    "model": "trips.location",
+    "pk": 2,
+    "fields": {
+        "name": "Banff National Park",
+        "slug": "banff-national-park",
+        "country_code": "CAN",
+        "description": "Banff National Park is Canada's oldest national park, located in the Rocky Mountains of Alberta. Established in 1885, the park is known for its dramatic mountain landscapes, turquoise glacial lakes, and extensive wilderness areas. It forms part of the Canadian Rocky Mountain Parks UNESCO World Heritage Site and attracts visitors from around the world for its natural beauty and outdoor recreation opportunities.",
+        "activities": "Visitors can hike mountain trails, canoe on Lake Louise or Moraine Lake, observe wildlife such as elk and mountain goats, and explore scenic drives like the Icefields Parkway. In winter the area offers skiing, snowshoeing, and ice skating on frozen lakes. The town of Banff also provides museums, restaurants, and access to hot springs.",
+        "reason_to_visit": "Banff represents one of the most visually striking landscapes in North America. The park’s combination of alpine scenery, accessible wilderness, and well-developed visitor infrastructure makes it an ideal location to experience the Canadian Rockies and observe the region’s natural ecosystems."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 3,
+    "fields": {
+        "name": "Niagara Falls",
+        "slug": "niagara-falls",
+        "country_code": "CAN",
+        "description": "Niagara Falls is a group of powerful waterfalls located on the Niagara River along the border between Canada and the United States. The falls consist primarily of the Horseshoe Falls on the Canadian side and the American Falls on the U.S. side. Together they represent one of the most famous natural attractions in North America and have been a popular travel destination since the 19th century.",
+        "activities": "Visitors commonly walk along the observation promenades, take boat tours that approach the base of the falls, and explore nearby viewpoints that provide panoramic perspectives. The surrounding area also includes parks, walking trails, and historical sites related to the development of hydroelectric power in the region.",
+        "reason_to_visit": "Niagara Falls is notable for both its scale and its accessibility. The immense volume of water flowing over the falls creates a dramatic and memorable natural spectacle, making it one of the most recognizable and frequently visited landmarks in North America."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 4,
+    "fields": {
+        "name": "Old Quebec",
+        "slug": "old-quebec",
+        "country_code": "CAN",
+        "description": "Old Quebec is the historic district of Quebec City and one of the best-preserved colonial settlements in North America. Established by French settlers in the early 17th century, the district is surrounded by fortified walls and contains numerous historic buildings, narrow streets, and significant landmarks. It is recognized as a UNESCO World Heritage Site for its cultural and architectural importance.",
+        "activities": "Visitors can walk through historic streets lined with stone buildings, visit landmarks such as the Château Frontenac and the Citadel, and explore museums and cultural institutions. Seasonal festivals, markets, and public squares also provide opportunities to experience the city’s French-Canadian heritage.",
+        "reason_to_visit": "Old Quebec offers a rare opportunity to observe a fortified colonial city that retains much of its original character. Its architecture, cultural traditions, and historical significance make it an important location for understanding the development of French civilization in North America."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 5,
+    "fields": {
+        "name": "Yellowstone National Park",
+        "slug": "yellowstone-national-park",
+        "country_code": "USA",
+        "description": "Yellowstone National Park, located primarily in Wyoming, is widely recognized as the first national park in the world, established in 1872. The park sits atop a large volcanic system and is known for its geothermal features, including geysers, hot springs, and fumaroles. It also contains extensive forests, rivers, and wildlife habitats.",
+        "activities": "Visitors can observe geothermal features such as Old Faithful, hike through diverse landscapes, watch wildlife including bison, wolves, and bears, and explore scenic drives throughout the park. Educational visitor centers provide information about the park’s geology, ecology, and conservation history.",
+        "reason_to_visit": "Yellowstone is significant for both its geological uniqueness and its role in the history of conservation. The park offers a rare opportunity to observe active geothermal landscapes alongside intact wildlife ecosystems, making it an exceptional destination for scientific interest and outdoor exploration."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 6,
+    "fields": {
+        "name": "Grand Canyon",
+        "slug": "grand-canyon",
+        "country_code": "USA",
+        "description": "The Grand Canyon is a vast geological formation carved by the Colorado River in northern Arizona. The canyon stretches for hundreds of kilometers and exposes layered rock formations that record millions of years of geological history. It is protected within Grand Canyon National Park and is recognized as a UNESCO World Heritage Site.",
+        "activities": "Visitors often explore viewpoints along the South Rim, hike established trails that descend into the canyon, and participate in rafting trips along the Colorado River. Interpretive centers and ranger programs provide insight into the canyon’s geology, ecology, and cultural history.",
+        "reason_to_visit": "The Grand Canyon is considered one of the most remarkable natural landscapes on Earth. Its immense scale, dramatic cliffs, and visible geological layers provide a powerful illustration of natural processes over time, making it a destination of both educational and aesthetic significance."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 7,
+    "fields": {
+        "name": "Yosemite National Park",
+        "slug": "yosemite-national-park",
+        "country_code": "USA",
+        "description": "Yosemite National Park in California is renowned for its towering granite cliffs, waterfalls, and giant sequoia trees. The park was established in 1890 and played an important role in the early conservation movement in the United States. Yosemite Valley, with landmarks such as El Capitan and Half Dome, is among the most photographed landscapes in the country.",
+        "activities": "Visitors can hike scenic trails, climb granite rock formations, view waterfalls such as Yosemite Falls and Bridalveil Fall, and explore groves of ancient giant sequoia trees. The park also provides opportunities for camping, wildlife observation, and educational programs about its natural history.",
+        "reason_to_visit": "Yosemite represents one of the most iconic wilderness landscapes in North America. Its dramatic granite formations, waterfalls, and forests demonstrate the power of glacial and geological processes while providing a setting of exceptional natural beauty."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 8,
+    "fields": {
+        "name": "Statue of Liberty",
+        "slug": "statue-of-liberty",
+        "country_code": "USA",
+        "description": "The Statue of Liberty is a monumental sculpture located on Liberty Island in New York Harbor. Designed by French sculptor Frédéric Auguste Bartholdi and dedicated in 1886, the statue was a gift from France to the United States and symbolizes ideals of freedom and democracy.",
+        "activities": "Visitors can take ferry transportation to Liberty Island, explore museum exhibits explaining the statue’s history and construction, and view the New York skyline from the surrounding observation areas. Nearby Ellis Island also provides historical exhibits about immigration to the United States.",
+        "reason_to_visit": "The Statue of Liberty is one of the most recognizable symbols in the world and represents a major chapter in the history of immigration and democratic ideals in the United States. Visiting the monument provides historical context about the development of the country and its cultural identity."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 9,
+    "fields": {
+        "name": "Churchill",
+        "slug": "churchill",
+        "country_code": "CAN",
+        "description": "Churchill is a remote town on the western shore of Hudson Bay in northern Manitoba. Located where the boreal forest meets Arctic tundra, it is internationally known as one of the best places in the world to observe polar bears in the wild. The surrounding region contains diverse ecosystems and attracts scientists, wildlife photographers, and travelers interested in Arctic environments.",
+        "activities": "Visitors typically join guided tundra buggy tours to observe polar bears during autumn as they wait for Hudson Bay to freeze. In summer the Churchill River hosts large populations of beluga whales, which can be observed by boat or kayak. The region is also popular for birdwatching, viewing the northern lights, and visiting cultural and research centers related to Arctic science.",
+        "reason_to_visit": "Churchill offers one of the rare opportunities to observe Arctic wildlife in its natural environment. Its unique geographic position where multiple ecosystems meet makes it a significant location for wildlife observation, ecological research, and experiencing northern landscapes."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 10,
+    "fields": {
+        "name": "Jasper National Park",
+        "slug": "jasper-national-park",
+        "country_code": "CAN",
+        "description": "Jasper National Park is the largest national park in the Canadian Rockies, located in Alberta. The park is known for its rugged mountain landscapes, glacial lakes, vast forests, and extensive wildlife populations. It forms part of the Canadian Rocky Mountain Parks UNESCO World Heritage Site.",
+        "activities": "Visitors can hike alpine trails, explore glaciers along the Icefields Parkway, canoe on Maligne Lake, and observe wildlife such as elk, bears, and mountain goats. The park is also designated as a dark sky preserve, making it a popular destination for stargazing and viewing the northern lights.",
+        "reason_to_visit": "Jasper offers expansive wilderness and dramatic mountain scenery with fewer crowds than some neighboring parks. Its combination of glaciers, wildlife, and dark night skies provides a compelling destination for experiencing the natural environments of the Canadian Rockies."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 11,
+    "fields": {
+        "name": "Haida Gwaii",
+        "slug": "haida-gwaii",
+        "country_code": "CAN",
+        "description": "Haida Gwaii is an archipelago located off the northern coast of British Columbia. The islands are known for their rich Indigenous heritage, dense temperate rainforests, and rugged Pacific coastline. For thousands of years the region has been home to the Haida people, whose culture and art remain central to the identity of the islands.",
+        "activities": "Visitors explore ancient Haida village sites, observe totem poles and traditional art, hike coastal rainforests, and kayak along remote shorelines. Cultural centers and museums provide opportunities to learn about Haida history, language, and artistic traditions.",
+        "reason_to_visit": "Haida Gwaii combines remarkable natural landscapes with a deeply rooted Indigenous culture. The islands provide a rare opportunity to experience Pacific Northwest ecosystems alongside the living traditions and heritage of the Haida people."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 12,
+    "fields": {
+        "name": "Hawaii Volcanoes National Park",
+        "slug": "hawaii-volcanoes-national-park",
+        "country_code": "USA",
+        "description": "Hawaii Volcanoes National Park is located on the island of Hawaii and protects some of the most active volcanic landscapes on Earth. The park includes the volcanoes Kilauea and Mauna Loa, which have shaped the island through repeated eruptions over thousands of years.",
+        "activities": "Visitors can walk across volcanic craters, hike through lava fields, explore lava tubes, and observe volcanic activity from designated viewpoints. Scenic drives and educational visitor centers explain the geology and cultural significance of the region.",
+        "reason_to_visit": "The park offers a rare opportunity to witness active geological processes that continue to shape the Earth’s surface. Its dramatic volcanic landscapes provide insight into the formation of the Hawaiian Islands and the power of natural forces."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 13,
+    "fields": {
+        "name": "Everglades National Park",
+        "slug": "everglades-national-park",
+        "country_code": "USA",
+        "description": "Everglades National Park in southern Florida protects the largest subtropical wilderness in the United States. The park consists of vast wetlands, mangrove forests, and slow-moving waterways that support a wide range of wildlife.",
+        "activities": "Visitors can explore the wetlands by boat, kayak, or guided airboat tours. Hiking trails and boardwalks allow observation of wildlife such as alligators, birds, and manatees. Educational programs also explain the ecological importance of the Everglades ecosystem.",
+        "reason_to_visit": "The Everglades represent a unique and fragile ecosystem that supports remarkable biodiversity. Visiting the park provides an opportunity to observe subtropical wildlife habitats that exist nowhere else in North America."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 14,
+    "fields": {
+        "name": "Glacier National Park",
+        "slug": "glacier-national-park",
+        "country_code": "USA",
+        "description": "Glacier National Park is located in Montana along the border with Canada. The park contains rugged mountains, alpine meadows, and remnants of glaciers that shaped the landscape during the last ice age. It forms part of the Waterton–Glacier International Peace Park shared with Canada.",
+        "activities": "Visitors drive the scenic Going-to-the-Sun Road, hike mountain trails, observe wildlife, and explore glacial lakes. Ranger programs and visitor centers provide information about the park’s geology and wildlife.",
+        "reason_to_visit": "Glacier National Park offers some of the most dramatic mountain scenery in the United States. Its glaciers, alpine ecosystems, and wilderness areas provide insight into the geological history of the Rocky Mountains."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 15,
+    "fields": {
+        "name": "Ilulissat Icefjord",
+        "slug": "ilulissat-icefjord",
+        "country_code": "GRL",
+        "description": "The Ilulissat Icefjord is a dramatic glacial landscape located near the town of Ilulissat on the west coast of Greenland. It is one of the most active glacial systems in the world and produces enormous icebergs that drift into Disko Bay.",
+        "activities": "Visitors commonly hike along marked coastal trails that overlook the icefjord, take boat tours among the icebergs, and explore nearby cultural sites related to Inuit history. The area also offers opportunities to observe Arctic wildlife and experience the midnight sun in summer.",
+        "reason_to_visit": "The Ilulissat Icefjord is one of the most striking natural environments in the Arctic. Its immense icebergs and active glacier provide a powerful illustration of polar landscapes and the processes shaping Greenland’s ice sheet."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 16,
+    "fields": {
+        "name": "Nuuk",
+        "slug": "nuuk",
+        "country_code": "GRL",
+        "description": "Nuuk is the capital and largest city of Greenland, located on the southwest coast of the island. The city serves as Greenland’s political, cultural, and economic center and combines modern Nordic architecture with traditional Inuit heritage.",
+        "activities": "Visitors explore museums dedicated to Greenlandic history, observe traditional art and crafts, and take boat excursions through nearby fjords. The surrounding landscapes offer hiking opportunities and views of dramatic Arctic scenery.",
+        "reason_to_visit": "Nuuk provides insight into contemporary life in Greenland while remaining closely connected to Arctic culture and landscapes. It is an important place to understand Greenland’s history, society, and relationship with the natural environment."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 17,
+    "fields": {
+        "name": "Chichen Itza",
+        "slug": "chichen-itza",
+        "country_code": "MEX",
+        "description": "Chichen Itza is one of the most important archaeological sites of the ancient Maya civilization, located in the Yucatán Peninsula of Mexico. The city flourished between the 9th and 12th centuries and contains numerous monumental structures, including the famous pyramid known as El Castillo. The site is recognized as a UNESCO World Heritage Site and represents one of the best-preserved examples of Maya urban design and ceremonial architecture.",
+        "activities": "Visitors can explore the large ceremonial plaza, examine detailed stone carvings and reliefs, and walk among structures such as the Temple of the Warriors and the Great Ball Court. Guided tours explain the astronomical and religious significance of the buildings and the historical development of the Maya civilization.",
+        "reason_to_visit": "Chichen Itza provides a remarkable opportunity to observe the architectural and scientific achievements of the Maya civilization. Its monumental structures and cultural significance make it one of the most historically important archaeological sites in the Americas."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 18,
+    "fields": {
+        "name": "Mexico City Historic Center",
+        "slug": "mexico-city-historic-center",
+        "country_code": "MEX",
+        "description": "The Historic Center of Mexico City is the colonial core of one of the largest cities in the world. Built on the ruins of the Aztec capital Tenochtitlan, the district contains numerous historic buildings, plazas, and religious structures dating from the Spanish colonial period.",
+        "activities": "Visitors walk through large public squares such as the Zócalo, explore museums and historic churches, and observe colonial architecture and cultural landmarks. The district also contains markets, restaurants, and cultural institutions that reflect the city's diverse history.",
+        "reason_to_visit": "The Historic Center illustrates the transformation of the Aztec capital into a major colonial and modern metropolis. Its architecture and cultural institutions provide insight into the layered history of Mexico."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 19,
+    "fields": {
+        "name": "Tikal",
+        "slug": "tikal",
+        "country_code": "GTM",
+        "description": "Tikal is one of the largest and most significant archaeological sites of the ancient Maya civilization, located in the tropical forests of northern Guatemala. The city flourished between the 4th and 9th centuries and contains towering temples, palaces, and ceremonial plazas surrounded by dense jungle.",
+        "activities": "Visitors can climb several temple pyramids for views over the forest canopy, explore ancient plazas and structures, and observe wildlife in the surrounding national park. Guided tours provide historical explanations of Maya political and cultural life.",
+        "reason_to_visit": "Tikal offers a rare opportunity to experience a major ancient city still surrounded by tropical forest. Its monumental temples and preserved ruins illustrate the scale and sophistication of Maya civilization."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 20,
+    "fields": {
+        "name": "Belize Barrier Reef",
+        "slug": "belize-barrier-reef",
+        "country_code": "BLZ",
+        "description": "The Belize Barrier Reef is the largest coral reef system in the Western Hemisphere, stretching along the Caribbean coast of Belize. The reef contains diverse marine ecosystems, including coral formations, lagoons, and offshore islands known as cayes.",
+        "activities": "Visitors commonly participate in snorkeling and scuba diving to observe coral reefs, tropical fish, and marine wildlife. Boat excursions also visit offshore islands and marine reserves that protect fragile reef environments.",
+        "reason_to_visit": "The Belize Barrier Reef is one of the most important marine ecosystems in the Americas. Its biodiversity and underwater landscapes make it a major destination for marine exploration and environmental study."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 21,
+    "fields": {
+        "name": "San Salvador Historic District",
+        "slug": "san-salvador-historic-district",
+        "country_code": "SLV",
+        "description": "The historic district of San Salvador forms the cultural and political center of El Salvador’s capital city. The area contains important civic buildings, historic plazas, and religious landmarks that reflect the country’s colonial and modern history.",
+        "activities": "Visitors explore public squares, historic churches, and museums that present the political and cultural development of El Salvador. Markets and street vendors also provide opportunities to experience local cuisine and everyday urban life.",
+        "reason_to_visit": "The district offers insight into the history and identity of El Salvador’s capital city. Its historical landmarks and cultural institutions help illustrate the nation’s social and political development."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 22,
+    "fields": {
+        "name": "Copan Ruins",
+        "slug": "copan-ruins",
+        "country_code": "HND",
+        "description": "Copan is an important archaeological site of the ancient Maya civilization located in western Honduras. The city flourished between the 5th and 9th centuries and is especially known for its elaborate stone sculptures and hieroglyphic inscriptions.",
+        "activities": "Visitors explore plazas, temples, and the famous Hieroglyphic Stairway, which contains one of the longest known Maya inscriptions. Museums and interpretive centers explain the history and artistic achievements of the city.",
+        "reason_to_visit": "Copan is widely regarded as one of the most artistically sophisticated Maya cities. Its carvings and inscriptions provide valuable historical records of Maya rulers and political history."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 23,
+    "fields": {
+        "name": "Leon",
+        "slug": "leon-nicaragua",
+        "country_code": "NIC",
+        "description": "Leon is one of Nicaragua’s oldest colonial cities and a center of cultural and intellectual life in the country. Founded in the 16th century, the city contains numerous historic buildings and one of the largest cathedrals in Central America.",
+        "activities": "Visitors walk through colonial streets, visit museums and historic churches, and climb the roof of Leon Cathedral for panoramic views of the city and surrounding volcanoes.",
+        "reason_to_visit": "Leon provides insight into Nicaragua’s colonial and cultural history. Its architecture, academic institutions, and artistic traditions make it an important cultural center of the country."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 24,
+    "fields": {
+        "name": "Arenal Volcano",
+        "slug": "arenal-volcano",
+        "country_code": "CRI",
+        "description": "Arenal Volcano is one of Costa Rica’s most recognizable natural landmarks. Rising above the surrounding rainforest, the volcano forms part of Arenal Volcano National Park and has shaped the region’s landscape through periods of volcanic activity.",
+        "activities": "Visitors hike forest trails, observe volcanic landscapes, relax in natural hot springs, and explore nearby lakes and waterfalls. Guided tours often include wildlife observation and ecological education.",
+        "reason_to_visit": "Arenal represents one of the most accessible volcanic landscapes in Central America. Its rainforest environment and geothermal features provide an excellent opportunity to observe tropical ecosystems and volcanic geography."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 25,
+    "fields": {
+        "name": "Panama Canal",
+        "slug": "panama-canal",
+        "country_code": "PAN",
+        "description": "The Panama Canal is a major artificial waterway connecting the Atlantic and Pacific Oceans through the Isthmus of Panama. Completed in 1914, the canal dramatically shortened global maritime travel routes and remains one of the most important engineering projects of the modern era.",
+        "activities": "Visitors can observe ships passing through the canal locks from observation platforms, explore museums explaining the canal’s construction and history, and take guided tours of nearby engineering facilities.",
+        "reason_to_visit": "The Panama Canal represents one of the most significant engineering achievements in world history. Observing its operation provides insight into global trade, transportation, and the technological challenges of large-scale infrastructure."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 26,
+    "fields": {
+        "name": "Old San Juan",
+        "slug": "old-san-juan",
+        "country_code": "PRI",
+        "description": "Old San Juan is the historic colonial district of Puerto Rico’s capital. Cobblestone streets, colorful buildings, and centuries-old forts reflect its Spanish colonial heritage.",
+        "activities": "Walk the narrow streets, visit Castillo San Felipe del Morro and Castillo San Cristóbal, explore art galleries and cafes.",
+        "reason_to_visit": "Old San Juan offers a mix of history, culture, and architecture in a compact, walkable area. It’s a perfect introduction to Caribbean colonial history and Puerto Rican culture."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 27,
+    "fields": {
+        "name": "Negril Beach",
+        "slug": "negril-beach",
+        "country_code": "JAM",
+        "description": "Negril Beach is one of Jamaica’s most famous stretches of white sand and turquoise waters, located on the western coast of the island.",
+        "activities": "Swim, snorkel, sunbathe, enjoy beachfront restaurants and bars, and watch the sunset from the cliffs at Rick’s Cafe.",
+        "reason_to_visit": "Negril Beach is renowned for its stunning sunsets, vibrant beach culture, and excellent opportunities for water sports and relaxation."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 28,
+    "fields": {
+        "name": "Havana Old Town",
+        "slug": "havana-old-town",
+        "country_code": "CUB",
+        "description": "Havana’s Old Town (La Habana Vieja) is a UNESCO World Heritage Site featuring Spanish colonial architecture, historic plazas, and a lively cultural scene.",
+        "activities": "Walk through historic streets, visit Plaza Vieja and Cathedral of Havana, enjoy music, cafes, and local markets.",
+        "reason_to_visit": "Old Havana captures Cuba’s unique history, culture, and architecture. Its streets and plazas offer an immersive cultural experience unlike any other in the Caribbean."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 29,
+    "fields": {
+        "name": "Santo Domingo Colonial Zone",
+        "slug": "santo-domingo-colonial-zone",
+        "country_code": "DOM",
+        "description": "The Colonial Zone of Santo Domingo, Dominican Republic, is the oldest European settlement in the Americas, founded in 1498. It’s a UNESCO World Heritage Site.",
+        "activities": "Visit the Cathedral of Santa María la Menor, Alcázar de Colón, and cobblestone streets with historic architecture. Enjoy local restaurants and shops.",
+        "reason_to_visit": "Santo Domingo’s Colonial Zone provides a direct glimpse into early European colonization in the New World, combining history, architecture, and vibrant street life."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 30,
+    "fields": {
+        "name": "Brimstone Hill Fortress",
+        "slug": "brimstone-hill-fortress",
+        "country_code": "KNA",
+        "description": "Brimstone Hill Fortress is a UNESCO World Heritage Site in Saint Kitts, known as the 'Gibraltar of the West Indies'. The fort dates back to the 17th century and offers panoramic views of the Caribbean.",
+        "activities": "Tour the historic fortifications, walk along the battlements, visit the on-site museum, and enjoy scenic photography.",
+        "reason_to_visit": "The fortress provides historical insight into colonial military architecture and the strategic importance of Caribbean islands during European conflicts."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 31,
+    "fields": {
+        "name": "Pitons",
+        "slug": "pitons-saint-lucia",
+        "country_code": "LCA",
+        "description": "The Pitons are two volcanic spires in Saint Lucia and a UNESCO World Heritage Site, rising dramatically from the Caribbean Sea.",
+        "activities": "Hike Gros Piton or Petit Piton, take boat tours to view the peaks from the water, and explore nearby tropical forests and beaches.",
+        "reason_to_visit": "The Pitons are one of the most iconic natural landmarks in the Caribbean. Their dramatic volcanic scenery attracts nature lovers, hikers, and photographers alike."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 32,
+    "fields": {
+        "name": "Grenada’s Grand Anse Beach",
+        "slug": "grand-anse-beach-grenada",
+        "country_code": "GRD",
+        "description": "Grand Anse Beach is a two-mile stretch of white sand and turquoise water on the southern coast of Grenada, often considered one of the Caribbean’s most beautiful beaches.",
+        "activities": "Swim, sunbathe, snorkel, enjoy beachfront restaurants, and take boat tours to nearby islands.",
+        "reason_to_visit": "Grand Anse offers a quintessential Caribbean beach experience with soft sand, clear water, and vibrant local culture."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 33,
+    "fields": {
+        "name": "Bridgetown and Garrison",
+        "slug": "bridgetown-garrison-barbados",
+        "country_code": "BRB",
+        "description": "Bridgetown, the capital of Barbados, along with its historic Garrison area, is a UNESCO World Heritage Site featuring colonial architecture and military history.",
+        "activities": "Explore historic buildings, visit museums, enjoy local markets, and walk along the waterfront.",
+        "reason_to_visit": "Bridgetown provides insight into Barbados’ colonial past and cultural heritage, making it an important historical and tourist destination."
+    }
+    },
+    {
+    "model": "trips.location",
+    "pk": 34,
+    "fields": {
+        "name": "Port of Spain and Queen’s Park Savannah",
+        "slug": "port-of-spain-queens-park-savannah",
+        "country_code": "TTO",
+        "description": "Port of Spain, Trinidad and Tobago’s capital, combines colonial architecture, vibrant markets, and the expansive Queen’s Park Savannah surrounded by cultural institutions.",
+        "activities": "Walk through downtown streets, visit museums and parks, attend local festivals, and enjoy Caribbean cuisine.",
+        "reason_to_visit": "Port of Spain offers a mix of history, culture, and local life in the Caribbean, reflecting both colonial heritage and vibrant modern traditions."
+    }
+    },
+    {
+        "model": "trips.location",
+        "pk": 35,
+        "fields": {
+        "name": "Galápagos Islands",
+        "country_code": "ECU",
+        "description": "A volcanic archipelago off the coast of Ecuador famed for its extraordinary endemic wildlife and ecosystems that inspired Darwin’s theory of evolution.",
+        "activities": "Wildlife viewing, snorkeling with sea lions and marine iguanas, guided nature tours, and boat hop island expeditions.",
+        "reason_to_visit": "One of the world’s most unique natural environments with unparalleled biodiversity, perfect for eco‑tourism and educational exploration.",
+        "slug": "galapagos-islands"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 36,
+        "fields": {
+        "name": "Quito Historic Center",
+        "country_code": "ECU",
+        "description": "The well‑preserved colonial heart of Ecuador’s capital, filled with plazas, churches, and mountainside views.",
+        "activities": "Walk historic plazas, visit churches like La Compañía, and ride to viewpoints for panoramic city vistas.",
+        "reason_to_visit": "A UNESCO World Heritage Site that blends architectural beauty with cultural history in a dramatic Andean setting.",
+        "slug": "quito-historic-center"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 37,
+        "fields": {
+        "name": "Cartagena de Indias",
+        "country_code": "COL",
+        "description": "A coastal Colombian city with colorful walled streets, colonial architecture, and Caribbean vibes.",
+        "activities": "Explore the old town, visit historic fortresses, enjoy beach excursions, and sample local cuisine.",
+        "reason_to_visit": "Charming historic atmosphere and vibrant culture make it one of Colombia’s most beloved destinations.",
+        "slug": "cartagena-de-indias"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 38,
+        "fields": {
+        "name": "Bogotá La Candelaria",
+        "country_code": "COL",
+        "description": "Colombia’s capital district known for museums, cafes, and colonial streets.",
+        "activities": "Visit the Gold Museum, walk historic plazas, ride the cable car to Monserrate for views.",
+        "reason_to_visit": "A cultural hub that blends art, history, and scenic highland scenery.",
+        "slug": "bogota-la-candelaria"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 39,
+        "fields": {
+        "name": "Angel Falls",
+        "country_code": "VEN",
+        "description": "The world’s tallest uninterrupted waterfall, plunging nearly 979 m in Venezuela’s Gran Sabana region. ",
+        "activities": "Scenic flights, river trips, guided treks through Canaima National Park.",
+        "reason_to_visit": "A breathtaking natural wonder and UNESCO World Heritage Site — an unforgettable sight for nature lovers.",
+        "slug": "angel-falls"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 40,
+        "fields": {
+        "name": "Canaima National Park",
+        "country_code": "VEN",
+        "description": "A vast park of tepuis (table mountains), waterfalls, and jungle, home to Angel Falls.",
+        "activities": "Jungle tours, boat expeditions, camping near tepuis.",
+        "reason_to_visit": "Impressive wilderness landscapes and dramatic geological formations unique to the Guiana Highlands.",
+        "slug": "canaima-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 41,
+        "fields": {
+        "name": "Paramaribo Historic Center",
+        "country_code": "SUR",
+        "description": "Suriname’s capital offers colonial Dutch architecture and cultural fusion.",
+        "activities": "Walk historic streets, visit Fort Zeelandia, explore lively markets.",
+        "reason_to_visit": "A UNESCO‑inscribed historic city blending European and Caribbean influences.",
+        "slug": "paramaribo-historic-center"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 42,
+        "fields": {
+        "name": "Kaieteur Falls",
+        "country_code": "GUY",
+        "description": "A massive single‑drop waterfall in Guyana’s Kaieteur National Park, among the largest by volume worldwide.",
+        "activities": "Helicopter or charter flight tours, guided hikes, wildlife observation.",
+        "reason_to_visit": "An awe‑inspiring natural spectacle set deep in pristine rainforest.",
+        "slug": "kaieteur-falls"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 43,
+        "fields": {
+        "name": "French Guiana Guiana Space Centre",
+        "country_code": "GUF",
+        "description": "Europe’s main space launch facility in French Guiana, offering rocket launch viewing and exhibitions.",
+        "activities": "Watch launches, visit visitor centres, explore nearby natural reserves.",
+        "reason_to_visit": "A unique combination of space exploration history and tropical rainforest backdrop.",
+        "slug": "guiana-space-centre"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 44,
+        "fields": {
+        "name": "Machu Picchu",
+        "country_code": "PER",
+        "description": "The ancient Incan citadel set high in the Andes Mountains, renowned for its sophisticated dry-stone construction and panoramic views.",
+        "activities": "Hiking the Inca Trail, exploring the ruins, learning about Incan history, and photography.",
+        "reason_to_visit": "A UNESCO World Heritage Site and one of the New Seven Wonders of the World, offering a profound glimpse into Incan civilization.",
+        "slug": "machu-picchu"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 45,
+        "fields": {
+        "name": "Lake Titicaca",
+        "country_code": "PER",
+        "description": "The world’s highest navigable lake, shared by Peru and Bolivia, dotted with traditional villages and floating reed islands.",
+        "activities": "Boat tours to Uros islands, cultural visits to Taquile and Amantani, kayaking, and photography.",
+        "reason_to_visit": "Offers cultural immersion with indigenous communities and breathtaking Andean scenery.",
+        "slug": "lake-titicaca"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 46,
+        "fields": {
+        "name": "Salar de Uyuni",
+        "country_code": "BOL",
+        "description": "The world’s largest salt flat, spanning over 10,000 km², creating stunning mirror-like reflections during the wet season.",
+        "activities": "Guided tours, photography, visiting Incahuasi Island, and stargazing at night.",
+        "reason_to_visit": "A surreal natural wonder unique to Bolivia, perfect for adventure and photography enthusiasts.",
+        "slug": "salar-de-uyuni"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 47,
+        "fields": {
+        "name": "La Paz and Valley of the Moon",
+        "country_code": "BOL",
+        "description": "La Paz is a vibrant city nestled in a canyon, with nearby Valley of the Moon’s strange eroded landscapes.",
+        "activities": "City tours, cable car rides for panoramic views, exploring markets, and walking in the Valley of the Moon.",
+        "reason_to_visit": "Experience unique urban geography, indigenous culture, and surreal natural formations close to the city.",
+        "slug": "la-paz-valley-of-the-moon"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 48,
+        "fields": {
+        "name": "Asunción Historic Center",
+        "country_code": "PRY",
+        "description": "The capital city of Paraguay, featuring colonial architecture, plazas, and riverside views.",
+        "activities": "Walk historic streets, visit Palacio de los López, explore markets, and enjoy local cuisine.",
+        "reason_to_visit": "Offers a compact, culturally rich experience with a mix of colonial history and modern city life.",
+        "slug": "asuncion-historic-center"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 49,
+        "fields": {
+        "name": "Jesuit Missions of La Santísima Trinidad de Paraná",
+        "country_code": "PRY",
+        "description": "A UNESCO World Heritage site featuring preserved 17th-century Jesuit missionary ruins in Paraguay.",
+        "activities": "Guided tours of the ruins, photography, learning about Jesuit and indigenous history.",
+        "reason_to_visit": "Highlights Paraguay’s colonial and cultural history through one of the most important Jesuit mission sites in South America.",
+        "slug": "jesuit-missions-trinidad"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 50,
+        "fields": {
+        "name": "Torres del Paine National Park",
+        "country_code": "CHL",
+        "description": "A spectacular national park in Patagonia known for dramatic mountains, glaciers, lakes, and abundant wildlife.",
+        "activities": "Hiking the W and O circuits, wildlife watching, photography, and camping.",
+        "reason_to_visit": "One of the most iconic natural destinations in Chile, offering breathtaking scenery and adventure opportunities.",
+        "slug": "torres-del-paine"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 51,
+        "fields": {
+        "name": "Atacama Desert",
+        "country_code": "CHL",
+        "description": "The driest non-polar desert in the world, featuring salt flats, geysers, lagoons, and unique rock formations.",
+        "activities": "Stargazing, visiting Valle de la Luna, hot springs, and exploring the salt flats and lagoons.",
+        "reason_to_visit": "Offers otherworldly landscapes and some of the clearest skies on Earth for astronomy enthusiasts.",
+        "slug": "atacama-desert"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 52,
+        "fields": {
+        "name": "Iguazu Falls",
+        "country_code": "ARG",
+        "description": "A massive waterfall system on the border of Argentina and Brazil, surrounded by lush subtropical rainforest.",
+        "activities": "Walking trails, boat tours near the falls, wildlife spotting, and photography.",
+        "reason_to_visit": "One of the largest and most impressive waterfall systems in the world, offering stunning natural beauty.",
+        "slug": "iguazu-falls"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 53,
+        "fields": {
+        "name": "Buenos Aires Historic District",
+        "country_code": "ARG",
+        "description": "The vibrant capital city of Argentina, featuring European-style architecture, colorful neighborhoods, and cultural landmarks.",
+        "activities": "Exploring San Telmo and La Boca, visiting Teatro Colón, enjoying tango shows, and sampling local cuisine.",
+        "reason_to_visit": "Offers a rich cultural experience with history, art, music, and food in a lively urban environment.",
+        "slug": "buenos-aires-historic-district"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 54,
+        "fields": {
+        "name": "Montevideo Rambla",
+        "country_code": "URY",
+        "description": "A scenic waterfront promenade stretching along the coast of Uruguay’s capital, Montevideo.",
+        "activities": "Walking, cycling, beach visits, enjoying cafes and parks along the shore.",
+        "reason_to_visit": "Provides a relaxing cultural and recreational experience with beautiful coastal views in the heart of the city.",
+        "slug": "montevideo-rambla"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 55,
+        "fields": {
+        "name": "Colonia del Sacramento",
+        "country_code": "URY",
+        "description": "A charming historic town with cobblestone streets, colonial buildings, and a UNESCO World Heritage designation.",
+        "activities": "Walking tours, photography, visiting museums, and enjoying the riverside setting.",
+        "reason_to_visit": "Offers a glimpse into Uruguay’s colonial past with well-preserved architecture and a picturesque atmosphere.",
+        "slug": "colonia-del-sacramento"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 56,
+        "fields": {
+        "name": "Christ the Redeemer",
+        "country_code": "BRA",
+        "description": "The iconic statue of Jesus Christ overlooking Rio de Janeiro from the summit of Corcovado Mountain.",
+        "activities": "Take the train or hike up Corcovado, enjoy panoramic views, and photograph the statue and cityscape.",
+        "reason_to_visit": "One of the New Seven Wonders of the World, symbolizing Brazilian culture and offering breathtaking views of Rio.",
+        "slug": "christ-the-redeemer"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 57,
+        "fields": {
+        "name": "Iguazu Falls (Brazilian Side)",
+        "country_code": "BRA",
+        "description": "A spectacular section of the Iguazu Falls system, featuring wide vistas and dramatic waterfalls.",
+        "activities": "Walk the trails, take boat tours near the falls, and visit the observation decks for photography.",
+        "reason_to_visit": "Offers one of the most impressive waterfall experiences in the world with panoramic perspectives.",
+        "slug": "iguazu-falls-brazil"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 58,
+        "fields": {
+        "name": "Pantanal",
+        "country_code": "BRA",
+        "description": "The world’s largest tropical wetland area, rich in wildlife including jaguars, capybaras, and hundreds of bird species.",
+        "activities": "Wildlife safaris, birdwatching, boat tours, and guided nature excursions.",
+        "reason_to_visit": "A must-visit for nature and wildlife enthusiasts, offering one of the richest ecosystems in South America.",
+        "slug": "pantanal"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 59,
+        "fields": {
+        "name": "Amazon Rainforest",
+        "country_code": "BRA",
+        "description": "The largest rainforest in the world, home to unparalleled biodiversity and indigenous communities.",
+        "activities": "Guided jungle treks, river cruises, wildlife observation, and visiting local communities.",
+        "reason_to_visit": "Provides a once-in-a-lifetime experience of Earth’s most biodiverse environment and unique cultural encounters.",
+        "slug": "amazon-rainforest"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 60,
+        "fields": {
+        "name": "Salvador Historic Center (Pelourinho)",
+        "country_code": "BRA",
+        "description": "A colorful colonial neighborhood in Salvador, known for its Afro-Brazilian culture, music, and architecture.",
+        "activities": "Walking tours, visiting churches and museums, enjoying local music, and sampling Bahian cuisine.",
+        "reason_to_visit": "Experience Brazil’s rich cultural heritage and vibrant traditions in one of the country’s most lively historic areas.",
+        "slug": "salvador-pelourinho"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 61,
+        "fields": {
+        "name": "Copacabana Beach",
+        "country_code": "BRA",
+        "description": "Famous urban beach in Rio de Janeiro with a bustling promenade, nightlife, and stunning views of Sugarloaf Mountain.",
+        "activities": "Swimming, sunbathing, beach sports, walking along the promenade, and enjoying local food stalls.",
+        "reason_to_visit": "A cultural and leisure hotspot, offering iconic Brazilian beach life and social energy.",
+        "slug": "copacabana-beach"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 62,
+        "fields": {
+        "name": "Manaus",
+        "country_code": "BRA",
+        "description": "The capital of Amazonas state, Manaus is the gateway to the Amazon Rainforest and the meeting point of the Rio Negro and Solimões rivers.",
+        "activities": "Visit the Amazon Theatre, explore the local markets, and take river cruises or jungle tours.",
+        "reason_to_visit": "A unique blend of urban culture and rainforest adventure, essential for exploring the heart of the Amazon.",
+        "slug": "manaus"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 63,
+        "fields": {
+        "name": "Lençóis Maranhenses National Park",
+        "country_code": "BRA",
+        "description": "A vast desert of white sand dunes interspersed with seasonal turquoise lagoons in Maranhão state.",
+        "activities": "Hiking over the dunes, swimming in the lagoons, and guided tours to remote lagoons.",
+        "reason_to_visit": "A surreal natural landscape unlike anywhere else in the world, perfect for adventure and photography.",
+        "slug": "lencois-maranhenses"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 64,
+        "fields": {
+        "name": "Ouro Preto",
+        "country_code": "BRA",
+        "description": "A colonial town in Minas Gerais, famous for its baroque architecture, cobblestone streets, and gold rush history.",
+        "activities": "Walking tours of historic churches and museums, exploring art galleries, and sampling local cuisine.",
+        "reason_to_visit": "An immersive historical experience showcasing Brazil’s colonial past and rich architectural heritage.",
+        "slug": "ouro-preto"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 65,
+        "fields": {
+        "name": "Florianópolis",
+        "country_code": "BRA",
+        "description": "A city on Santa Catarina island known for its beautiful beaches, surfing spots, and vibrant culture.",
+        "activities": "Beach hopping, surfing, hiking coastal trails, and visiting local markets and seafood restaurants.",
+        "reason_to_visit": "Combines urban life with nature, offering some of Brazil’s most scenic beaches and relaxed island vibes.",
+        "slug": "florianopolis"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 66,
+        "fields": {
+        "name": "Fernando de Noronha",
+        "country_code": "BRA",
+        "description": "An archipelago in the Atlantic Ocean, famous for crystal-clear waters, diverse marine life, and protected natural reserves.",
+        "activities": "Snorkeling, scuba diving, hiking trails, and wildlife observation (sea turtles, dolphins, and tropical birds).",
+        "reason_to_visit": "One of the world’s top eco-tourism destinations, offering pristine beaches and unparalleled marine biodiversity.",
+        "slug": "fernando-de-noronha"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 67,
+        "fields": {
+        "name": "Salvador Carnival",
+        "country_code": "BRA",
+        "description": "Brazil’s largest street carnival, celebrated in Salvador with music, dance, and vibrant parades.",
+        "activities": "Join the street parties, experience Afro-Brazilian music, and watch samba and axé performances.",
+        "reason_to_visit": "A cultural spectacle highlighting Brazil’s musical and festive traditions in a uniquely immersive way.",
+        "slug": "salvador-carnival"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 69,
+        "fields": {
+        "name": "Stonehenge",
+        "country_code": "GBR",
+        "description": "A prehistoric monument in Wiltshire, England, consisting of a ring of standing stones dating back to around 2500 BC.",
+        "activities": "Walk around the stone circle, visit the visitor centre to explore exhibits, and join guided tours to learn about its history.",
+        "reason_to_visit": "One of the most famous archaeological sites in the world, offering insight into ancient human civilization and astronomy.",
+        "slug": "stonehenge"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 70,
+        "fields": {
+        "name": "Edinburgh Castle",
+        "country_code": "GBR",
+        "description": "A historic fortress dominating the skyline of Edinburgh, Scotland, from Castle Rock.",
+        "activities": "Explore the castle grounds, visit the Crown Jewels and the National War Museum, and enjoy panoramic views of the city.",
+        "reason_to_visit": "A symbol of Scottish heritage and history, combining military, royal, and cultural significance in one location.",
+        "slug": "edinburgh-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 71,
+        "fields": {
+        "name": "Giant’s Causeway",
+        "country_code": "GBR",
+        "description": "A natural wonder in Northern Ireland, featuring thousands of hexagonal basalt columns formed by ancient volcanic activity.",
+        "activities": "Walk along the basalt columns, explore coastal trails, and visit the visitor centre for geological insights.",
+        "reason_to_visit": "An UNESCO World Heritage Site and a stunning example of natural geological formations with legendary folklore.",
+        "slug": "giants-causeway"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 72,
+        "fields": {
+        "name": "Cliffs of Moher",
+        "country_code": "IRL",
+        "description": "Dramatic sea cliffs along the western coast of Ireland, rising up to 214 meters above the Atlantic Ocean.",
+        "activities": "Hike the cliff trails, enjoy birdwatching, and capture breathtaking photography of the coastline.",
+        "reason_to_visit": "One of Ireland’s most iconic natural landscapes, offering unparalleled views and a sense of raw natural beauty.",
+        "slug": "cliffs-of-moher"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 73,
+        "fields": {
+        "name": "Loch Ness",
+        "country_code": "GBR",
+        "description": "A large freshwater loch in the Scottish Highlands, famous for its legendary monster, Nessie.",
+        "activities": "Take boat tours, visit Urquhart Castle, and enjoy hiking and photography around the loch’s scenic shores.",
+        "reason_to_visit": "Combines folklore, history, and natural beauty, making it a quintessential Scottish Highland destination.",
+        "slug": "loch-ness"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 74,
+        "fields": {
+        "name": "Snowdonia National Park",
+        "country_code": "GBR",
+        "description": "A mountainous region in North Wales featuring rugged peaks, lakes, and diverse wildlife.",
+        "activities": "Hike Mount Snowdon, ride the Snowdon Mountain Railway, explore valleys and waterfalls, and try rock climbing.",
+        "reason_to_visit": "A nature lover’s paradise with breathtaking landscapes and outdoor adventures, showcasing Wales’ dramatic scenery.",
+        "slug": "snowdonia-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 75,
+        "fields": {
+        "name": "Dublin Castle",
+        "country_code": "IRL",
+        "description": "A historic castle complex in the heart of Dublin, Ireland, with architecture spanning medieval to Georgian periods.",
+        "activities": "Tour the state apartments, visit museums and exhibitions, and enjoy the castle grounds and gardens.",
+        "reason_to_visit": "A central symbol of Dublin’s history and political heritage, offering cultural and architectural insight.",
+        "slug": "dublin-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 76,
+        "fields": {
+        "name": "Blue Lagoon",
+        "country_code": "ISL",
+        "description": "A famous geothermal spa in southwestern Iceland, known for its milky-blue waters rich in minerals.",
+        "activities": "Relax in the geothermal waters, enjoy spa treatments, and explore the surrounding lava fields.",
+        "reason_to_visit": "One of Iceland’s most iconic attractions, combining natural beauty with wellness experiences.",
+        "slug": "blue-lagoon"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 77,
+        "fields": {
+        "name": "Thingvellir National Park",
+        "country_code": "ISL",
+        "description": "A UNESCO World Heritage Site in Iceland where the North American and Eurasian tectonic plates meet.",
+        "activities": "Walk between tectonic plates, hike scenic trails, visit waterfalls and lakes, and learn about Icelandic history.",
+        "reason_to_visit": "Geologically unique and historically significant, it’s a must-see for nature and culture enthusiasts.",
+        "slug": "thingvellir-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 78,
+        "fields": {
+        "name": "Geirangerfjord",
+        "country_code": "NOR",
+        "description": "A UNESCO-listed fjord in western Norway known for steep cliffs, waterfalls, and dramatic scenery.",
+        "activities": "Take a fjord cruise, hike to viewpoints, photograph waterfalls, and explore local villages.",
+        "reason_to_visit": "One of Norway’s most scenic fjords, offering unforgettable landscapes and outdoor adventure opportunities.",
+        "slug": "geirangerfjord"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 79,
+        "fields": {
+        "name": "Oslo Opera House",
+        "country_code": "NOR",
+        "description": "A striking modern building in Oslo, Norway, designed to resemble a glacier rising from the water.",
+        "activities": "Walk on the roof, attend performances, explore exhibitions, and enjoy views of the fjord.",
+        "reason_to_visit": "Architectural marvel and cultural hub, showcasing contemporary Norwegian design and the performing arts.",
+        "slug": "oslo-opera-house"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 80,
+        "fields": {
+        "name": "Vasa Museum",
+        "country_code": "SWE",
+        "description": "A museum in Stockholm, Sweden, housing the 17th-century warship Vasa, which sank on its maiden voyage.",
+        "activities": "Tour the ship, explore exhibitions on maritime history, and learn about 17th-century naval engineering.",
+        "reason_to_visit": "A unique glimpse into Sweden’s naval history and craftsmanship, preserved almost perfectly for centuries.",
+        "slug": "vasa-museum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 81,
+        "fields": {
+        "name": "Gamla Stan",
+        "country_code": "SWE",
+        "description": "The historic old town of Stockholm, Sweden, featuring cobblestone streets, medieval architecture, and colorful buildings.",
+        "activities": "Walk the streets, visit the Royal Palace, shop at boutiques, and enjoy cafés and local restaurants.",
+        "reason_to_visit": "Offers a charming, historical insight into Stockholm with architecture, culture, and vibrant city life.",
+        "slug": "gamla-stan"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 82,
+        "fields": {
+        "name": "Tivoli Gardens",
+        "country_code": "DNK",
+        "description": "A famous amusement park and pleasure garden in Copenhagen, Denmark, dating back to 1843.",
+        "activities": "Ride roller coasters, explore gardens, attend live shows, and enjoy Danish food and entertainment.",
+        "reason_to_visit": "One of the world’s oldest amusement parks, combining fun, culture, and history in a vibrant setting.",
+        "slug": "tivoli-gardens"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 83,
+        "fields": {
+        "name": "Nyhavn",
+        "country_code": "DNK",
+        "description": "A 17th-century waterfront, canal, and entertainment district in Copenhagen, Denmark, famous for its colorful buildings and lively atmosphere.",
+        "activities": "Stroll along the canal, dine at waterfront restaurants, take boat tours, and enjoy historic architecture.",
+        "reason_to_visit": "Iconic and picturesque, capturing the essence of Copenhagen’s history, culture, and vibrant social scene.",
+        "slug": "nyhavn"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 84,
+        "fields": {
+        "name": "Suomenlinna",
+        "country_code": "FIN",
+        "description": "A sea fortress on six islands near Helsinki, Finland, built in the 18th century as a maritime defense site.",
+        "activities": "Explore the fortress walls and tunnels, visit museums, enjoy picnics, and walk scenic paths along the coast.",
+        "reason_to_visit": "Combines Finnish history, military architecture, and natural beauty, offering a unique cultural and recreational experience.",
+        "slug": "suomenlinna"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 85,
+        "fields": {
+        "name": "Helsinki Cathedral",
+        "country_code": "FIN",
+        "description": "A neoclassical Lutheran cathedral in the heart of Helsinki, Finland, notable for its green dome and white façade.",
+        "activities": "Visit the cathedral, explore Senate Square, attend services or concerts, and photograph the iconic architecture.",
+        "reason_to_visit": "A symbol of Helsinki’s cityscape and history, offering architectural beauty and cultural significance.",
+        "slug": "helsinki-cathedral"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 86,
+        "fields": {
+        "name": "Sagrada Família",
+        "country_code": "ESP",
+        "description": "A large Roman Catholic basilica in Barcelona, designed by Antoni Gaudí, still under construction since 1882.",
+        "activities": "Tour the basilica, climb the towers for city views, admire Gaudí’s intricate designs, and explore the crypt and museum.",
+        "reason_to_visit": "Iconic architectural masterpiece combining Gothic and Art Nouveau elements, offering a unique cultural and artistic experience.",
+        "slug": "sagrada-familia"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 87,
+        "fields": {
+        "name": "Alhambra",
+        "country_code": "ESP",
+        "description": "A UNESCO World Heritage Site in Granada, Spain, featuring palaces, gardens, and fortresses from the Nasrid dynasty.",
+        "activities": "Explore the palaces and gardens, enjoy panoramic views of Granada, and learn about Moorish architecture and history.",
+        "reason_to_visit": "One of Spain’s most famous historical sites, exemplifying Islamic art, architecture, and garden design in Europe.",
+        "slug": "alhambra"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 88,
+        "fields": {
+        "name": "Park Güell",
+        "country_code": "ESP",
+        "description": "A public park in Barcelona designed by Antoni Gaudí, featuring colorful mosaics, whimsical structures, and panoramic city views.",
+        "activities": "Walk through the park, photograph Gaudí’s unique designs, enjoy city vistas, and relax in green spaces.",
+        "reason_to_visit": "A visual celebration of Gaudí’s creativity and an emblematic example of modernist architecture in Spain.",
+        "slug": "park-guell"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 89,
+        "fields": {
+        "name": "La Rambla",
+        "country_code": "ESP",
+        "description": "A vibrant pedestrian street in central Barcelona, known for street performers, shops, and historic buildings.",
+        "activities": "Stroll along the street, visit La Boqueria market, enjoy cafés, and experience street performances and local culture.",
+        "reason_to_visit": "Captures the energy and cultural vibrancy of Barcelona, offering an immersive urban experience.",
+        "slug": "la-rambla"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 90,
+        "fields": {
+        "name": "Belém Tower",
+        "country_code": "PRT",
+        "description": "A historic fortress on the Tagus River in Lisbon, Portugal, originally built to defend the city and protect explorers.",
+        "activities": "Explore the tower’s interior and terraces, learn about Portugal’s Age of Discovery, and enjoy river views.",
+        "reason_to_visit": "Symbolic of Portugal’s maritime heritage and a UNESCO World Heritage Site with stunning architecture.",
+        "slug": "belem-tower"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 91,
+        "fields": {
+        "name": "Jerónimos Monastery",
+        "country_code": "PRT",
+        "description": "A UNESCO-listed monastery in Lisbon, Portugal, built in the Manueline style in the 16th century.",
+        "activities": "Tour the monastery, admire the cloisters and ornate architecture, and visit the maritime museum nearby.",
+        "reason_to_visit": "A masterpiece of Portuguese Late Gothic architecture and a symbol of the country’s Age of Exploration.",
+        "slug": "jeronimos-monastery"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 92,
+        "fields": {
+        "name": "Sintra’s Pena Palace",
+        "country_code": "PRT",
+        "description": "A Romanticist castle perched on a hill in Sintra, Portugal, combining Gothic, Moorish, and Manueline architectural styles.",
+        "activities": "Explore the palace rooms and terraces, stroll through the gardens, and enjoy panoramic views of Sintra and Lisbon.",
+        "reason_to_visit": "One of Portugal’s most whimsical and photogenic landmarks, blending history, architecture, and natural beauty.",
+        "slug": "sintra-pena-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 93,
+        "fields": {
+        "name": "Vallnord",
+        "country_code": "AND",
+        "description": "A popular ski and mountain resort in Andorra, offering winter sports and summer mountain activities.",
+        "activities": "Ski, snowboard, hike, mountain bike, and enjoy alpine scenery and local dining.",
+        "reason_to_visit": "A top destination in the Pyrenees for outdoor adventure, combining natural beauty with recreational facilities.",
+        "slug": "vallnord"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 94,
+        "fields": {
+        "name": "Sant Joan de Caselles Church",
+        "country_code": "AND",
+        "description": "A Romanesque church in Canillo, Andorra, known for its medieval architecture and frescoes.",
+        "activities": "Visit the church, study the frescoes, explore the village, and enjoy mountain scenery.",
+        "reason_to_visit": "One of Andorra’s best-preserved historical sites, offering insight into local heritage and medieval art.",
+        "slug": "sant-joan-de-caselles-church"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 95,
+        "fields": {
+        "name": "Eiffel Tower",
+        "country_code": "FRA",
+        "description": "The iconic iron lattice tower in Paris, France, completed in 1889 and recognized worldwide as a symbol of France.",
+        "activities": "Climb or take the elevator to the observation decks, enjoy Seine River views, dine at the tower’s restaurants, and photograph the structure from the ground and surrounding areas.",
+        "reason_to_visit": "A must-see landmark representing architectural ingenuity and Parisian culture, offering spectacular city panoramas.",
+        "slug": "eiffel-tower"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 96,
+        "fields": {
+        "name": "Louvre Museum",
+        "country_code": "FRA",
+        "description": "The world’s largest art museum, located in Paris, housing thousands of works including the Mona Lisa and the Venus de Milo.",
+        "activities": "Explore the museum’s galleries, view iconic artworks, participate in guided tours, and enjoy the museum’s architecture and gardens.",
+        "reason_to_visit": "A treasure trove of human art and history, offering a deep cultural experience in one of Paris’s most famous institutions.",
+        "slug": "louvre-museum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 97,
+        "fields": {
+        "name": "Mont Saint-Michel",
+        "country_code": "FRA",
+        "description": "A small rocky island in Normandy topped by a medieval abbey, surrounded by tidal waters and sandbanks.",
+        "activities": "Tour the abbey and village, walk along the ramparts, enjoy scenic views of the bay, and explore local shops and museums.",
+        "reason_to_visit": "A UNESCO World Heritage site and one of France’s most visually stunning landmarks, combining history, architecture, and natural beauty.",
+        "slug": "mont-saint-michel"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 98,
+        "fields": {
+        "name": "Grand Place",
+        "country_code": "BEL",
+        "description": "The central square of Brussels, Belgium, famous for its ornate guildhalls, Town Hall, and lively atmosphere.",
+        "activities": "Stroll the square, admire historic architecture, attend seasonal events, and visit nearby museums and cafés.",
+        "reason_to_visit": "A UNESCO World Heritage site and the heart of Brussels, showcasing Flemish Baroque architecture and cultural life.",
+        "slug": "grand-place"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 99,
+        "fields": {
+        "name": "Atomium",
+        "country_code": "BEL",
+        "description": "A futuristic building in Brussels representing an iron crystal magnified 165 billion times, built for Expo 58.",
+        "activities": "Explore exhibitions inside spheres, enjoy panoramic city views, and photograph the unique structure.",
+        "reason_to_visit": "An emblematic piece of Belgian design and mid-20th-century architecture, offering educational and visual experiences.",
+        "slug": "atomium"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 100,
+        "fields": {
+        "name": "Rijksmuseum",
+        "country_code": "NLD",
+        "description": "The national museum of the Netherlands in Amsterdam, showcasing Dutch art and history from the Middle Ages to the 20th century.",
+        "activities": "View masterpieces by Rembrandt, Vermeer, and other Dutch artists, explore historical exhibitions, and stroll the museum gardens.",
+        "reason_to_visit": "Houses the pinnacle of Dutch artistic heritage and provides deep insight into the country’s history and culture.",
+        "slug": "rijksmuseum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 101,
+        "fields": {
+        "name": "Van Gogh Museum",
+        "country_code": "NLD",
+        "description": "An Amsterdam museum dedicated to the works of Vincent van Gogh, housing the largest collection of his paintings and drawings.",
+        "activities": "View iconic works, learn about Van Gogh’s life and artistic development, and enjoy temporary exhibitions.",
+        "reason_to_visit": "Provides an intimate look into one of history’s most celebrated artists and his enduring legacy.",
+        "slug": "van-gogh-museum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 102,
+        "fields": {
+        "name": "Bock Casemates",
+        "country_code": "LUX",
+        "description": "An extensive network of underground tunnels in Luxembourg City, part of historic fortifications built by the city’s rulers.",
+        "activities": "Tour the tunnels, learn about Luxembourg’s military history, and enjoy views of the old town from elevated points.",
+        "reason_to_visit": "A unique historical site showcasing strategic architecture and Luxembourg’s fortified past.",
+        "slug": "bock-casemates"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 103,
+        "fields": {
+        "name": "Prince’s Palace of Monaco",
+        "country_code": "MCO",
+        "description": "The official residence of the Sovereign Prince of Monaco, overlooking the Mediterranean Sea.",
+        "activities": "Visit the state apartments, watch the changing of the guard, and explore the palace terrace with city views.",
+        "reason_to_visit": "A symbol of Monaco’s history, monarchy, and architectural elegance, offering a glimpse into royal life.",
+        "slug": "princes-palace-monaco"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 104,
+        "fields": {
+        "name": "Oceanographic Museum of Monaco",
+        "country_code": "MCO",
+        "description": "A museum and aquarium in Monaco showcasing marine science, oceanography, and aquatic species.",
+        "activities": "Explore marine exhibits, observe aquarium species, and attend temporary educational exhibits.",
+        "reason_to_visit": "An iconic museum highlighting oceanographic research and conservation, with impressive architecture and sea views.",
+        "slug": "oceanographic-museum-monaco"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 105,
+        "fields": {
+        "name": "Brandenburg Gate",
+        "country_code": "DEU",
+        "description": "An 18th-century neoclassical monument in Berlin, Germany, historically significant as a symbol of peace and unity.",
+        "activities": "Walk around Pariser Platz, take photos, learn about its history, and visit nearby museums and memorials.",
+        "reason_to_visit": "A symbol of German history and resilience, central to Berlin’s cultural and historical identity.",
+        "slug": "brandenburg-gate"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 106,
+        "fields": {
+        "name": "Neuschwanstein Castle",
+        "country_code": "DEU",
+        "description": "A 19th-century fairy-tale castle in Bavaria, Germany, built by King Ludwig II and famous for its romantic architecture.",
+        "activities": "Tour the castle interiors, hike nearby trails, and photograph the scenic surroundings and views of Hohenschwangau.",
+        "reason_to_visit": "An iconic European castle that inspired countless stories and artworks, offering both architectural beauty and natural landscapes.",
+        "slug": "neuschwanstein-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 107,
+        "fields": {
+        "name": "Cologne Cathedral",
+        "country_code": "DEU",
+        "description": "A Gothic masterpiece and UNESCO World Heritage site in Cologne, Germany, famous for its twin spires and stained-glass windows.",
+        "activities": "Explore the cathedral’s interior, climb the tower for city views, and attend organ or choir events.",
+        "reason_to_visit": "One of Germany’s most celebrated religious and architectural landmarks, representing centuries of art and history.",
+        "slug": "cologne-cathedral"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 108,
+        "fields": {
+        "name": "Matterhorn",
+        "country_code": "CHE",
+        "description": "One of the most iconic mountains in the Alps, located on the Swiss-Italian border, known for its striking pyramid shape.",
+        "activities": "Hike or ski in Zermatt, take the Gornergrat Railway for panoramic views, and photograph the mountain from surrounding trails.",
+        "reason_to_visit": "A symbol of Swiss natural beauty and mountaineering challenge, offering breathtaking alpine scenery.",
+        "slug": "matterhorn"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 109,
+        "fields": {
+        "name": "Château de Chillon",
+        "country_code": "CHE",
+        "description": "A historic castle on the shores of Lake Geneva near Montreux, Switzerland, dating back to the 12th century.",
+        "activities": "Tour the castle rooms and dungeons, explore the lakeside grounds, and enjoy views of the Alps and lake.",
+        "reason_to_visit": "A well-preserved medieval castle providing history, architecture, and beautiful Swiss landscapes.",
+        "slug": "chateau-de-chillon"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 110,
+        "fields": {
+        "name": "Old Town of Bern",
+        "country_code": "CHE",
+        "description": "The medieval city center of Switzerland’s capital, known for its arcades, clock tower, and historic architecture.",
+        "activities": "Stroll the cobblestone streets, visit the Zytglogge clock tower, explore museums, and enjoy local cafés.",
+        "reason_to_visit": "A UNESCO World Heritage site offering a glimpse into Swiss history and charming urban design.",
+        "slug": "old-town-bern"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 111,
+        "fields": {
+        "name": "Schönbrunn Palace",
+        "country_code": "AUT",
+        "description": "A former imperial summer residence in Vienna, Austria, with grand Baroque architecture and vast gardens.",
+        "activities": "Tour the palace rooms, explore the gardens and maze, visit the zoo, and attend concerts or exhibitions on-site.",
+        "reason_to_visit": "A symbol of Austrian history, culture, and architecture, offering insight into imperial life and Baroque grandeur.",
+        "slug": "schonbrunn-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 112,
+        "fields": {
+        "name": "St. Stephen’s Cathedral",
+        "country_code": "AUT",
+        "description": "Vienna’s Gothic cathedral, famous for its multi-colored tile roof and towering spire.",
+        "activities": "Climb the south tower for city views, attend mass or concerts, and explore the catacombs and museum.",
+        "reason_to_visit": "A central religious and cultural landmark, offering both architectural beauty and Viennese history.",
+        "slug": "st-stephens-cathedral"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 113,
+        "fields": {
+        "name": "Salzburg Old Town",
+        "country_code": "AUT",
+        "description": "Historic center of Salzburg, Austria, birthplace of Mozart, with baroque architecture and charming streets.",
+        "activities": "Visit Mozart’s birthplace, explore Hohensalzburg Fortress, stroll the squares and alleys, and enjoy classical music events.",
+        "reason_to_visit": "Offers a rich cultural and musical heritage, with stunning architecture and Alpine scenery.",
+        "slug": "salzburg-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 114,
+        "fields": {
+        "name": "Colosseum",
+        "country_code": "ITA",
+        "description": "An ancient Roman amphitheater in the heart of Rome, Italy, famous for gladiatorial contests and grand architecture.",
+        "activities": "Tour the interior, learn about Roman history, explore the surrounding Roman Forum, and take photos from the upper levels.",
+        "reason_to_visit": "A symbol of Roman engineering and culture, offering insight into ancient entertainment and societal life.",
+        "slug": "colosseum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 115,
+        "fields": {
+        "name": "Leaning Tower of Pisa",
+        "country_code": "ITA",
+        "description": "The world-famous freestanding bell tower in Pisa, Italy, known for its unintended tilt.",
+        "activities": "Climb the tower for views, explore the Piazza dei Miracoli, and take creative photos of the lean.",
+        "reason_to_visit": "An iconic symbol of Italy and engineering history, offering a unique and photogenic experience.",
+        "slug": "leaning-tower-of-pisa"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 116,
+        "fields": {
+        "name": "Venice Canals",
+        "country_code": "ITA",
+        "description": "The intricate canal network in Venice, Italy, lined with historic buildings, bridges, and gondolas.",
+        "activities": "Take a gondola ride, explore Piazza San Marco, visit Doge’s Palace, and wander through alleyways and bridges.",
+        "reason_to_visit": "Venice offers a one-of-a-kind cityscape, rich history, and romantic charm unlike any other in the world.",
+        "slug": "venice-canals"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 117,
+        "fields": {
+        "name": "Vatican City",
+        "country_code": "VAT",
+        "description": "The independent city-state enclaved within Rome, home to the Pope, St. Peter’s Basilica, and the Sistine Chapel.",
+        "activities": "Visit St. Peter’s Basilica, tour the Vatican Museums, see the Sistine Chapel ceiling, and explore Vatican Gardens.",
+        "reason_to_visit": "A spiritual and artistic epicenter, offering unparalleled religious, historical, and artistic significance.",
+        "slug": "vatican-city"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 118,
+        "fields": {
+        "name": "Valletta",
+        "country_code": "MLT",
+        "description": "The fortified capital of Malta, known for its Baroque architecture, historic streets, and Mediterranean views.",
+        "activities": "Explore St. John’s Co-Cathedral, visit the Grandmaster’s Palace, walk the historic streets, and enjoy harbor views.",
+        "reason_to_visit": "A UNESCO World Heritage city offering rich history, culture, and stunning architecture on the Mediterranean coast.",
+        "slug": "valletta"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 119,
+        "fields": {
+        "name": "Mdina",
+        "country_code": "MLT",
+        "description": "A silent, ancient walled city in Malta, known as the ‘Silent City,’ with narrow streets and medieval architecture.",
+        "activities": "Stroll the narrow streets, visit palaces and churches, enjoy panoramic views from the bastions, and explore museums.",
+        "reason_to_visit": "A historical and atmospheric city offering a glimpse into Malta’s medieval past.",
+        "slug": "mdina"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 120,
+        "fields": {
+        "name": "Hagia Sophia",
+        "country_code": "TUR",
+        "description": "A historic architectural masterpiece in Istanbul, Turkey, originally a Byzantine cathedral, later an Ottoman mosque, now a museum.",
+        "activities": "Tour the interior to see the massive dome, mosaics, and Islamic calligraphy, learn about Byzantine and Ottoman history, and take photos of the courtyard.",
+        "reason_to_visit": "An unparalleled example of Byzantine architecture and Ottoman influence, bridging cultures and centuries.",
+        "slug": "hagia-sophia"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 121,
+        "fields": {
+        "name": "Topkapi Palace",
+        "country_code": "TUR",
+        "description": "The sprawling former palace of Ottoman sultans in Istanbul, overlooking the Bosphorus.",
+        "activities": "Explore the palace grounds, harem, treasury, and gardens, and view Ottoman artifacts and manuscripts.",
+        "reason_to_visit": "A prime location to understand Ottoman history, culture, and royal life.",
+        "slug": "topkapi-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 122,
+        "fields": {
+        "name": "Acropolis of Athens",
+        "country_code": "GRC",
+        "description": "The ancient citadel in Athens, Greece, dominated by the Parthenon and other classical structures.",
+        "activities": "Climb to the Parthenon, explore the Erechtheion and Temple of Athena Nike, visit the Acropolis Museum.",
+        "reason_to_visit": "A symbol of classical Greece, democracy, and architecture, essential for history and culture enthusiasts.",
+        "slug": "acropolis-athens"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 123,
+        "fields": {
+        "name": "Santorini Caldera",
+        "country_code": "GRC",
+        "description": "A volcanic island in Greece known for whitewashed villages, blue-domed churches, and stunning sunsets.",
+        "activities": "Walk the cliffside paths, explore villages like Oia and Fira, enjoy beaches, and take boat tours of the caldera.",
+        "reason_to_visit": "Iconic views, volcanic history, and a romantic Mediterranean atmosphere.",
+        "slug": "santorini-caldera"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 124,
+        "fields": {
+        "name": "Rila Monastery",
+        "country_code": "BGR",
+        "description": "A medieval Eastern Orthodox monastery in Bulgaria, surrounded by the Rila Mountains.",
+        "activities": "Explore the monastery buildings, frescoes, museum, and surrounding mountain trails.",
+        "reason_to_visit": "Bulgaria’s spiritual and cultural treasure, showcasing Orthodox architecture and art.",
+        "slug": "rila-monastery"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 125,
+        "fields": {
+        "name": "Ohrid Lake",
+        "country_code": "MKD",
+        "description": "A large, ancient lake in North Macedonia, famous for its clear waters, historic town of Ohrid, and Byzantine churches.",
+        "activities": "Boat trips on the lake, visit Ohrid’s Old Town and churches, relax on lakeside beaches.",
+        "reason_to_visit": "UNESCO World Heritage site combining natural beauty with deep history.",
+        "slug": "ohrid-lake"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 126,
+        "fields": {
+        "name": "Butrint Archaeological Site",
+        "country_code": "ALB",
+        "description": "Ancient Greek and Roman ruins in southern Albania, surrounded by wetlands and Mediterranean views.",
+        "activities": "Explore the ruins of the theater, temples, and city walls, walk nature trails, and visit the museum.",
+        "reason_to_visit": "A glimpse into multiple layers of Mediterranean history, from Greeks to Romans to Venetians.",
+        "slug": "butrint"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 127,
+        "fields": {
+        "name": "Kotor Old Town",
+        "country_code": "MNE",
+        "description": "A well-preserved medieval town in Montenegro, enclosed by city walls along the Bay of Kotor.",
+        "activities": "Wander cobbled streets, visit the Cathedral of Saint Tryphon, hike the city walls for panoramic views.",
+        "reason_to_visit": "A mix of scenic bay views and medieval architecture, UNESCO-listed for history and beauty.",
+        "slug": "kotor-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 128,
+        "fields": {
+        "name": "Ethnographic Museum of Kosovo",
+        "country_code": "XKX",
+        "description": "A museum in Pristina, Kosovo, showcasing traditional Albanian and Kosovar lifestyles and artifacts.",
+        "activities": "Tour exhibits of traditional clothing, tools, and houses; attend cultural events if available.",
+        "reason_to_visit": "Provides a deep insight into the cultural heritage of Kosovo.",
+        "slug": "ethnographic-museum-kosovo"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 129,
+        "fields": {
+        "name": "Belgrade Fortress",
+        "country_code": "SRB",
+        "description": "A historic fortress overlooking the confluence of the Sava and Danube rivers in Serbia’s capital.",
+        "activities": "Walk the fortress walls, visit museums and galleries inside, enjoy river views, and explore Kalemegdan Park.",
+        "reason_to_visit": "Serbia’s historical and cultural heart, offering centuries of military and architectural history with stunning vistas.",
+        "slug": "belgrade-fortress"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 130,
+        "fields": {
+        "name": "Prague Castle",
+        "country_code": "CZE",
+        "description": "A historic castle complex in Prague, Czechia, dating back to the 9th century, including palaces, churches, and gardens.",
+        "activities": "Tour St. Vitus Cathedral, Golden Lane, Old Royal Palace, and enjoy panoramic views over Prague.",
+        "reason_to_visit": "A UNESCO World Heritage site representing centuries of Czech history and architecture.",
+        "slug": "prague-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 131,
+        "fields": {
+        "name": "Charles Bridge",
+        "country_code": "CZE",
+        "description": "Iconic historic bridge in Prague spanning the Vltava River, adorned with Baroque statues.",
+        "activities": "Walk along the bridge, admire the statues, watch street performers, and take sunset photos.",
+        "reason_to_visit": "A symbol of Prague and Czech heritage, perfect for photography and cultural immersion.",
+        "slug": "charles-bridge"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 132,
+        "fields": {
+        "name": "Bratislava Castle",
+        "country_code": "SVK",
+        "description": "A dominant hilltop castle in Bratislava, Slovakia, overlooking the Danube River.",
+        "activities": "Explore the castle museum, enjoy the castle gardens, and take panoramic city views.",
+        "reason_to_visit": "Central to Slovak history, offering architectural insight and stunning vistas.",
+        "slug": "bratislava-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 133,
+        "fields": {
+        "name": "Budapest Parliament Building",
+        "country_code": "HUN",
+        "description": "One of Europe’s largest and most ornate parliament buildings, situated on the Danube in Budapest, Hungary.",
+        "activities": "Take a guided tour inside, admire the Gothic Revival architecture, and walk along the riverfront.",
+        "reason_to_visit": "A symbol of Hungary’s political history and architectural grandeur.",
+        "slug": "budapest-parliament"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 134,
+        "fields": {
+        "name": "Buda Castle",
+        "country_code": "HUN",
+        "description": "A historic castle and palace complex in Budapest, Hungary, home to museums and galleries.",
+        "activities": "Explore the Hungarian National Gallery, the Budapest History Museum, and enjoy panoramic views of the city.",
+        "reason_to_visit": "A UNESCO World Heritage site showcasing Hungarian history, art, and architecture.",
+        "slug": "buda-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 135,
+        "fields": {
+        "name": "Lake Bled",
+        "country_code": "SVN",
+        "description": "A picturesque alpine lake in Slovenia with a small island and medieval castle overlooking the water.",
+        "activities": "Row or take a traditional pletna boat to Bled Island, visit the church, hike to Bled Castle, and enjoy the scenic surroundings.",
+        "reason_to_visit": "One of Slovenia’s most iconic and photogenic destinations, perfect for nature lovers and culture seekers.",
+        "slug": "lake-bled"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 136,
+        "fields": {
+        "name": "Postojna Cave",
+        "country_code": "SVN",
+        "description": "A vast karst cave system in Slovenia, famous for its stalactites and underground train tours.",
+        "activities": "Take the guided train and walking tour through the caves, see formations like the Brilliant Hall, and explore surrounding parklands.",
+        "reason_to_visit": "A geological marvel and one of Slovenia’s top natural attractions.",
+        "slug": "postojna-cave"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 137,
+        "fields": {
+        "name": "Diocletian’s Palace",
+        "country_code": "HRV",
+        "description": "Ancient Roman palace in Split, Croatia, now integrated into the city center with shops, homes, and museums.",
+        "activities": "Walk through the cellars, visit the Cathedral of Saint Domnius, and explore the bustling old town within the palace walls.",
+        "reason_to_visit": "A living historical site blending Roman history with modern life, UNESCO-listed.",
+        "slug": "diocletians-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 138,
+        "fields": {
+        "name": "Plitvice Lakes National Park",
+        "country_code": "HRV",
+        "description": "Famous Croatian national park with cascading lakes, waterfalls, and lush forests.",
+        "activities": "Hike the wooden trails, take boat rides across lakes, and enjoy wildlife spotting.",
+        "reason_to_visit": "A UNESCO World Heritage site known for its natural beauty and unique hydrology.",
+        "slug": "plitvice-lakes"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 139,
+        "fields": {
+        "name": "Old Bridge of Mostar",
+        "country_code": "BIH",
+        "description": "Historic Ottoman-era stone bridge in Mostar, Bosnia and Herzegovina, rebuilt after the war.",
+        "activities": "Walk the bridge, watch local divers, explore the old bazaar, and visit nearby mosques and museums.",
+        "reason_to_visit": "A symbol of reconciliation and Ottoman architectural heritage in the Balkans.",
+        "slug": "mostar-old-bridge"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 140,
+        "fields": {
+        "name": "Sarajevo Old Town",
+        "country_code": "BIH",
+        "description": "Historic district of Sarajevo with Ottoman-era architecture, mosques, and bustling bazaars.",
+        "activities": "Explore Baščaršija, visit the Gazi Husrev-beg Mosque, and enjoy traditional Bosnian cuisine.",
+        "reason_to_visit": "Cultural hub that reflects the multi-ethnic history of Bosnia and Herzegovina.",
+        "slug": "sarajevo-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 141,
+        "fields": {
+        "name": "Wawel Castle",
+        "country_code": "POL",
+        "description": "Historic royal castle in Kraków, Poland, overlooking the Vistula River, dating back to the 14th century.",
+        "activities": "Tour the state rooms, visit the cathedral and dragon’s den, explore the castle grounds and museums.",
+        "reason_to_visit": "A symbol of Polish history, art, and royal heritage.",
+        "slug": "wawel-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 142,
+        "fields": {
+        "name": "Old Town, Warsaw",
+        "country_code": "POL",
+        "description": "Rebuilt historic center of Warsaw, a UNESCO World Heritage site, featuring colorful townhouses and cobbled streets.",
+        "activities": "Walk along the Royal Route, visit the Royal Castle, explore cafes and galleries, and enjoy the city squares.",
+        "reason_to_visit": "A resilient testament to Poland’s history and post-war reconstruction.",
+        "slug": "warsaw-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 143,
+        "fields": {
+        "name": "Trakai Island Castle",
+        "country_code": "LTU",
+        "description": "Gothic-style castle on an island in Lake Galvė, near Vilnius, Lithuania.",
+        "activities": "Tour the castle museum, rent a boat to explore the lake, enjoy lakeside walks and photography.",
+        "reason_to_visit": "One of Lithuania’s most picturesque and historically significant castles.",
+        "slug": "trakai-island-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 144,
+        "fields": {
+        "name": "Vilnius Old Town",
+        "country_code": "LTU",
+        "description": "UNESCO-listed old town of Lithuania’s capital, filled with baroque architecture, narrow streets, and churches.",
+        "activities": "Visit the Cathedral Square, Gediminas Tower, explore cafes, art galleries, and historical churches.",
+        "reason_to_visit": "A charming mix of history, architecture, and cultural heritage.",
+        "slug": "vilnius-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 145,
+        "fields": {
+        "name": "Tallinn Old Town",
+        "country_code": "EST",
+        "description": "Medieval old town of Estonia’s capital, with cobblestone streets, historic guild halls, and city walls.",
+        "activities": "Explore Town Hall Square, climb Toompea Hill, visit Alexander Nevsky Cathedral, and enjoy cafés and shops.",
+        "reason_to_visit": "One of Europe’s best-preserved medieval towns, full of charm and history.",
+        "slug": "tallinn-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 146,
+        "fields": {
+        "name": "Riga Old Town",
+        "country_code": "LVA",
+        "description": "Historic center of Latvia’s capital, known for its Art Nouveau architecture and medieval streets.",
+        "activities": "Visit House of Blackheads, St. Peter’s Church, explore narrow lanes, enjoy riverside walks and local cuisine.",
+        "reason_to_visit": "A mix of cultural, architectural, and historical experiences in the Baltic region.",
+        "slug": "riga-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 147,
+        "fields": {
+        "name": "Minsk Old Town",
+        "country_code": "BLR",
+        "description": "Central historic district of Belarus’ capital with churches, squares, and reconstructed pre-war architecture.",
+        "activities": "Walk Independence Square, visit the Holy Spirit Cathedral, explore museums and local markets.",
+        "reason_to_visit": "Offers insight into Belarusian history, Soviet architecture, and urban culture.",
+        "slug": "minsk-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 148,
+        "fields": {
+        "name": "Bran Castle",
+        "country_code": "ROU",
+        "description": "Gothic-style castle in Transylvania, Romania, often linked to the Dracula legend.",
+        "activities": "Tour the castle rooms, learn its history and legends, enjoy the surrounding forests and village.",
+        "reason_to_visit": "A mix of history, architecture, and folklore making it Romania’s most famous castle.",
+        "slug": "bran-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 149,
+        "fields": {
+        "name": "Palace of the Parliament",
+        "country_code": "ROU",
+        "description": "One of the largest administrative buildings in the world, located in Bucharest, Romania.",
+        "activities": "Take a guided tour of the monumental halls, view the architecture and grand interiors.",
+        "reason_to_visit": "A showcase of Romania’s modern history, politics, and architecture.",
+        "slug": "palace-of-parliament"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 150,
+        "fields": {
+        "name": "Orheiul Vechi",
+        "country_code": "MDA",
+        "description": "Archaeological and historical complex in Moldova, featuring ancient monasteries carved into cliffs.",
+        "activities": "Hike around the canyon, visit the cave monasteries, and enjoy panoramic views of the Răut River.",
+        "reason_to_visit": "A cultural and historical gem highlighting Moldova’s medieval heritage.",
+        "slug": "orheiul-vechi"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 151,
+        "fields": {
+        "name": "Kyiv Pechersk Lavra",
+        "country_code": "UKR",
+        "description": "Historic Orthodox Christian monastery in Kyiv, with catacombs and golden-domed churches.",
+        "activities": "Explore the cave monasteries, visit the museums, and admire the views of the Dnipro River.",
+        "reason_to_visit": "One of Ukraine’s most important religious and cultural sites.",
+        "slug": "kyiv-pechersk-lavra"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 152,
+        "fields": {
+        "name": "Saint Sophia Cathedral",
+        "country_code": "UKR",
+        "description": "UNESCO World Heritage site in Kyiv, famous for its Byzantine architecture and mosaics.",
+        "activities": "Tour the cathedral interior, climb the bell tower, and enjoy the surrounding park.",
+        "reason_to_visit": "A symbol of Ukraine’s spiritual and architectural heritage.",
+        "slug": "saint-sophia-cathedral"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 153,
+        "fields": {
+        "name": "Lviv Old Town",
+        "country_code": "UKR",
+        "description": "Historic center of Lviv with cobbled streets, baroque architecture, and vibrant cafés.",
+        "activities": "Walk around Market Square, visit Armenian and Latin cathedrals, explore museums and coffee houses.",
+        "reason_to_visit": "Rich in culture, architecture, and European charm, Lviv is a must-see Ukrainian city.",
+        "slug": "lviv-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 154,
+        "fields": {
+        "name": "Odessa Opera House",
+        "country_code": "UKR",
+        "description": "Renowned neoclassical theater in Odessa, Ukraine, known for its architecture and performances.",
+        "activities": "Attend a performance or take a guided tour of the ornate interior.",
+        "reason_to_visit": "An architectural gem and cultural hub on the Black Sea coast.",
+        "slug": "odessa-opera-house"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 155,
+        "fields": {
+        "name": "Lake Baikal",
+        "country_code": "RUS",
+        "description": "World’s deepest and oldest freshwater lake, located in Siberia, Russia.",
+        "activities": "Hike, kayak, explore the surrounding taiga, and visit local villages.",
+        "reason_to_visit": "A natural wonder offering breathtaking scenery and ecological significance.",
+        "slug": "lake-baikal"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 156,
+        "fields": {
+        "name": "Red Square and Kremlin",
+        "country_code": "RUS",
+        "description": "Historic center of Moscow, featuring iconic landmarks such as St. Basil’s Cathedral and the Kremlin.",
+        "activities": "Walk around Red Square, tour the Kremlin museums, and admire the architecture.",
+        "reason_to_visit": "Heart of Russia’s history, politics, and culture.",
+        "slug": "red-square-kremlin"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 157,
+        "fields": {
+        "name": "Saint Petersburg Historic Center",
+        "country_code": "RUS",
+        "description": "UNESCO-listed historic center, known for the Hermitage Museum, canals, and baroque architecture.",
+        "activities": "Visit the Hermitage, explore Peter and Paul Fortress, enjoy canal cruises.",
+        "reason_to_visit": "Russia’s cultural capital with art, history, and stunning architecture.",
+        "slug": "saint-petersburg-center"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 158,
+        "fields": {
+        "name": "Kamchatka Volcanoes",
+        "country_code": "RUS",
+        "description": "Remote volcanic region in the Russian Far East, home to geysers, hot springs, and active volcanoes.",
+        "activities": "Hike, wildlife watch, explore geyser valleys, and photograph volcanic landscapes.",
+        "reason_to_visit": "Adventure and nature tourism in one of the most pristine areas of Russia.",
+        "slug": "kamchatka-volcanoes"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 159,
+        "fields": {
+        "name": "Yakutsk and Lena Pillars",
+        "country_code": "RUS",
+        "description": "Yakutsk is the coldest major city on Earth; nearby Lena Pillars are unique rock formations along the Lena River.",
+        "activities": "Explore the Lena Pillars Nature Park, experience Yakutsk culture, and try ice road travel in winter.",
+        "reason_to_visit": "Extraordinary landscapes and extreme Arctic conditions unique to Siberia.",
+        "slug": "yakutsk-lena-pillars"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 160,
+        "fields": {
+        "name": "Tbilisi Old Town",
+        "country_code": "GEO",
+        "description": "Historic heart of Georgia’s capital, featuring narrow streets, colorful houses, and sulfur baths.",
+        "activities": "Walk the cobbled streets, visit Narikala Fortress, enjoy local cuisine and cafes.",
+        "reason_to_visit": "Experience the rich history, architecture, and vibrant culture of Tbilisi.",
+        "slug": "tbilisi-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 161,
+        "fields": {
+        "name": "Gergeti Trinity Church",
+        "country_code": "GEO",
+        "description": "Iconic church perched on a hill beneath Mount Kazbek in northern Georgia.",
+        "activities": "Hike or drive up to the church, enjoy panoramic views of the Caucasus Mountains, photograph the landscape.",
+        "reason_to_visit": "One of Georgia’s most photographed landmarks, offering breathtaking scenery and spiritual significance.",
+        "slug": "gergeti-trinity-church"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 162,
+        "fields": {
+        "name": "Mtskheta",
+        "country_code": "GEO",
+        "description": "Ancient city and former capital of Georgia, known for its UNESCO-listed churches and monasteries.",
+        "activities": "Visit Svetitskhoveli Cathedral and Jvari Monastery, explore the historical streets and local markets.",
+        "reason_to_visit": "A key cultural and religious site reflecting Georgia’s Christian heritage.",
+        "slug": "mtskheta"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 163,
+        "fields": {
+        "name": "Garni Temple",
+        "country_code": "ARM",
+        "description": "Hellenistic-style pagan temple in Armenia, dating from the 1st century AD.",
+        "activities": "Tour the temple, hike the nearby gorge, visit the Garni baths and river cliffs.",
+        "reason_to_visit": "Armenia’s only Greco-Roman colonnaded building and a glimpse into pre-Christian history.",
+        "slug": "garni-temple"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 164,
+        "fields": {
+        "name": "Geghard Monastery",
+        "country_code": "ARM",
+        "description": "UNESCO World Heritage site carved into rock cliffs, partially founded in the 4th century.",
+        "activities": "Explore the rock-hewn churches, chapels, and inscriptions, enjoy the surrounding gorge.",
+        "reason_to_visit": "A masterpiece of Armenian medieval architecture and spiritual significance.",
+        "slug": "geghard-monastery"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 165,
+        "fields": {
+        "name": "Lake Sevan",
+        "country_code": "ARM",
+        "description": "Large, high-altitude freshwater lake in Armenia, surrounded by mountains and monasteries.",
+        "activities": "Swim, hike, visit Sevanavank Monastery, enjoy local fish cuisine.",
+        "reason_to_visit": "One of Armenia’s natural treasures, combining scenery, history, and recreation.",
+        "slug": "lake-sevan"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 166,
+        "fields": {
+        "name": "Baku Old City (Icherisheher)",
+        "country_code": "AZE",
+        "description": "Historic walled city in Baku, Azerbaijan, featuring the Maiden Tower and Palace of the Shirvanshahs.",
+        "activities": "Walk the narrow alleys, visit the museums and monuments, explore the city walls and towers.",
+        "reason_to_visit": "A UNESCO World Heritage site and a window into Azerbaijan’s rich history.",
+        "slug": "baku-old-city"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 167,
+        "fields": {
+        "name": "Gobustan Rock Art Cultural Landscape",
+        "country_code": "AZE",
+        "description": "UNESCO site with prehistoric rock carvings, mud volcanoes, and archaeological remains.",
+        "activities": "View petroglyphs, explore the mud volcanoes, learn about ancient cultures and settlements.",
+        "reason_to_visit": "One of the world’s most important prehistoric rock art sites.",
+        "slug": "gobustan-rock-art"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 168,
+        "fields": {
+        "name": "Sheki Khan’s Palace",
+        "country_code": "AZE",
+        "description": "18th-century palace in Sheki, Azerbaijan, famous for its colorful stained-glass windows and intricate wooden ceilings.",
+        "activities": "Tour the palace, admire the architecture and interiors, explore the nearby caravanserai.",
+        "reason_to_visit": "A stunning example of Azerbaijani craftsmanship and historical architecture.",
+        "slug": "sheki-khans-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 169,
+        "fields": {
+        "name": "Dakhla Oasis",
+        "country_code": "ESH",
+        "description": "A remote oasis in Western Sahara, with desert landscapes, palm groves, and historic ruins.",
+        "activities": "Explore the natural springs, visit the old ksars (fortified villages), hike in the surrounding desert.",
+        "reason_to_visit": "Offers an off-the-beaten-path desert experience with rich history and unique landscapes.",
+        "slug": "dakhla-oasis"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 170,
+        "fields": {
+        "name": "Marrakech Medina",
+        "country_code": "MAR",
+        "description": "Historic old city of Marrakech, Morocco, with bustling souks, palaces, and gardens.",
+        "activities": "Shop in the souks, visit Bahia Palace, explore Jardin Majorelle, experience Jemaa el-Fnaa square at night.",
+        "reason_to_visit": "Immersive cultural experience showcasing Morocco’s architecture, crafts, and vibrant urban life.",
+        "slug": "marrakech-medina"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 171,
+        "fields": {
+        "name": "Sahara Desert Erg Chebbi",
+        "country_code": "MAR",
+        "description": "Massive sand dunes in Morocco’s eastern desert near Merzouga.",
+        "activities": "Camel trekking, desert camping, sunrise and sunset photography.",
+        "reason_to_visit": "Iconic desert landscapes offering adventure and stunning natural scenery.",
+        "slug": "erg-chebbi"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 172,
+        "fields": {
+        "name": "Algiers Casbah",
+        "country_code": "DZA",
+        "description": "Historic medina of Algiers, Algeria, with narrow streets, Ottoman palaces, and mosques.",
+        "activities": "Walk the old streets, visit Ketchaoua Mosque, explore museums and historic homes.",
+        "reason_to_visit": "UNESCO World Heritage site reflecting Algeria’s rich history and architecture.",
+        "slug": "algiers-casbah"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 173,
+        "fields": {
+        "name": "Tunis Medina",
+        "country_code": "TUN",
+        "description": "The historic heart of Tunisia’s capital, filled with souks, mosques, and palaces.",
+        "activities": "Wander the medina, visit Zitouna Mosque, explore the Bardo Museum.",
+        "reason_to_visit": "Offers a deep dive into Tunisia’s history, culture, and Islamic architecture.",
+        "slug": "tunis-medina"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 174,
+        "fields": {
+        "name": "Leptis Magna",
+        "country_code": "LBY",
+        "description": "Ancient Roman city ruins on Libya’s coast, with well-preserved amphitheater, basilica, and arches.",
+        "activities": "Walk the ruins, admire the Roman architecture, take guided historical tours.",
+        "reason_to_visit": "One of the best-preserved Roman archaeological sites in North Africa.",
+        "slug": "leptis-magna"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 175,
+        "fields": {
+        "name": "Cairo Pyramids & Sphinx",
+        "country_code": "EGY",
+        "description": "The Great Pyramids of Giza and the Sphinx, iconic monuments of ancient Egypt.",
+        "activities": "Tour the pyramids, explore the Sphinx, visit the Solar Boat Museum, take camel rides around the plateau.",
+        "reason_to_visit": "One of the Seven Wonders of the Ancient World, a must-see for history and archaeology enthusiasts.",
+        "slug": "cairo-pyramids-sphinx"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 176,
+        "fields": {
+        "name": "Luxor Temples & Valley of the Kings",
+        "country_code": "EGY",
+        "description": "Historic city with ancient temples, tombs, and monuments along the Nile in Upper Egypt.",
+        "activities": "Visit Karnak and Luxor Temples, explore the Valley of the Kings, take a Nile cruise.",
+        "reason_to_visit": "A concentrated center of ancient Egyptian history and culture, including tombs of pharaohs.",
+        "slug": "luxor-temples-valley-kings"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 177,
+        "fields": {
+        "name": "Aswan & Philae Temple",
+        "country_code": "EGY",
+        "description": "City on the Nile with the famous Philae Temple dedicated to goddess Isis.",
+        "activities": "Visit Philae Temple, take felucca boat rides, explore Nubian culture.",
+        "reason_to_visit": "Stunning riverside scenery and important cultural heritage site in southern Egypt.",
+        "slug": "aswan-philae-temple"
+        }
+    },    
+    {
+        "model": "trips.location",
+        "pk": 178,
+        "fields": {
+        "name": "Dakar & Goree Island",
+        "country_code": "SEN",
+        "description": "Dakar, the capital of Senegal, is vibrant with markets, music, and history, while nearby Goree Island is known for its role in the transatlantic slave trade.",
+        "activities": "Explore Dakar’s markets, visit African Renaissance Monument, ferry to Goree Island, tour the House of Slaves museum.",
+        "reason_to_visit": "Combines lively urban culture with profound historical significance.",
+        "slug": "dakar-goree-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 179,
+        "fields": {
+        "name": "Banjul & Kunta Kinteh Island",
+        "country_code": "GMB",
+        "description": "The Gambia’s capital Banjul is small but charming, and Kunta Kinteh Island (formerly James Island) is a UNESCO World Heritage site related to the slave trade.",
+        "activities": "Visit Albert Market, explore the island’s historical sites, take river cruises along the Gambia River.",
+        "reason_to_visit": "Important cultural and historical heritage with scenic river landscapes.",
+        "slug": "banjul-kunta-kinteh-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 180,
+        "fields": {
+        "name": "Accra & Cape Coast Castle",
+        "country_code": "GHA",
+        "description": "Ghana’s capital, Accra, is bustling with culture and history. Cape Coast Castle is a major historic site from the transatlantic slave era.",
+        "activities": "Explore Accra’s markets and museums, tour Cape Coast Castle, visit Kakum National Park and canopy walk.",
+        "reason_to_visit": "Rich cultural heritage combined with beautiful coastal scenery and rainforest adventure.",
+        "slug": "accra-cape-coast-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 181,
+        "fields": {
+        "name": "Abuja & Zuma Rock",
+        "country_code": "NGA",
+        "description": "Nigeria’s capital Abuja is modern and planned, while Zuma Rock is a striking natural landmark just north of the city.",
+        "activities": "Visit the National Mosque, Aso Rock, take photos at Zuma Rock, explore local markets and cultural centers.",
+        "reason_to_visit": "Combines modern urban planning with dramatic natural scenery and cultural insights.",
+        "slug": "abuja-zuma-rock"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 182,
+        "fields": {
+        "name": "Lagos & Lekki Conservation Centre",
+        "country_code": "NGA",
+        "description": "Lagos is Nigeria’s largest city, known for its energy, beaches, and vibrant music scene.",
+        "activities": "Explore beaches, art markets, visit Lekki Conservation Centre for wildlife and canopy walk, enjoy local cuisine.",
+        "reason_to_visit": "Dynamic city experience with urban culture, arts, and nature escapes.",
+        "slug": "lagos-lekki-conservation-centre"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 183,
+        "fields": {
+        "name": "Bamako & Niger River",
+        "country_code": "MLI",
+        "description": "Mali’s capital, Bamako, is set along the Niger River and offers a mix of markets, music, and cultural institutions.",
+        "activities": "Visit National Museum of Mali, explore craft markets, take river trips, experience local music scenes.",
+        "reason_to_visit": "Insight into Malian culture and music, with picturesque riverside landscapes.",
+        "slug": "bamako-niger-river"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 184,
+        "fields": {
+        "name": "Ouagadougou & Ruins of Loropéni",
+        "country_code": "BFA",
+        "description": "The capital of Burkina Faso, Ouagadougou, is known for its arts and culture. Nearby Loropéni has ancient stone ruins recognized by UNESCO.",
+        "activities": "Explore cultural centers in Ouagadougou, visit the Ruins of Loropéni, attend local festivals and music events.",
+        "reason_to_visit": "Cultural immersion with historic and UNESCO heritage sites.",
+        "slug": "ouagadougou-ruins-loropeni"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 185,
+        "fields": {
+        "name": "Niamey & W National Park",
+        "country_code": "NER",
+        "description": "Niamey is Niger’s capital along the Niger River, and W National Park is a UNESCO site spanning Niger, Benin, and Burkina Faso.",
+        "activities": "Visit the Grand Mosque and National Museum in Niamey, safari in W National Park to see wildlife.",
+        "reason_to_visit": "Urban exploration combined with unique wildlife and natural heritage.",
+        "slug": "niamey-w-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 186,
+        "fields": {
+        "name": "Bissau & Bijagos Archipelago",
+        "country_code": "GNB",
+        "description": "Bissau is the vibrant capital of Guinea-Bissau. The Bijagos Archipelago is a group of islands with unique wildlife and culture.",
+        "activities": "Explore the capital, ferry to Bijagos islands, experience traditional villages and wildlife.",
+        "reason_to_visit": "Blend of coastal islands, cultural traditions, and biodiversity.",
+        "slug": "bissau-bijagos-archipelago"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 187,
+        "fields": {
+        "name": "Nouakchott & Banc d'Arguin National Park",
+        "country_code": "MRT",
+        "description": "Nouakchott is the capital of Mauritania, a desert city near the Atlantic coast. Banc d'Arguin is a UNESCO World Heritage site with unique coastal ecosystems and migratory birds.",
+        "activities": "Explore local markets, visit Banc d'Arguin for birdwatching, and take guided tours of the desert coast.",
+        "reason_to_visit": "Rare desert and coastal wildlife combined with an off-the-beaten-path cultural experience.",
+        "slug": "nouakchott-banc-d-arguin"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 188,
+        "fields": {
+        "name": "Conakry & Îles de Los",
+        "country_code": "GIN",
+        "description": "Conakry is Guinea’s bustling capital, while the nearby Îles de Los are a group of islands with beaches and historical forts.",
+        "activities": "Explore Conakry markets and museums, ferry to the islands for beaches, snorkeling, and historical tours.",
+        "reason_to_visit": "Combines lively city culture with relaxed coastal escapes and colonial history.",
+        "slug": "conakry-iles-de-los"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 189,
+        "fields": {
+        "name": "Freetown & Bunce Island",
+        "country_code": "SLE",
+        "description": "Freetown is the capital of Sierra Leone, known for its colonial history and proximity to Bunce Island, a former slave trade hub.",
+        "activities": "Visit the Cotton Tree, explore local beaches, tour Bunce Island, and learn about the city’s history at museums.",
+        "reason_to_visit": "Significant historical insights paired with natural beauty along the Atlantic coast.",
+        "slug": "freetown-bunce-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 190,
+        "fields": {
+        "name": "Monrovia & Providence Island",
+        "country_code": "LBR",
+        "description": "Monrovia, Liberia’s capital, sits along the coast. Providence Island is historically important as a settlement for freed American slaves.",
+        "activities": "Explore city markets, historical sites, beaches, and learn about Liberia’s unique founding history.",
+        "reason_to_visit": "Rich historical and cultural significance with coastal scenery.",
+        "slug": "monrovia-providence-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 191,
+        "fields": {
+        "name": "Abidjan & Banco National Park",
+        "country_code": "CIV",
+        "description": "Abidjan is Côte d’Ivoire’s largest city with modern urban life. Nearby, Banco National Park preserves tropical rainforest and wildlife.",
+        "activities": "Explore Abidjan’s markets and arts scene, hike in Banco National Park, spot monkeys and birds.",
+        "reason_to_visit": "Urban vibrancy paired with accessible tropical rainforest adventures.",
+        "slug": "abidjan-banco-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 192,
+        "fields": {
+        "name": "Lomé & Kpalimé",
+        "country_code": "TGO",
+        "description": "Lomé, Togo’s capital, has a vibrant market and coastal culture, while Kpalimé is a scenic town near hills, waterfalls, and cocoa plantations.",
+        "activities": "Visit Lomé markets, beaches, explore Kpalimé’s waterfalls, craft villages, and hike nearby hills.",
+        "reason_to_visit": "Mixes coastal city life with scenic natural retreats and cultural experiences.",
+        "slug": "lome-kpalime"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 193,
+        "fields": {
+        "name": "Porto-Novo & Ouidah",
+        "country_code": "BEN",
+        "description": "Porto-Novo is Benin’s capital, known for its colonial architecture, while Ouidah is famous for its history with the slave trade and vibrant Vodun culture.",
+        "activities": "Tour museums and colonial sites in Porto-Novo, explore Ouidah’s Door of No Return, and visit local markets and shrines.",
+        "reason_to_visit": "Important historical and cultural heritage with unique religious and coastal experiences.",
+        "slug": "porto-novo-ouidah"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 194,
+        "fields": {
+        "name": "Asmara & Italian Colonial Architecture",
+        "country_code": "ERI",
+        "description": "Asmara, the capital of Eritrea, is famous for its well-preserved Italian modernist architecture from the colonial period.",
+        "activities": "Walk the city streets to admire Art Deco and Futurist buildings, visit cafes, and explore cultural centers and local markets.",
+        "reason_to_visit": "Unique blend of colonial architecture and modern city life in a lesser-visited African capital.",
+        "slug": "asmara-italian-architecture"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 195,
+        "fields": {
+        "name": "Lalibela Rock-Hewn Churches",
+        "country_code": "ETH",
+        "description": "Lalibela is a town in Ethiopia known for its 12th-century rock-hewn churches, a UNESCO World Heritage site.",
+        "activities": "Visit the churches carved directly into rock, attend local religious ceremonies, and explore surrounding villages.",
+        "reason_to_visit": "One of the world’s most remarkable religious and architectural sites, offering spiritual and historical insight.",
+        "slug": "lalibela-rock-hewn-churches"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 196,
+        "fields": {
+        "name": "Djibouti City & Lake Assal",
+        "country_code": "DJI",
+        "description": "Djibouti City is the capital, while Lake Assal is a stunning crater lake and the lowest point in Africa.",
+        "activities": "Explore the city markets and port, visit Lake Assal for surreal salt flats and striking landscapes, and photograph the volcanic scenery.",
+        "reason_to_visit": "Unique landscapes with volcanic formations and one of the most extreme geographic points on the continent.",
+        "slug": "djibouti-city-lake-assal"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 197,
+        "fields": {
+        "name": "Hargeisa & Laas Geel Rock Art",
+        "country_code": "SOM",
+        "description": "Hargeisa is the de facto capital of Somaliland (internationally considered part of Somalia). Laas Geel is a site of ancient rock paintings dating back thousands of years.",
+        "activities": "Explore Hargeisa’s markets and museums, take a guided trip to Laas Geel to see prehistoric cave art.",
+        "reason_to_visit": "Rare archaeological treasures in a part of the world few travelers visit, showcasing early African civilization.",
+        "slug": "hargeisa-laas-geel"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 198,
+        "fields": {
+        "name": "Meroë Pyramids & Khartoum",
+        "country_code": "SDN",
+        "description": "Khartoum is the capital of Sudan, while the nearby Meroë Pyramids are ancient Nubian burial sites from the Kingdom of Kush.",
+        "activities": "Visit Khartoum museums and the confluence of the Blue and White Nile, tour the Meroë pyramids and archaeological sites.",
+        "reason_to_visit": "Blend of urban exploration with ancient Nubian history, including lesser-known pyramids in the desert.",
+        "slug": "mero-pyramids-khartoum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 199,
+        "fields": {
+        "name": "Juba & Boma National Park",
+        "country_code": "SSD",
+        "description": "Juba is the capital of South Sudan. Boma National Park is a vast wildlife reserve home to migratory antelopes and other African species.",
+        "activities": "Explore Juba’s markets and cultural sites, take guided safaris in Boma National Park to observe wildlife migrations.",
+        "reason_to_visit": "Rare safari experiences in a newly independent nation with unique ecosystems.",
+        "slug": "juba-boma-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 200,
+        "fields": {
+        "name": "Zakouma National Park & N'Djamena",
+        "country_code": "TCD",
+        "description": "N'Djamena is Chad’s capital, while Zakouma National Park is one of Central Africa’s most important conservation areas, known for elephants and predators.",
+        "activities": "Visit the capital for local markets and cultural sites, go on safaris in Zakouma to observe elephants, lions, and diverse wildlife.",
+        "reason_to_visit": "Top wildlife conservation area in Central Africa combined with insight into Chadian urban culture.",
+        "slug": "zakouma-ndjamena"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 201,
+        "fields": {
+        "name": "Great Rift Valley",
+        "country_code": "KEN",
+        "description": "The Great Rift Valley in Kenya is a vast geological trench featuring lakes, escarpments, and volcanoes.",
+        "activities": "Explore Lake Naivasha by boat, hike the escarpments, visit Hell's Gate National Park for cycling and rock climbing, and observe wildlife.",
+        "reason_to_visit": "Iconic landscape showcasing dramatic geological features and abundant wildlife, ideal for outdoor adventure and photography.",
+        "slug": "great-rift-valley-kenya"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 202,
+        "fields": {
+        "name": "Maasai Mara National Reserve",
+        "country_code": "KEN",
+        "description": "Kenya’s Maasai Mara is one of Africa’s most famous safari destinations, home to the Great Migration and the Big Five.",
+        "activities": "Go on guided game drives, hot air balloon safaris, visit Maasai villages, and photograph wildlife.",
+        "reason_to_visit": "World-renowned for wildlife viewing and cultural encounters with the Maasai people.",
+        "slug": "maasai-mara"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 203,
+        "fields": {
+        "name": "Serengeti National Park",
+        "country_code": "TZA",
+        "description": "Tanzania’s Serengeti is famous for its vast savannas, abundant wildlife, and the annual Great Migration of wildebeest and zebras.",
+        "activities": "Safari game drives, guided walking tours, and photography of diverse ecosystems.",
+        "reason_to_visit": "One of the premier safari destinations on Earth, offering unmatched wildlife encounters.",
+        "slug": "serengeti"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 204,
+        "fields": {
+        "name": "Ngorongoro Crater",
+        "country_code": "TZA",
+        "description": "A UNESCO World Heritage site in Tanzania, the Ngorongoro Crater is a massive volcanic caldera teeming with wildlife.",
+        "activities": "Safari game drives in the crater, visit Maasai settlements, and photograph unique landscapes.",
+        "reason_to_visit": "Spectacular natural amphitheater with high concentrations of wildlife and breathtaking scenery.",
+        "slug": "ngorongoro-crater"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 205,
+        "fields": {
+        "name": "Bwindi Impenetrable Forest",
+        "country_code": "UGA",
+        "description": "Bwindi is a dense rainforest in Uganda, home to endangered mountain gorillas.",
+        "activities": "Gorilla trekking with trained guides, birdwatching, and hiking through lush rainforest trails.",
+        "reason_to_visit": "Rare opportunity to see critically endangered gorillas in their natural habitat.",
+        "slug": "bwindi-impenetrable-forest"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 206,
+        "fields": {
+        "name": "Volcanoes National Park",
+        "country_code": "RWA",
+        "description": "Located in northern Rwanda, this park is known for mountain gorillas and the Virunga volcanoes.",
+        "activities": "Gorilla trekking, volcano hikes, and visiting Dian Fossey’s tomb and research center.",
+        "reason_to_visit": "Combines extraordinary wildlife encounters with volcanic landscapes and conservation history.",
+        "slug": "volcanoes-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 207,
+        "fields": {
+        "name": "Lake Kivu",
+        "country_code": "RWA",
+        "description": "Lake Kivu lies on the border between Rwanda and the Democratic Republic of Congo, offering scenic lakeside towns and volcanic islands.",
+        "activities": "Boating, kayaking, lakeside relaxation in Gisenyi, and island exploration.",
+        "reason_to_visit": "Beautiful freshwater lake with dramatic landscapes, perfect for relaxation and mild adventure.",
+        "slug": "lake-kivu"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 208,
+        "fields": {
+        "name": "Lake Tanganyika",
+        "country_code": "BDI",
+        "description": "Lake Tanganyika borders Burundi and is one of the world’s largest and deepest freshwater lakes.",
+        "activities": "Swimming, fishing, boat tours, and exploring lakeside villages.",
+        "reason_to_visit": "Remote, scenic lake offering unique biodiversity and off-the-beaten-path experience.",
+        "slug": "lake-tanganyika"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 209,
+        "fields": {
+        "name": "Lake Malawi / Lake Nyasa",
+        "country_code": "MWI",
+        "description": "Lake Malawi in Malawi is famous for its clear waters, sandy beaches, and cichlid fish diversity.",
+        "activities": "Swimming, snorkeling, diving, boating, and visiting local fishing villages.",
+        "reason_to_visit": "One of Africa’s most beautiful lakes, combining relaxation with incredible aquatic biodiversity.",
+        "slug": "lake-malawi"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 210,
+        "fields": {
+        "name": "Mount Cameroon",
+        "country_code": "CMR",
+        "description": "Mount Cameroon is an active volcano and the highest peak in West Africa, located near the coast of Cameroon.",
+        "activities": "Hiking to the summit, observing volcanic landscapes, and visiting nearby Buea town.",
+        "reason_to_visit": "Offers a challenging climb, spectacular views of the Atlantic coast, and unique flora and fauna.",
+        "slug": "mount-cameroon"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 211,
+        "fields": {
+        "name": "Dzanga-Sangha Forest Reserve",
+        "country_code": "CAF",
+        "description": "Located in the Central African Republic, this reserve is part of the Congo Basin rainforest, home to lowland gorillas, forest elephants, and diverse wildlife.",
+        "activities": "Guided forest treks, wildlife tracking, birdwatching, and visiting local Bayaka villages.",
+        "reason_to_visit": "One of the last pristine rainforest areas in Central Africa, excellent for wildlife enthusiasts and conservation experiences.",
+        "slug": "dzanga-sangha-forest-reserve"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 212,
+        "fields": {
+        "name": "Monte Alén National Park",
+        "country_code": "GNQ",
+        "description": "Equatorial Guinea’s largest protected area, featuring dense rainforest, waterfalls, and abundant wildlife including primates and birds.",
+        "activities": "Guided hikes, wildlife photography, and waterfall exploration.",
+        "reason_to_visit": "Offers remote rainforest adventure and a chance to see wildlife rarely encountered elsewhere.",
+        "slug": "monte-alen-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 213,
+        "fields": {
+        "name": "Loango National Park",
+        "country_code": "GAB",
+        "description": "A coastal park in Gabon known for its unique ‘surfing’ elephants, diverse wildlife, and beautiful beaches.",
+        "activities": "Safari drives, boat tours, wildlife photography, and beach walks.",
+        "reason_to_visit": "Combines rainforest and coastal ecosystems with rare wildlife sightings, especially elephants on the shore.",
+        "slug": "loango-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 214,
+        "fields": {
+        "name": "Odzala-Kokoua National Park",
+        "country_code": "COG",
+        "description": "One of Africa’s oldest national parks, located in the Republic of the Congo, rich in biodiversity including gorillas, forest elephants, and birds.",
+        "activities": "Guided wildlife treks, birdwatching, and conservation tours.",
+        "reason_to_visit": "A remote rainforest park with high wildlife density, ideal for adventure and ecotourism.",
+        "slug": "odzala-kokoua"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 215,
+        "fields": {
+        "name": "Virunga National Park",
+        "country_code": "COD",
+        "description": "The DRC’s Virunga is Africa’s oldest national park, home to mountain gorillas, active volcanoes, and savannah plains.",
+        "activities": "Gorilla trekking, volcano hikes, safari in the savannah, and visiting research centers.",
+        "reason_to_visit": "A UNESCO World Heritage site offering unique wildlife encounters, volcanic landscapes, and conservation significance.",
+        "slug": "virunga-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 216,
+        "fields": {
+        "name": "Salonga National Park",
+        "country_code": "COD",
+        "description": "The largest tropical rainforest reserve in Africa, located in the central DRC, home to bonobos, forest elephants, and Congo peafowl.",
+        "activities": "Guided trekking, wildlife observation, and river navigation.",
+        "reason_to_visit": "Remote wilderness with high biodiversity, a key site for conservation and adventure tourism.",
+        "slug": "salonga-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 217,
+        "fields": {
+        "name": "Etosha National Park",
+        "country_code": "NAM",
+        "description": "One of Africa's premier wildlife parks, located in northern Namibia, dominated by a massive salt pan and abundant wildlife.",
+        "activities": "Game drives, birdwatching, and photography at waterholes.",
+        "reason_to_visit": "Offers incredible wildlife viewing in a unique desert-savannah ecosystem.",
+        "slug": "etosha-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 218,
+        "fields": {
+        "name": "Sossusvlei",
+        "country_code": "NAM",
+        "description": "Famous red sand dunes in the Namib Desert, some of the tallest in the world, with dramatic desert landscapes.",
+        "activities": "Climbing dunes, photography, sunrise/sunset tours, and guided desert walks.",
+        "reason_to_visit": "Iconic desert scenery and surreal landscapes make it one of Namibia's most photographed locations.",
+        "slug": "sossusvlei"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 219,
+        "fields": {
+        "name": "Table Mountain",
+        "country_code": "ZAF",
+        "description": "A flat-topped mountain overlooking Cape Town, South Africa, and a recognized icon of the city and country.",
+        "activities": "Hiking, cable car rides, photography, and nature walks.",
+        "reason_to_visit": "Offers panoramic views of Cape Town and the coastline, and is a biodiversity hotspot.",
+        "slug": "table-mountain"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 220,
+        "fields": {
+        "name": "Kruger National Park",
+        "country_code": "ZAF",
+        "description": "South Africa’s largest game reserve, home to the Big Five and hundreds of other species across diverse landscapes.",
+        "activities": "Self-drive safaris, guided game drives, birdwatching, and photography.",
+        "reason_to_visit": "A must-visit for iconic African wildlife experiences in well-maintained national park infrastructure.",
+        "slug": "kruger-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 221,
+        "fields": {
+        "name": "Robben Island",
+        "country_code": "ZAF",
+        "description": "Historic island off the coast of Cape Town, famous for its prison where Nelson Mandela was held.",
+        "activities": "Guided tours, history education, museum visits, and photography.",
+        "reason_to_visit": "A UNESCO World Heritage site providing deep insight into South Africa’s history and struggle for freedom.",
+        "slug": "robben-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 222,
+        "fields": {
+        "name": "Maloti-Drakensberg Park",
+        "country_code": "LSO",
+        "description": "A mountainous UNESCO World Heritage site spanning Lesotho and South Africa, featuring dramatic peaks and rock art.",
+        "activities": "Hiking, rock art exploration, photography, and nature observation.",
+        "reason_to_visit": "Offers stunning landscapes and cultural heritage in the form of ancient San rock paintings.",
+        "slug": "maloti-drakensberg-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 223,
+        "fields": {
+        "name": "Hlane Royal National Park",
+        "country_code": "SWZ",
+        "description": "Largest protected area in Eswatini, home to elephants, rhinos, and diverse birdlife.",
+        "activities": "Game drives, walking safaris, and birdwatching.",
+        "reason_to_visit": "A tranquil, wildlife-rich park providing insight into Eswatini’s natural heritage.",
+        "slug": "hlane-royal-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 224,
+        "fields": {
+        "name": "Avenue of the Baobabs",
+        "country_code": "MDG",
+        "description": "A famous dirt road lined with towering baobab trees in western Madagascar, creating an iconic and surreal landscape.",
+        "activities": "Photography, walking tours, sunset/sunrise viewing.",
+        "reason_to_visit": "Offers one of the most striking natural landscapes in Madagascar and is a must-see for travelers and photographers.",
+        "slug": "avenue-of-the-baobabs"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 225,
+        "fields": {
+        "name": "Tsingy de Bemaraha National Park",
+        "country_code": "MDG",
+        "description": "A UNESCO World Heritage site featuring dramatic limestone karst pinnacles, canyons, and unique biodiversity.",
+        "activities": "Hiking, guided treks, exploring caves and canyons, birdwatching.",
+        "reason_to_visit": "Unique geology and rare endemic species make it one of Madagascar’s most remarkable natural wonders.",
+        "slug": "tsingy-de-bemaraha-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 226,
+        "fields": {
+        "name": "Île aux Cerfs",
+        "country_code": "MUS",
+        "description": "A small island off the east coast of Mauritius with pristine beaches and turquoise waters.",
+        "activities": "Swimming, snorkeling, sunbathing, and boat tours.",
+        "reason_to_visit": "Ideal for tropical relaxation and experiencing Mauritius’ beautiful coastal environment.",
+        "slug": "ile-aux-cerfs"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 227,
+        "fields": {
+        "name": "Black River Gorges National Park",
+        "country_code": "MUS",
+        "description": "Mauritius’ largest national park, with lush forests, rivers, waterfalls, and endemic wildlife.",
+        "activities": "Hiking, birdwatching, nature photography, guided eco-tours.",
+        "reason_to_visit": "Offers a tropical rainforest experience and a chance to see endemic species in a protected setting.",
+        "slug": "black-river-gorges-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 228,
+        "fields": {
+        "name": "Vallée de Mai",
+        "country_code": "SYC",
+        "description": "UNESCO World Heritage site on Praslin Island, Seychelles, home to the endemic Coco de Mer palms.",
+        "activities": "Hiking, guided tours, photography, birdwatching.",
+        "reason_to_visit": "A unique palm forest with endemic species, considered one of the last remnants of the ancient palm forests of the Indian Ocean islands.",
+        "slug": "vallee-de-mai"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 229,
+        "fields": {
+        "name": "Moroni Old Town",
+        "country_code": "COM",
+        "description": "Historic capital area of Comoros with colorful markets, mosques, and Indian Ocean views.",
+        "activities": "Exploring markets, photography, cultural tours, local cuisine tasting.",
+        "reason_to_visit": "Provides a glimpse into Comoros’ history, culture, and coastal island life.",
+        "slug": "moroni-old-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 230,
+        "fields": {
+        "name": "Ancient City of Palmyra",
+        "country_code": "SYR",
+        "description": "A UNESCO World Heritage site in central Syria, known for its Roman ruins and monumental colonnades.",
+        "activities": "Exploring ruins, guided tours, photography, learning about ancient history.",
+        "reason_to_visit": "Palmyra showcases the grandeur of Roman architecture in the Middle East and offers insight into ancient trade and culture.",
+        "slug": "ancient-city-of-palmyra"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 231,
+        "fields": {
+        "name": "Erbil Citadel",
+        "country_code": "IRQ",
+        "description": "An ancient fortified settlement in the heart of Erbil, Iraq, continuously inhabited for thousands of years.",
+        "activities": "Exploring the citadel, museums, local markets, cultural tours.",
+        "reason_to_visit": "One of the oldest continuously inhabited sites in the world, offering rich history and Kurdish culture.",
+        "slug": "erbil-citadel"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 232,
+        "fields": {
+        "name": "Baalbek Temples",
+        "country_code": "LBN",
+        "description": "Ruins of Roman temples in the Beqaa Valley, Lebanon, including the Temple of Bacchus and the Temple of Jupiter.",
+        "activities": "Exploring ruins, guided tours, photography, learning history.",
+        "reason_to_visit": "Baalbek represents some of the largest and most well-preserved Roman temple ruins, reflecting Lebanon’s ancient heritage.",
+        "slug": "baalbek-temples"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 233,
+        "fields": {
+        "name": "Old City of Jerusalem",
+        "country_code": "ISR",
+        "description": "Historic heart of Jerusalem, featuring the Western Wall, Church of the Holy Sepulchre, and Dome of the Rock.",
+        "activities": "Walking tours, visiting religious sites, cultural exploration, photography.",
+        "reason_to_visit": "Jerusalem is sacred to Judaism, Christianity, and Islam, offering unparalleled religious and historical significance.",
+        "slug": "old-city-of-jerusalem"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 234,
+        "fields": {
+        "name": "Church of the Nativity",
+        "country_code": "PSE",
+        "description": "Located in Bethlehem, Palestine, this church marks the traditional birthplace of Jesus Christ.",
+        "activities": "Religious pilgrimage, guided tours, photography, historical study.",
+        "reason_to_visit": "A key Christian pilgrimage site, reflecting centuries of religious history and cultural significance.",
+        "slug": "church-of-the-nativity"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 235,
+        "fields": {
+        "name": "Petra",
+        "country_code": "JOR",
+        "description": "The ancient Nabatean city carved into rose-colored rock cliffs in southern Jordan, a UNESCO World Heritage site.",
+        "activities": "Exploring rock-cut architecture, hiking the Siq, photography, cultural tours.",
+        "reason_to_visit": "Petra is one of the world’s most remarkable archaeological sites, showcasing extraordinary ancient engineering and art.",
+        "slug": "petra"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 236,
+        "fields": {
+        "name": "Kuwait Towers",
+        "country_code": "KWT",
+        "description": "Iconic towers in Kuwait City, representing modern architecture and the nation’s economic development.",
+        "activities": "Observation decks, photography, city tours, learning about modern Kuwait.",
+        "reason_to_visit": "Symbol of Kuwait’s modern identity and a unique architectural landmark on the Arabian Gulf.",
+        "slug": "kuwait-towers"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 236,
+        "fields": {
+        "name": "Al-Masjid al-Haram",
+        "country_code": "SAU",
+        "description": "The Grand Mosque in Mecca, Saudi Arabia, the holiest site in Islam and destination for millions of pilgrims annually.",
+        "activities": "Pilgrimage (Hajj or Umrah), prayer, guided tours around the mosque’s historical areas.",
+        "reason_to_visit": "Central to the Islamic faith, Al-Masjid al-Haram is both spiritually profound and architecturally impressive.",
+        "slug": "al-masjid-al-haram"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 237,
+        "fields": {
+        "name": "Shibam Hadramawt",
+        "country_code": "YEM",
+        "description": "Historic mudbrick city in Yemen, often called the 'Manhattan of the Desert' for its vertical skyscraper-like buildings.",
+        "activities": "Walking tours, photography, learning about ancient architecture and local culture.",
+        "reason_to_visit": "A UNESCO World Heritage site showcasing unique desert urban planning and centuries-old architecture.",
+        "slug": "shibam-hadramawt"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 238,
+        "fields": {
+        "name": "Sultan Qaboos Grand Mosque",
+        "country_code": "OMN",
+        "description": "The largest mosque in Oman, located in Muscat, featuring exquisite Islamic architecture, a massive prayer hall, and beautiful gardens.",
+        "activities": "Guided tours, prayer observation, photography, exploring Islamic art and architecture.",
+        "reason_to_visit": "It is a modern architectural marvel and a symbol of Oman’s religious and cultural heritage.",
+        "slug": "sultan-qaboos-grand-mosque"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 239,
+        "fields": {
+        "name": "Burj Khalifa",
+        "country_code": "ARE",
+        "description": "The tallest building in the world, located in Dubai, UAE, with observation decks offering panoramic views.",
+        "activities": "Visiting observation decks, photography, shopping at Dubai Mall nearby, dining experiences.",
+        "reason_to_visit": "A modern engineering wonder, iconic for its height, design, and as a symbol of Dubai’s urban development.",
+        "slug": "burj-khalifa"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 240,
+        "fields": {
+        "name": "Souq Waqif",
+        "country_code": "QAT",
+        "description": "A traditional market in Doha, Qatar, known for spices, textiles, handicrafts, and local cuisine.",
+        "activities": "Shopping, tasting local food, cultural tours, photography.",
+        "reason_to_visit": "Experience traditional Qatari culture, markets, and architecture in a modern city setting.",
+        "slug": "souq-waqif"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 241,
+        "fields": {
+        "name": "Bahrain National Museum",
+        "country_code": "BHR",
+        "description": "The main museum in Bahrain, showcasing the nation’s history, archaeology, and Islamic heritage.",
+        "activities": "Exploring exhibits, cultural learning, photography, guided tours.",
+        "reason_to_visit": "Offers a comprehensive overview of Bahrain’s rich history and cultural heritage in an accessible modern setting.",
+        "slug": "bahrain-national-museum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 242,
+        "fields": {
+        "name": "Persepolis",
+        "country_code": "IRN",
+        "description": "The ceremonial capital of the ancient Achaemenid Empire, featuring monumental ruins and reliefs reflecting Persian imperial power.",
+        "activities": "Explore ruins, guided history tours, photography and learning about ancient Persian civilization.",
+        "reason_to_visit": "One of the most significant archaeological sites in Iran and the Middle East.",
+        "slug": "persepolis"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 243,
+        "fields": {
+        "name": "Aras Geopark",
+        "country_code": "IRN",
+        "description": "A UNESCO Global Geopark in northwest Iran with spectacular geological features and cultural heritage sites like ancient monasteries.:contentReference[oaicite:0]{index=0}",
+        "activities": "Hiking, geology exploration, photography and cultural site visits.",
+        "reason_to_visit": "Unique geological formations combined with cultural history make this a fascinating destination.",
+        "slug": "aras-geopark"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 244,
+        "fields": {
+        "name": "Inspiration Park",
+        "country_code": "TKM",
+        "description": "A beautifully landscaped public park in Ashgabat, Turkmenistan, featuring sculptures and spaces for leisure.:contentReference[oaicite:1]{index=1}",
+        "activities": "Walk scenic paths, relax, and enjoy local sculptures and gardens.",
+        "reason_to_visit": "A tranquil green space offering a contrast to Ashgabat’s modern architecture.",
+        "slug": "inspiration-park-ashgabat"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 245,
+        "fields": {
+        "name": "Registan Square, Samarkand",
+        "country_code": "UZB",
+        "description": "Samarkand’s iconic heart, bordered by three majestic madrasahs with intricate Islamic architecture.",
+        "activities": "Guided cultural tours, architecture photography, and historical exploration.",
+        "reason_to_visit": "A centerpiece of Silk Road heritage and one of Uzbekistan’s most famous landmarks.",
+        "slug": "registan-square"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 246,
+        "fields": {
+        "name": "Zaamin National Park",
+        "country_code": "UZB",
+        "description": "Uzbekistan’s oldest national park, known as the 'Switzerland of Uzbekistan' for its lush mountainous landscapes and wildlife.:contentReference[oaicite:2]{index=2}",
+        "activities": "Hiking, birdwatching, picnicking and nature retreats.",
+        "reason_to_visit": "A beautiful nature destination contrasting the region’s arid zones.",
+        "slug": "zaamin-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 247,
+        "fields": {
+        "name": "Charyn Canyon",
+        "country_code": "KAZ",
+        "description": "A dramatic canyon in Kazakhstan often compared to the Grand Canyon for its spectacular rock formations and colors.:contentReference[oaicite:3]{index=3}",
+        "activities": "Hiking, photography, and nature tours.",
+        "reason_to_visit": "One of Central Asia’s most striking natural landscapes.",
+        "slug": "charyn-canyon"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 248,
+        "fields": {
+        "name": "Almaty & Tian Shan Mountains",
+        "country_code": "KAZ",
+        "description": "Kazakhstan’s largest city framed by the majestic Tian Shan mountains, offering urban culture and mountain scenery.:contentReference[oaicite:4]{index=4}",
+        "activities": "City touring, hiking in nearby mountains, and sightseeing.",
+        "reason_to_visit": "A blend of cosmopolitan city life with dramatic alpine landscapes.",
+        "slug": "almaty-tian-shan"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 249,
+        "fields": {
+        "name": "Ala-Archa National Park",
+        "country_code": "KGZ",
+        "description": "A scenic alpine national park near Bishkek, Kyrgyzstan, known for dramatic peaks, rivers, and hiking routes.",
+        "activities": "Day hikes, mountain trekking, picnicking and photography.",
+        "reason_to_visit": "One of the country’s best natural escapes, perfect for outdoor enthusiasts.",
+        "slug": "ala-archa-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 250,
+        "fields": {
+        "name": "Hulbuk Fortress & Seven Lakes",
+        "country_code": "TJK",
+        "description": "Visit the historical Hulbuk Fortress and the Seven Lakes in Tajikistan’s mountainous landscapes, showcasing both heritage and natural beauty.:contentReference[oaicite:5]{index=5}",
+        "activities": "Explore ancient ruins, hike to alpine lakes, and enjoy mountain scenery.",
+        "reason_to_visit": "A combination of historical intrigue and breathtaking natural vistas.",
+        "slug": "hulbuk-seven-lakes"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 251,
+        "fields": {
+        "name": "Bamiyan Buddhas (Ruins)",
+        "country_code": "AFG",
+        "description": "The Bamiyan Valley was once home to giant Buddha statues carved into cliffs, destroyed in 2001 but still an important UNESCO World Heritage site.",
+        "activities": "Explore the valley, view the niches, hiking in surrounding cliffs, and learn about historical heritage.",
+        "reason_to_visit": "A symbol of Afghanistan’s rich cultural past and a poignant site of heritage preservation.",
+        "slug": "bamiyan-buddhas"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 252,
+        "fields": {
+        "name": "Lahore Fort & Shalimar Gardens",
+        "country_code": "PAK",
+        "description": "A magnificent Mughal-era fort and gardens in Lahore, Pakistan, reflecting Islamic architecture and history.",
+        "activities": "Tour the fort, explore the gardens, photography, and historical learning.",
+        "reason_to_visit": "Iconic examples of Mughal architecture and cultural heritage in Pakistan.",
+        "slug": "lahore-fort-shalimar-gardens"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 253,
+        "fields": {
+        "name": "Taj Mahal",
+        "country_code": "IND",
+        "description": "Agra’s iconic white marble mausoleum built by Mughal Emperor Shah Jahan, recognized as a UNESCO World Heritage site.",
+        "activities": "Guided tours, photography, explore the gardens, and learn Mughal history.",
+        "reason_to_visit": "One of the world’s most famous monuments and an architectural marvel.",
+        "slug": "taj-mahal"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 254,
+        "fields": {
+        "name": "Varanasi Ghats",
+        "country_code": "IND",
+        "description": "One of the world’s oldest inhabited cities, located on the Ganges River, important for Hindu rituals and culture.",
+        "activities": "Observe rituals, take a boat ride along the Ganges, photography, cultural exploration.",
+        "reason_to_visit": "Spiritual and cultural heart of India, offering immersive experiences of traditional practices.",
+        "slug": "varanasi-ghats"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 255,
+        "fields": {
+        "name": "Kerala Backwaters",
+        "country_code": "IND",
+        "description": "A network of canals, rivers, and lagoons in southern India, offering serene landscapes and traditional houseboat experiences.",
+        "activities": "Houseboat tours, nature observation, photography, village visits.",
+        "reason_to_visit": "Unique ecosystem and tranquil waterways provide a peaceful retreat in India.",
+        "slug": "kerala-backwaters"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 256,
+        "fields": {
+        "name": "Sigiriya Rock Fortress",
+        "country_code": "LKA",
+        "description": "An ancient rock fortress and UNESCO World Heritage site in central Sri Lanka, with frescoes and extensive gardens.",
+        "activities": "Climb the rock, explore gardens, study frescoes, photography.",
+        "reason_to_visit": "A marvel of ancient engineering and Sri Lankan cultural heritage.",
+        "slug": "sigiriya-rock-fortress"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 257,
+        "fields": {
+        "name": "Sundarbans National Park",
+        "country_code": "BGD",
+        "description": "The world’s largest mangrove forest, shared with India, home to the Royal Bengal Tiger.",
+        "activities": "Wildlife safaris, birdwatching, guided boat tours.",
+        "reason_to_visit": "A UNESCO site and critical ecological hotspot in Bangladesh.",
+        "slug": "sundarbans-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 258,
+        "fields": {
+        "name": "Kathmandu Valley",
+        "country_code": "NPL",
+        "description": "Home to historic cities, temples, and UNESCO World Heritage sites such as Durbar Square, Swayambhunath, and Boudhanath.",
+        "activities": "Temple tours, cultural exploration, trekking, photography.",
+        "reason_to_visit": "Center of Nepalese culture, religion, and history.",
+        "slug": "kathmandu-valley"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 259,
+        "fields": {
+        "name": "Paro Taktsang (Tiger’s Nest Monastery)",
+        "country_code": "BTN",
+        "description": "A sacred Buddhist monastery perched on a cliff in Bhutan, overlooking the Paro Valley.",
+        "activities": "Hiking to the monastery, photography, spiritual reflection.",
+        "reason_to_visit": "Iconic Bhutanese landmark offering stunning views and cultural significance.",
+        "slug": "paro-taktsang"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 260,
+        "fields": {
+        "name": "Gobi Desert",
+        "country_code": "MNG",
+        "description": "A vast desert in southern Mongolia, known for its dunes, unique wildlife, and nomadic culture.",
+        "activities": "Camel treks, desert tours, cultural encounters with nomads, stargazing.",
+        "reason_to_visit": "Offers an expansive natural landscape and insight into traditional Mongolian life.",
+        "slug": "gobi-desert"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 261,
+        "fields": {
+        "name": "Ulaanbaatar & Gandan Monastery",
+        "country_code": "MNG",
+        "description": "The capital city of Mongolia, with cultural highlights including the Gandantegchinlen Monastery.",
+        "activities": "City tours, monastery visits, museums, local markets.",
+        "reason_to_visit": "A hub for Mongolian history, religion, and urban culture.",
+        "slug": "ulaanbaatar-gandan-monastery"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 262,
+        "fields": {
+        "name": "Great Wall of China",
+        "country_code": "CHN",
+        "description": "The world-famous ancient fortification stretching across northern China, dating back to the 7th century BC.",
+        "activities": "Hiking along sections like Badaling, Jinshanling, photography, guided history tours.",
+        "reason_to_visit": "A global icon of historical architecture and military strategy.",
+        "slug": "great-wall-of-china"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 263,
+        "fields": {
+        "name": "Forbidden City, Beijing",
+        "country_code": "CHN",
+        "description": "A massive palace complex in Beijing that served as the imperial residence of Chinese emperors for centuries.",
+        "activities": "Museum tours, historical exploration, photography.",
+        "reason_to_visit": "One of the most important historical and cultural sites in China.",
+        "slug": "forbidden-city-beijing"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 264,
+        "fields": {
+        "name": "Terracotta Army, Xi’an",
+        "country_code": "CHN",
+        "description": "Thousands of life-sized clay soldiers buried with the first Emperor of China, Qin Shi Huang.",
+        "activities": "Guided tours, archaeological study, photography.",
+        "reason_to_visit": "A UNESCO World Heritage site and one of the greatest archaeological discoveries of the 20th century.",
+        "slug": "terracotta-army-xian"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 265,
+        "fields": {
+        "name": "Zhangjiajie National Forest Park",
+        "country_code": "CHN",
+        "description": "Famous for its towering sandstone pillars, inspiration for the movie 'Avatar.'",
+        "activities": "Hiking, cable car rides, photography, nature walks.",
+        "reason_to_visit": "Unique geological formations and breathtaking scenery.",
+        "slug": "zhangjiajie-national-forest-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 266,
+        "fields": {
+        "name": "Victoria Harbour",
+        "country_code": "HKG",
+        "description": "The iconic harbour separating Hong Kong Island from Kowloon, renowned for its skyline views.",
+        "activities": "Harbour cruises, skyline photography, evening light shows.",
+        "reason_to_visit": "Offers one of the world’s most famous urban vistas and cultural vibrancy.",
+        "slug": "victoria-harbour"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 267,
+        "fields": {
+        "name": "Macau Historic Centre",
+        "country_code": "MAC",
+        "description": "UNESCO World Heritage site with Portuguese colonial architecture blended with Chinese heritage.",
+        "activities": "Walking tours, casino visits, cultural museums.",
+        "reason_to_visit": "A unique mix of East and West history and culture.",
+        "slug": "macau-historic-centre"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 268,
+        "fields": {
+        "name": "Pyongyang Juche Tower",
+        "country_code": "PRK",
+        "description": "North Korea’s capital features monumental architecture celebrating the Juche ideology.",
+        "activities": "Guided city tours, monuments and museums.",
+        "reason_to_visit": "Provides insight into North Korean history and urban planning, although travel is highly restricted.",
+        "slug": "pyongyang-juche-tower"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 269,
+        "fields": {
+        "name": "Gyeongbokgung Palace",
+        "country_code": "KOR",
+        "description": "Historic royal palace in Seoul, South Korea, originally built in 1395 during the Joseon Dynasty.",
+        "activities": "Guided tours, cultural performances, photography.",
+        "reason_to_visit": "A centerpiece of Korean history and culture.",
+        "slug": "gyeongbokgung-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 270,
+        "fields": {
+        "name": "Jeju Island",
+        "country_code": "KOR",
+        "description": "South Korea’s volcanic island with lava tubes, beaches, and scenic natural landscapes.",
+        "activities": "Hiking, beach activities, cave exploration, sightseeing.",
+        "reason_to_visit": "Popular for its natural beauty and outdoor adventures.",
+        "slug": "jeju-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 271,
+        "fields": {
+        "name": "Taipei 101",
+        "country_code": "TWN",
+        "description": "A landmark skyscraper in Taipei, once the tallest building in the world, known for its design and observation decks.",
+        "activities": "Observation deck visit, shopping, photography, fine dining.",
+        "reason_to_visit": "A modern symbol of Taiwan’s urban development and design.",
+        "slug": "taipei-101"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 272,
+        "fields": {
+        "name": "Sun Moon Lake",
+        "country_code": "TWN",
+        "description": "Taiwan’s largest lake, famous for scenic cycling routes, boat trips, and indigenous culture.",
+        "activities": "Cycling, boat tours, hiking, photography.",
+        "reason_to_visit": "Picturesque landscapes and cultural significance.",
+        "slug": "sun-moon-lake"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 273,
+        "fields": {
+        "name": "Mount Fuji",
+        "country_code": "JPN",
+        "description": "Japan’s iconic mountain, the tallest peak in the country, and a UNESCO World Heritage site.",
+        "activities": "Hiking, photography, climbing during the season, and cultural site visits.",
+        "reason_to_visit": "Symbol of Japan, offering natural beauty and spiritual significance.",
+        "slug": "mount-fuji"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 274,
+        "fields": {
+        "name": "Kyoto Temples",
+        "country_code": "JPN",
+        "description": "Historic temples in Kyoto, including Kinkaku-ji, Fushimi Inari Taisha, and Kiyomizu-dera.",
+        "activities": "Temple tours, cultural immersion, photography, tea ceremonies.",
+        "reason_to_visit": "Preserves Japan’s cultural heritage and architecture.",
+        "slug": "kyoto-temples"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 275,
+        "fields": {
+        "name": "Hiroshima Peace Memorial Park",
+        "country_code": "JPN",
+        "description": "Commemorates the victims of the atomic bomb, including the iconic A-Bomb Dome.",
+        "activities": "Museum visits, memorial ceremonies, reflection and photography.",
+        "reason_to_visit": "A poignant historical site reminding the world of peace and reconciliation.",
+        "slug": "hiroshima-peace-memorial-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 276,
+        "fields": {
+        "name": "Osaka Castle",
+        "country_code": "JPN",
+        "description": "Historic Japanese castle with a museum and surrounding park.",
+        "activities": "Castle tour, museum exploration, park walks, photography.",
+        "reason_to_visit": "Represents feudal Japanese history and architecture.",
+        "slug": "osaka-castle"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 277,
+        "fields": {
+        "name": "Shwedagon Pagoda",
+        "country_code": "MMR",
+        "description": "A gilded stupa in Yangon, Myanmar, and the most sacred Buddhist pagoda in the country.",
+        "activities": "Temple visits, photography, cultural observation, meditation.",
+        "reason_to_visit": "An iconic symbol of Myanmar’s religion and history, with stunning architecture.",
+        "slug": "shwedagon-pagoda"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 278,
+        "fields": {
+        "name": "Bagan Temples",
+        "country_code": "MMR",
+        "description": "Thousands of ancient Buddhist temples and pagodas spread across the Bagan plains.",
+        "activities": "Hot air balloon rides, cycling, temple exploration, photography.",
+        "reason_to_visit": "A UNESCO World Heritage site showcasing Myanmar’s medieval architecture and spirituality.",
+        "slug": "bagan-temples"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 279,
+        "fields": {
+        "name": "Grand Palace, Bangkok",
+        "country_code": "THA",
+        "description": "Historic palace complex in Bangkok with ornate architecture and the Emerald Buddha temple.",
+        "activities": "Guided tours, photography, temple exploration.",
+        "reason_to_visit": "Symbolic center of Thai monarchy, religion, and art.",
+        "slug": "grand-palace-bangkok"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 280,
+        "fields": {
+        "name": "Ayutthaya Historical Park",
+        "country_code": "THA",
+        "description": "Ruins of the ancient Siamese capital, filled with temples, statues, and historical architecture.",
+        "activities": "Biking tours, historical exploration, photography.",
+        "reason_to_visit": "Provides insight into Thailand’s early history and cultural development.",
+        "slug": "ayutthaya-historical-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 281,
+        "fields": {
+        "name": "Luang Prabang Temples",
+        "country_code": "LAO",
+        "description": "UNESCO World Heritage city with a concentration of well-preserved Buddhist temples.",
+        "activities": "Temple visits, cultural tours, Mekong River cruises.",
+        "reason_to_visit": "A serene cultural hub reflecting Laos’ spiritual heritage.",
+        "slug": "luang-prabang-temples"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 282,
+        "fields": {
+        "name": "Kuang Si Falls",
+        "country_code": "LAO",
+        "description": "A multi-tiered waterfall near Luang Prabang with turquoise pools.",
+        "activities": "Swimming, hiking, photography, picnicking.",
+        "reason_to_visit": "One of Laos’ most picturesque natural attractions.",
+        "slug": "kuang-si-falls"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 283,
+        "fields": {
+        "name": "Angkor Wat",
+        "country_code": "KHM",
+        "description": "Massive temple complex in Siem Reap, Cambodia, originally a Hindu temple and later Buddhist.",
+        "activities": "Temple exploration, sunrise tours, cultural tours.",
+        "reason_to_visit": "A UNESCO World Heritage site and iconic symbol of Cambodia’s history.",
+        "slug": "angkor-wat"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 284,
+        "fields": {
+        "name": "Phnom Penh Royal Palace",
+        "country_code": "KHM",
+        "description": "The residence of the King of Cambodia, featuring classic Khmer architecture.",
+        "activities": "Guided tours, photography, cultural learning.",
+        "reason_to_visit": "Showcases Cambodia’s royal heritage and architectural beauty.",
+        "slug": "phnom-penh-royal-palace"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 285,
+        "fields": {
+        "name": "Ha Long Bay",
+        "country_code": "VNM",
+        "description": "A UNESCO World Heritage site in northern Vietnam, famous for its limestone karsts and emerald waters.",
+        "activities": "Boat cruises, kayaking, cave exploration, photography.",
+        "reason_to_visit": "Iconic natural scenery and one of the most picturesque spots in Southeast Asia.",
+        "slug": "ha-long-bay"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 286,
+        "fields": {
+        "name": "Hoi An Ancient Town",
+        "country_code": "VNM",
+        "description": "A well-preserved trading port with historic architecture and lantern-lit streets.",
+        "activities": "Walking tours, riverboat rides, photography, tailor shopping.",
+        "reason_to_visit": "Cultural charm and UNESCO World Heritage status make it a must-see in Vietnam.",
+        "slug": "hoi-an-ancient-town"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 287,
+        "fields": {
+        "name": "Petronas Towers",
+        "country_code": "MYS",
+        "description": "Iconic twin skyscrapers in Kuala Lumpur, Malaysia, once the tallest buildings in the world.",
+        "activities": "Skybridge visit, observation deck, photography, shopping.",
+        "reason_to_visit": "Represents modern Malaysia’s urban growth and architectural achievement.",
+        "slug": "petronas-towers"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 288,
+        "fields": {
+        "name": "George Town, Penang",
+        "country_code": "MYS",
+        "description": "UNESCO World Heritage city with colonial architecture, street art, and vibrant food culture.",
+        "activities": "Walking tours, street food sampling, cultural exploration.",
+        "reason_to_visit": "Blend of history, art, and cuisine in one vibrant city.",
+        "slug": "george-town-penang"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 289,
+        "fields": {
+        "name": "Marina Bay Sands",
+        "country_code": "SGP",
+        "description": "Luxury hotel and entertainment complex in Singapore, famous for its rooftop infinity pool.",
+        "activities": "Observation deck, shopping, shows, dining.",
+        "reason_to_visit": "A modern icon of Singapore’s skyline and urban luxury.",
+        "slug": "marina-bay-sands"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 290,
+        "fields": {
+        "name": "Gardens by the Bay",
+        "country_code": "SGP",
+        "description": "Futuristic park in Singapore with the iconic Supertree Grove and climate-controlled conservatories.",
+        "activities": "Walking tours, photography, exploring the conservatories.",
+        "reason_to_visit": "Innovative blend of horticulture and architecture in an urban setting.",
+        "slug": "gardens-by-the-bay"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 291,
+        "fields": {
+        "name": "Chocolate Hills",
+        "country_code": "PHL",
+        "description": "A geological formation in Bohol, Philippines, consisting of over 1,200 cone-shaped hills that turn brown in the dry season.",
+        "activities": "Hiking, photography, visiting viewing decks, sightseeing.",
+        "reason_to_visit": "Unique natural wonder and iconic symbol of the Philippines.",
+        "slug": "chocolate-hills"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 292,
+        "fields": {
+        "name": "Taal Volcano",
+        "country_code": "PHL",
+        "description": "A complex volcano in Batangas, Philippines, with a lake-filled caldera and an island volcano at its center.",
+        "activities": "Boat rides, hiking, photography.",
+        "reason_to_visit": "One of the most picturesque and accessible volcanoes in the world.",
+        "slug": "taal-volcano"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 293,
+        "fields": {
+        "name": "Komodo National Park",
+        "country_code": "IDN",
+        "description": "A UNESCO World Heritage site known for Komodo dragons and diverse marine life.",
+        "activities": "Wildlife viewing, diving, snorkeling, hiking.",
+        "reason_to_visit": "Unique wildlife experience and rich marine biodiversity.",
+        "slug": "komodo-national-park"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 294,
+        "fields": {
+        "name": "Mount Bromo",
+        "country_code": "IDN",
+        "description": "An active volcano in East Java, Indonesia, famous for its sunrise views and volcanic landscapes.",
+        "activities": "Hiking, photography, jeep tours, sunrise viewing.",
+        "reason_to_visit": "Dramatic volcanic scenery and iconic Indonesian landscape.",
+        "slug": "mount-bromo"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 295,
+        "fields": {
+        "name": "Ubud, Bali",
+        "country_code": "IDN",
+        "description": "A cultural and artistic hub in Bali, Indonesia, surrounded by rice terraces and traditional villages.",
+        "activities": "Art galleries, temples, yoga retreats, rice terrace walks.",
+        "reason_to_visit": "Center of Balinese culture and spirituality.",
+        "slug": "ubud-bali"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 296,
+        "fields": {
+        "name": "Mount Rinjani",
+        "country_code": "IDN",
+        "description": "An active volcano on Lombok, Indonesia, with a crater lake and challenging trekking routes.",
+        "activities": "Trekking, camping, photography.",
+        "reason_to_visit": "Offers adventure and breathtaking views over Lombok and surrounding islands.",
+        "slug": "mount-rinjani"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 297,
+        "fields": {
+        "name": "Omar Ali Saifuddien Mosque",
+        "country_code": "BRN",
+        "description": "A grand mosque in Bandar Seri Begawan, Brunei, known for its golden dome and reflecting lagoon.",
+        "activities": "Cultural visits, photography, guided tours.",
+        "reason_to_visit": "Iconic example of Brunei’s Islamic architecture.",
+        "slug": "omar-ali-saifuddien-mosque"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 298,
+        "fields": {
+        "name": "Kampong Ayer",
+        "country_code": "BRN",
+        "description": "A traditional water village in Brunei’s capital with houses built on stilts over the Brunei River.",
+        "activities": "Boat tours, cultural exploration, photography.",
+        "reason_to_visit": "Unique glimpse of Brunei’s traditional lifestyle and architecture.",
+        "slug": "kampong-ayer"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 299,
+        "fields": {
+        "name": "Jaco Island",
+        "country_code": "TLS",
+        "description": "A remote island in East Timor, part of Nino Konis Santana National Park, known for pristine beaches and marine biodiversity.",
+        "activities": "Snorkeling, swimming, hiking, beachcombing.",
+        "reason_to_visit": "Secluded paradise with natural beauty and limited human impact.",
+        "slug": "jaco-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 300,
+        "fields": {
+        "name": "Atauro Island",
+        "country_code": "TLS",
+        "description": "Island north of Dili, East Timor, known for coral reefs, diving, and traditional villages.",
+        "activities": "Diving, snorkeling, cultural visits, hiking.",
+        "reason_to_visit": "Offers some of East Timor’s best marine experiences and cultural immersion.",
+        "slug": "atauro-island"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 301,
+        "fields": {
+        "name": "Sydney Opera House",
+        "country_code": "AUS",
+        "description": "Iconic performing arts center in Sydney, Australia, with distinctive sail-like architecture.",
+        "activities": "Guided tours, attending performances, photography at the harbor.",
+        "reason_to_visit": "A world-famous architectural marvel and cultural hub.",
+        "slug": "sydney-opera-house"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 302,
+        "fields": {
+        "name": "Great Barrier Reef",
+        "country_code": "AUS",
+        "description": "The world's largest coral reef system along the northeast coast of Australia, home to diverse marine life.",
+        "activities": "Snorkeling, scuba diving, reef tours, marine wildlife observation.",
+        "reason_to_visit": "One of the planet’s most spectacular natural wonders, rich in biodiversity.",
+        "slug": "great-barrier-reef"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 303,
+        "fields": {
+        "name": "Uluru (Ayers Rock)",
+        "country_code": "AUS",
+        "description": "Massive sandstone monolith in central Australia, sacred to the Anangu people.",
+        "activities": "Guided walks, sunrise/sunset photography, cultural experiences.",
+        "reason_to_visit": "Cultural and geological icon with spiritual significance.",
+        "slug": "uluru-ayers-rock"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 304,
+        "fields": {
+        "name": "Milford Sound",
+        "country_code": "NZL",
+        "description": "Fjord in Fiordland National Park, New Zealand, surrounded by towering peaks and waterfalls.",
+        "activities": "Boat tours, kayaking, hiking, photography.",
+        "reason_to_visit": "Stunning natural landscapes and iconic New Zealand scenery.",
+        "slug": "milford-sound"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 305,
+        "fields": {
+        "name": "Rotorua Geothermal Area",
+        "country_code": "NZL",
+        "description": "Geothermal region with geysers, hot springs, and mud pools, significant to Māori culture.",
+        "activities": "Geyser viewing, hot springs bathing, cultural village tours.",
+        "reason_to_visit": "Experience unique geothermal activity and Māori traditions.",
+        "slug": "rotorua-geothermal-area"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 306,
+        "fields": {
+        "name": "Port Moresby National Museum",
+        "country_code": "PNG",
+        "description": "Museum showcasing Papua New Guinea's cultural heritage, including artifacts and traditional art.",
+        "activities": "Museum tours, cultural exploration, photography.",
+        "reason_to_visit": "Learn about PNG's diverse cultures and history.",
+        "slug": "port-moresby-national-museum"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 307,
+        "fields": {
+        "name": "Sepik River",
+        "country_code": "PNG",
+        "description": "Major river in northern Papua New Guinea, famous for traditional villages and arts.",
+        "activities": "River cruises, village visits, cultural experiences, photography.",
+        "reason_to_visit": "Explore unique riverine cultures and traditional art forms.",
+        "slug": "sepik-river"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 308,
+        "fields": {
+        "name": "Suva Municipal Market",
+        "country_code": "FJI",
+        "description": "Vibrant market in Suva, Fiji, selling fresh produce, crafts, and local goods.",
+        "activities": "Shopping, tasting local foods, interacting with vendors.",
+        "reason_to_visit": "Immerse yourself in Fijian daily life and culture.",
+        "slug": "suva-municipal-market"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 309,
+        "fields": {
+        "name": "Mount Yasur",
+        "country_code": "VUT",
+        "description": "Active volcano on Tanna Island, Vanuatu, known for its regular eruptions.",
+        "activities": "Guided hikes, photography, cultural village visits.",
+        "reason_to_visit": "One of the most accessible active volcanoes in the world.",
+        "slug": "mount-yasur"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 310,
+        "fields": {
+        "name": "Port Vila Waterfront",
+        "country_code": "VUT",
+        "description": "Vibrant harbor area in Vanuatu's capital with restaurants, markets, and cultural activities.",
+        "activities": "Dining, shopping, cultural performances, harbor walks.",
+        "reason_to_visit": "Experience local culture, food, and seaside atmosphere.",
+        "slug": "port-vila-waterfront"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 311,
+        "fields": {
+        "name": "Apia Market",
+        "country_code": "WSM",
+        "description": "Busy market in Samoa's capital, offering crafts, fresh produce, and local delicacies.",
+        "activities": "Shopping, tasting Samoan food, cultural observation.",
+        "reason_to_visit": "A hub for Samoan culture and daily life.",
+        "slug": "apia-market"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 312,
+        "fields": {
+        "name": "Tongatapu Beaches",
+        "country_code": "TON",
+        "description": "White sand beaches and clear waters around Tonga's main island.",
+        "activities": "Swimming, snorkeling, relaxation, beachcombing.",
+        "reason_to_visit": "Pristine tropical beaches with minimal crowds.",
+        "slug": "tongatapu-beaches"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 313,
+        "fields": {
+        "name": "Palikir",
+        "country_code": "FSM",
+        "description": "Capital of the Federated States of Micronesia, with administrative and cultural significance.",
+        "activities": "Government tours, local exploration, cultural observation.",
+        "reason_to_visit": "Understand the administrative and cultural hub of FSM.",
+        "slug": "palikir"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 314,
+        "fields": {
+        "name": "Koror",
+        "country_code": "PLW",
+        "description": "Largest city in Palau, gateway to its famous rock islands and marine biodiversity.",
+        "activities": "Diving, snorkeling, island tours, cultural visits.",
+        "reason_to_visit": "Access Palau’s incredible marine environments and traditional villages.",
+        "slug": "koror"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 315,
+        "fields": {
+        "name": "Majuro Atoll",
+        "country_code": "MHL",
+        "description": "Capital of the Marshall Islands, with beautiful lagoons and WWII history.",
+        "activities": "Water sports, exploring historical sites, local markets.",
+        "reason_to_visit": "Experience Pacific island culture and natural beauty.",
+        "slug": "majuro-atoll"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 316,
+        "fields": {
+        "name": "Tarawa",
+        "country_code": "KIR",
+        "description": "Main atoll of Kiribati, significant for WWII history and local culture.",
+        "activities": "Historical tours, snorkeling, cultural immersion.",
+        "reason_to_visit": "Blend of history, culture, and Pacific island scenery.",
+        "slug": "tarawa"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 317,
+        "fields": {
+        "name": "Funafuti",
+        "country_code": "TUV",
+        "description": "Capital atoll of Tuvalu, with small islets and vibrant lagoon life.",
+        "activities": "Swimming, snorkeling, cultural interaction.",
+        "reason_to_visit": "Remote island paradise with minimal tourism, authentic Pacific lifestyle.",
+        "slug": "funafuti"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 318,
+        "fields": {
+        "name": "Nouméa",
+        "country_code": "NCL",
+        "description": "Capital of New Caledonia, French Pacific territory, with beaches and French-influenced culture.",
+        "activities": "Dining, shopping, beach activities, cultural tours.",
+        "reason_to_visit": "Blend of French and Melanesian culture in a tropical setting.",
+        "slug": "noumea"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 319,
+        "fields": {
+        "name": "Papeete",
+        "country_code": "PYF",
+        "description": "Capital of French Polynesia, hub for Tahiti and surrounding islands.",
+        "activities": "Markets, cultural shows, ocean sports, island exploration.",
+        "reason_to_visit": "Gateway to iconic Polynesian islands and vibrant local culture.",
+        "slug": "papeete"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 320,
+        "fields": {
+        "name": "Hagåtña",
+        "country_code": "GUM",
+        "description": "Capital of Guam, with historical sites and access to beaches and diving.",
+        "activities": "Historical tours, snorkeling, local cuisine.",
+        "reason_to_visit": "Experience Micronesian culture and Pacific history.",
+        "slug": "hagatna"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 321,
+        "fields": {
+        "name": "Saipan",
+        "country_code": "MNP",
+        "description": "Largest island of the Northern Mariana Islands, known for WWII history and beaches.",
+        "activities": "Diving, snorkeling, historical tours, hiking.",
+        "reason_to_visit": "Beautiful beaches with rich historical context.",
+        "slug": "saipan"
+        }
+    },
+    {
+        "model": "trips.location",
+        "pk": 322,
+        "fields": {
+        "name": "Adamstown",
+        "country_code": "PCN",
+        "description": "Capital of the Pitcairn Islands, extremely remote and small.",
+        "activities": "Hiking, visiting local settlements, photography.",
+        "reason_to_visit": "For adventurous travelers seeking isolation and unique history.",
+        "slug": "adamstown"
+        }
+    }
+]

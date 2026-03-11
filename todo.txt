@@ -1,0 +1,17 @@
+For TSX
+    1. Complete dynamic TSX for the following pages
+        a. emergencies
+        b. friends
+        c. home
+        d. search
+        e. settings
+        f. trips
+
+For CSS
+    1. Make good
+
+For Database
+    1. Ensure it works
+    2. Set country_code to primary key in Country model
+    3. Fix all country fixtures to have a declared pk
+

@@ -1,0 +1,122 @@
+[
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Argentina",
+            "code": "ARG",
+            "safety_info_sources": "In Argentina, dial 911 for police, fire, or medical emergencies. Travelers can also contact local tourist offices or their embassy/consulate for guidance.",
+            "safety_info_locations": "Argentina is generally safe, but petty crime occurs in major cities. Higher-risk areas include downtown Buenos Aires neighborhoods such as Retiro, Once, and La Boca, as well as crowded tourist spots in Córdoba and Rosario.",
+            "safety_info_precautions": "Keep valuables secure, avoid isolated areas at night, use reputable transport, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Bolivia",
+            "code": "BOL",
+            "safety_info_sources": "In Bolivia, dial 911 for emergencies. Local tourism offices and consulates can provide assistance and safety guidance.",
+            "safety_info_locations": "Urban centers such as La Paz and Santa Cruz have higher crime rates, and protests are common in Cochabamba and Potosí. Some rural areas may also be affected by social unrest.",
+            "safety_info_precautions": "Avoid demonstrations, travel in well-populated areas, secure valuables, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Brazil",
+            "code": "BRA",
+            "safety_info_sources": "Emergency numbers in Brazil: 190 for police, 192 for medical, 193 for fire. Contact local tourist offices or embassies for additional assistance.",
+            "safety_info_locations": "Avoid border zones within 160 km of Bolivia, Colombia, Guyana, French Guiana, Paraguay, Peru, Suriname, and Venezuela. High-risk urban neighborhoods include favelas in Rio de Janeiro and São Paulo, and satellite cities of Brasília such as Ceilândia and Santa Maria.",
+            "safety_info_precautions": "Stay in secure areas, use registered transport, avoid favelas and border regions, and monitor local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Chile",
+            "code": "CHL",
+            "safety_info_sources": "In Chile, dial 133 for police, 131 for medical, 132 for fire. Local tourist offices can provide guidance.",
+            "safety_info_locations": "Santiago's downtown and transit hubs are higher-risk areas for pickpocketing and theft. Protests occasionally occur in Valparaíso and Concepción.",
+            "safety_info_precautions": "Avoid demonstrations, secure valuables in urban areas, and follow official safety guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Colombia",
+            "code": "COL",
+            "safety_info_sources": "Dial 123 for police or medical emergencies. Travel advisories highlight crime, kidnapping, and armed group activity in certain regions.",
+            "safety_info_locations": "Avoid Arauca, Caquetá (except Florencia), Cauca (except Popayán), Cesar (González and Río de Oro), Chocó (except Bahía Solano, Capurganá, Nuquí), Norte de Santander (except Cúcuta), and areas within 50 km of the Venezuela border. Major cities such as Bogotá and Medellín have urban crime risks.",
+            "safety_info_precautions": "Avoid high-risk departments and border zones, secure valuables, use reputable transport, and stay informed via official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Ecuador",
+            "code": "ECU",
+            "safety_info_sources": "Dial 911 in Ecuador for emergencies. Local tourism offices and consulates can provide guidance.",
+            "safety_info_locations": "High-risk areas include Guayaquil south of Portete de Tarqui Avenue, Huaquillas and Arenillas in El Oro Province, Quevedo, Quinsaloma, and Pueblo Viejo in Los Ríos Province, and Esmeraldas city and surrounding areas.",
+            "safety_info_precautions": "Avoid these high-risk districts, use registered transport, secure valuables, and monitor local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Guyana",
+            "code": "GUY",
+            "safety_info_sources": "Dial 999 for police, fire, or medical emergencies. Government guidance highlights higher urban crime in Georgetown.",
+            "safety_info_locations": "Georgetown and surrounding districts report higher rates of robbery and violent crime. Rural areas are generally safer.",
+            "safety_info_precautions": "Avoid walking alone at night, secure valuables, use registered transport, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Paraguay",
+            "code": "PRY",
+            "safety_info_sources": "In Paraguay, dial 911 for emergencies. Tourist offices and consulates can provide support.",
+            "safety_info_locations": "Higher-risk areas include downtown Asunción and border cities like Ciudad del Este, where petty theft and opportunistic crime are more common.",
+            "safety_info_precautions": "Stay alert in urban centers, avoid isolated streets, use reputable transport, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Peru",
+            "code": "PER",
+            "safety_info_sources": "Dial 911 for emergencies. Travel advisories note urban crime and remote region risks.",
+            "safety_info_locations": "High-risk locations include downtown Lima, Callao, Cusco, and areas around crowded markets and nightlife districts. Remote interior zones may also have organized criminal activity.",
+            "safety_info_precautions": "Secure valuables, avoid isolated areas, use reputable transport, and monitor local news and official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Suriname",
+            "code": "SUR",
+            "safety_info_sources": "Dial 115 for emergencies. Local guidance notes general urban crime caution.",
+            "safety_info_locations": "Paramaribo’s central areas and transit routes have higher petty theft risk, while rural regions are generally safer.",
+            "safety_info_precautions": "Keep valuables secure, avoid poorly lit streets at night, and follow local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Uruguay",
+            "code": "URY",
+            "safety_info_sources": "Dial 911 for emergencies. Local authorities consider Uruguay generally safe, with standard vigilance advised.",
+            "safety_info_locations": "Urban petty crime occurs in Montevideo’s downtown and coastal tourist zones.",
+            "safety_info_precautions": "Be alert in urban areas, secure personal items, avoid isolated streets, and follow official safety advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Venezuela",
+            "code": "VEN",
+            "safety_info_sources": "Emergency numbers: 911. Multiple governments advise against all travel due to violent crime, kidnapping, and political instability.",
+            "safety_info_locations": "High-risk areas include Caracas, Maracaibo, Valencia, and border regions with Colombia and Brazil. Countrywide risks include violent crime and lack of functional consular support.",
+            "safety_info_precautions": "Travel is strongly discouraged. If unavoidable, stay in secure accommodations, avoid border zones, and follow local guidance closely."
+        }
+    }
+]

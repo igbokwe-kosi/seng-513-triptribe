@@ -5,7 +5,7 @@ export const metadata = {
 
 export default function ContactUsPage() {
     return (
-        <main>
+        <main className="contactUsContainer">
             <h1>Contact Us</h1>
             <div className="contactUsText">
                 <p>
@@ -22,6 +22,7 @@ export default function ContactUsPage() {
                         <label htmlFor="formText">Comments</label>
                         <textarea id="formText" name="formText"/>
                     </form>
+                    <button type="submit">Submit</button>
                 </div>
             </div>
         </main>

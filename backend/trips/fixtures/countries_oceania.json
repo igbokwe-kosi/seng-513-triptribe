@@ -1,0 +1,222 @@
+[
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Australia",
+            "code": "AUS",
+            "safety_info_sources": "Dial 000 for police or medical emergencies. Embassies and tourist offices provide guidance.",
+            "safety_info_locations": "Major cities like Sydney, Melbourne, Brisbane have petty crime. Remote outback areas can be hazardous due to climate and isolation.",
+            "safety_info_precautions": "Follow local advice, carry sufficient water in remote regions, secure valuables in urban areas, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "New Zealand",
+            "code": "NZL",
+            "safety_info_sources": "Dial 111 for police or medical emergencies. Embassies and local tourist offices can assist.",
+            "safety_info_locations": "Auckland, Wellington, and Queenstown are generally safe. Natural hazards include earthquakes, volcanoes, and extreme weather.",
+            "safety_info_precautions": "Follow local hazard warnings, secure valuables, and use reputable transport and guides for outdoor activities."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Papua New Guinea",
+            "code": "PNG",
+            "safety_info_sources": "Dial 111 for police or medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Port Moresby and Lae have high crime rates. Rural areas can be unsafe due to tribal conflicts and poor infrastructure.",
+            "safety_info_precautions": "Avoid non-essential travel to urban areas at night, use reputable guides, and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Fiji",
+            "code": "FJI",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Suva and Nadi are generally safe but petty theft occurs in crowded areas. Some remote islands may have limited services.",
+            "safety_info_precautions": "Avoid isolated areas at night, secure valuables, and follow local guidance for water and hiking activities."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Solomon Islands",
+            "code": "SLB",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. Contact your embassy for guidance.",
+            "safety_info_locations": "Honiara is generally safe but petty crime exists. Some rural areas may have tribal conflicts.",
+            "safety_info_precautions": "Avoid remote areas without guidance, travel in groups, and follow embassy advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Vanuatu",
+            "code": "VUT",
+            "safety_info_sources": "Dial 112 for police or medical emergencies. Embassies and tourist offices can assist.",
+            "safety_info_locations": "Port Vila is generally safe. Natural hazards include cyclones, earthquakes, and volcanic activity.",
+            "safety_info_precautions": "Follow local hazard warnings, secure valuables, and travel with reputable guides."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Samoa",
+            "code": "WSM",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Apia is generally safe. Natural hazards include cyclones and tsunamis.",
+            "safety_info_precautions": "Follow local advice, avoid isolated areas at night, and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tonga",
+            "code": "TON",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Nukuʻalofa is generally safe. Volcanic activity and tropical storms are natural hazards.",
+            "safety_info_precautions": "Follow local warnings, avoid isolated areas, and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Micronesia",
+            "code": "FSM",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Palikir and main islands are generally safe. Some remote islands may lack medical and emergency services.",
+            "safety_info_precautions": "Travel with caution to remote islands, secure valuables, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Palau",
+            "code": "PLW",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Koror and main islands are generally safe. Isolated areas may lack infrastructure.",
+            "safety_info_precautions": "Use reputable guides for remote areas, secure valuables, and monitor travel advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Marshall Islands",
+            "code": "MHL",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Majuro and Ebeye are generally safe. Some remote atolls have limited medical services.",
+            "safety_info_precautions": "Follow local advice, secure valuables, and avoid risky ocean activities without guides."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Kiribati",
+            "code": "KIR",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Tarawa and main islands are generally safe. Some outer islands have limited services.",
+            "safety_info_precautions": "Travel with local guidance to outer islands, secure valuables, and follow safety advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Nauru",
+            "code": "NRU",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies provide support.",
+            "safety_info_locations": "Yaren and main settlements are generally safe. Limited healthcare and emergency services are available.",
+            "safety_info_precautions": "Secure valuables, avoid risky activities without guidance, and follow local advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tuvalu",
+            "code": "TUV",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Funafuti is generally safe. Remote islands may have limited access to medical and emergency services.",
+            "safety_info_precautions": "Travel with local guides for remote islands, secure valuables, and follow advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "New Caledonia",
+            "code": "NCL",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Nouméa is generally safe. Some remote areas may have limited services.",
+            "safety_info_precautions": "Secure valuables, avoid isolated areas at night, and follow local guidance."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "French Polynesia",
+            "code": "PYF",
+            "safety_info_sources": "Dial 17 for police or 15 for medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Papeete and main islands are generally safe. Some remote islands may lack healthcare services.",
+            "safety_info_precautions": "Travel with guidance to remote islands, secure valuables, and monitor local advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Guam",
+            "code": "GUM",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies provide guidance.",
+            "safety_info_locations": "Hagåtña and main urban areas are generally safe. Natural hazards include typhoons.",
+            "safety_info_precautions": "Follow local hazard warnings, secure valuables, and avoid isolated areas at night."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Northern Mariana Islands",
+            "code": "MNP",
+            "safety_info_sources": "Dial 911 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Saipan and main islands are generally safe. Natural hazards include typhoons and volcanic activity.",
+            "safety_info_precautions": "Follow local warnings, secure valuables, and use guides for remote areas."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Pitcairn Islands",
+            "code": "PCN",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. Contact your embassy for guidance.",
+            "safety_info_locations": "Adamstown is generally safe. Remote location limits emergency services.",
+            "safety_info_precautions": "Travel only with permission and guidance, carry supplies, and secure valuables."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Cook Islands",
+            "code": "COK",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. Embassies can provide guidance.",
+            "safety_info_locations": "Avarua and main islands are generally safe. Some outer islands have limited services.",
+            "safety_info_precautions": "Travel with local guidance to outer islands, secure valuables, and follow official advisories."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Niue",
+            "code": "NIU",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. Embassies can assist.",
+            "safety_info_locations": "Alofi and main settlements are generally safe. Some remote areas have limited healthcare and emergency services.",
+            "safety_info_precautions": "Secure valuables, avoid risky activities without guidance, and follow local advice."
+        }
+    },
+    {
+        "model": "trips.country",
+        "fields": {
+            "name": "Tokelau",
+            "code": "TKL",
+            "safety_info_sources": "Dial 999 for police or medical emergencies. New Zealand authorities can provide guidance.",
+            "safety_info_locations": "Atafu, Nukunonu, and Fakaofo atolls are generally safe. Remote location limits access to medical and emergency services.",
+            "safety_info_precautions": "Travel only with local guidance, carry supplies, and secure valuables."
+        }
+    }
+]

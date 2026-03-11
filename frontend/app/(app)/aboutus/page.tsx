@@ -5,7 +5,7 @@ export const metadata = {
 
 export default function AboutUsPage() {
     return (
-        <main>
+        <main className="aboutUsContainer">
             <h1>About Us</h1>
             <div className="aboutUsText">
                 <p>
