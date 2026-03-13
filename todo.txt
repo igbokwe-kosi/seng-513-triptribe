@@ -11,7 +11,7 @@ For CSS
     1. Make good
 
 For Database
-    1. Ensure it works
-    2. Set country_code to primary key in Country model
-    3. Fix all country fixtures to have a declared pk
-
+    1. Investigate Dockerfile CMD, the current one may crash on use because of repeated PK 
+    2. Decide if we should allow null leader for group
+        a. If user leader is deleted does the group remain?
+    3. For trips, cascade on delete the group? Null group?
