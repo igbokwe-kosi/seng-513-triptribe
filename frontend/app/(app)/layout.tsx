@@ -5,7 +5,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <NavBar />
-      <main className='pageContent'>{children}</main>
+      <main className='bg-[#eff8fd] p-10'>{children}</main>
       <BottomBar />
     </>
   );
