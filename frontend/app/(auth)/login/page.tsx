@@ -27,7 +27,7 @@ export default function LoginPage() {
       <div>
         <label
           htmlFor='email'
-          className='mb-1.5 block text-sm font-medium text-slate-700'
+          className='block text-sm font-medium text-slate-700'
         >
           Email address
         </label>
@@ -37,13 +37,13 @@ export default function LoginPage() {
           type='email'
           autoComplete='email'
           required
-          placeholder='you@example.com'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          placeholder='Enter your email'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
 
       <div>
-        <div className='mb-1.5 flex items-center justify-between'>
+        <div className='mb-0.5 flex items-center justify-between'>
           <label
             htmlFor='password'
             className='block text-sm font-medium text-slate-700'
@@ -52,7 +52,7 @@ export default function LoginPage() {
           </label>
           <Link
             href='#'
-            className='text-xs font-medium text-teal-600 hover:text-teal-700'
+            className='text-[10px] font-medium text-teal-600 hover:text-teal-700 transition-all'
           >
             Forgot password?
           </Link>
@@ -64,7 +64,7 @@ export default function LoginPage() {
           autoComplete='current-password'
           required
           placeholder='Enter your password'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
     </AuthForm>

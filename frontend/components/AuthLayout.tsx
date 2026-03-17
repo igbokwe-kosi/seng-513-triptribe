@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: Props) {
             alt='TripTribe auth background'
             fill
             priority
-            className='object-cover object-center'
+            className=''
           />
         </section>
       </div>

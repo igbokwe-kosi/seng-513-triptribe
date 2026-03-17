@@ -29,23 +29,6 @@ body {
 }
 */
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* Basic Tags CSS*/
-a {
-  color: black;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-  color: #3e59e0;
-}
-
 /* Components CSS*/
 
 .bottomBar {
@@ -102,19 +85,6 @@ a:hover {
 
 .signupForm {
   padding: 1rem;
-  width: 50%;
-}
-
-label {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-input {
-  margin-bottom: 0.5rem;
-}
-
-img {
   width: 50%;
 }
 

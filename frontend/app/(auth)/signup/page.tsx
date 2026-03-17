@@ -27,7 +27,7 @@ export default function SignupPage() {
       <div>
         <label
           htmlFor='username'
-          className='mb-1.5 block text-sm font-medium text-slate-700'
+          className=' block text-sm font-medium text-slate-700'
         >
           Username
         </label>
@@ -38,14 +38,14 @@ export default function SignupPage() {
           autoComplete='username'
           required
           placeholder='Enter a username'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
 
       <div>
         <label
           htmlFor='email'
-          className='mb-1.5 block text-sm font-medium text-slate-700'
+          className=' block text-sm font-medium text-slate-700'
         >
           Email address
         </label>
@@ -55,8 +55,8 @@ export default function SignupPage() {
           type='email'
           autoComplete='email'
           required
-          placeholder='you@example.com'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          placeholder='Enter your email'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
 
@@ -74,7 +74,7 @@ export default function SignupPage() {
           autoComplete='new-password'
           required
           placeholder='Create a password'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
 
@@ -92,7 +92,7 @@ export default function SignupPage() {
           autoComplete='new-password'
           required
           placeholder='Retype your password'
-          className='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
         />
       </div>
     </AuthForm>
