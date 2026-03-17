@@ -54,20 +54,6 @@ body {
   width: 50%;
 }
 
-/* (app) Pages */
-
-.pageContainer {
-  padding: 1rem;
-}
-
-/* Home Page */
-
-.dashboardContainer {
-  display: block;
-  padding: 1rem;
-  justify-items: center;
-}
-
 /* All Trips Page */
 
 .tripsContainer {
