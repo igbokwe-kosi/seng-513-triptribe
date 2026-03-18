@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <section className='mx-auto w-full max-w-400 pb-16'>
-      <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900'>
+      <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]'>
         Dashboard
       </h1>
 
