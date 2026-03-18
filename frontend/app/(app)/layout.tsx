@@ -5,7 +5,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <NavBar />
-      <main className='bg-[#eff8fd] p-10'>{children}</main>
+      <main className='bg-linear-to-br from-[#eff7fe] to-[#effcf5] p-10'>
+        {children}
+      </main>
       <BottomBar />
     </>
   );
