@@ -25,22 +25,27 @@ a {
 
 a:hover {
     text-decoration: underline;
-    color: #3e59e0;
+    color: #05d68f;
 }
 
 /* Hero Section */
 .hero {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-image: url('/palmbackground.png');
+    justify-content: space-between;
+    height: 100vh; /* Full screen height */
+    background-image: url('/palmbackground.png'); /* Background image */
     background-size: cover;
     background-position: center;
-    text-align: center;
-    color: black;
     padding: 0 20px;
+}
+
+/* Left side (Logo) */
+.hero .logoContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40%;
 }
 
 /* Logo Styling */
@@ -49,7 +54,17 @@ a:hover {
     height: auto;
     max-height: 150px;
     object-fit: contain;
-    margin-bottom: 1rem;
+}
+
+/* Right Side (Text) */
+.hero .textContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Align text to the left */
+    justify-content: center; /* Vertically center text */
+    width: 60%; /* Adjust the right side width */
+    color: white;
+    padding-left: 2rem; /* Space between logo and text */
 }
 
 /* Heading and Subheading */
@@ -165,7 +180,7 @@ p {
 }
 
 .navLinks a:hover {
-    color: #3e59e0;
+    color: #05d68f;
     text-decoration: underline;
 }
 
