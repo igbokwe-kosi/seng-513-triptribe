@@ -45,7 +45,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 2rem;
-  background-color: #01FFFF;
+  background-color: #F5FEFD;
   color:black;
   box-shadow:
    -1px -1px 0 #000,
@@ -60,7 +60,7 @@ a:hover {
 }
 
 .navBar {
-  background-color: #01FFFF;
+  background-color: #F5FEFD;
   display:flex;
   align-items: center;
   justify-content: space-evenly;
