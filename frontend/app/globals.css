@@ -49,39 +49,97 @@ a:hover {
   color:#3e59e0;
 }
 
+
+/* BOTTOM BAR STYLING */
+
 /* Components CSS*/
-
 .bottomBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  background-color: #F5FEFD;
-  color:black;
-  box-shadow:
-   -1px -1px 0 #000,
-    1px -1px 0 #000,
-   -1px  1px 0 #000,
-    1px  1px 0 #000;
-  height:15vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* keeps space between left and right groups */
+    padding: 1rem 2rem;
+    background-color: #F5FEFD;
+    color: black;
+    height: 15vh;
+    gap: 2rem;
 }
 
-.bottomBar h3 {
-  padding: 1rem;
+/* Left group: logo + site name */
+.bottomBar .leftGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
+
+/* Right links */
+.bottomBar .rightLinks {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Logo styling */
+.bottomBar img {
+    width: 120px;
+    height: auto;
+    max-height: 60px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* BOTTOM BAR STYLING  END */
+
+
+/* NAV BAR STYLING */
 
 .navBar {
-  background-color: #F5FEFD;
-  display:flex;
-  align-items: center;
-  justify-content: space-evenly;
+    display: flex;
+    justify-content: space-between; /* logo on left, links on right */
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #F5FEFD;
+    color: black;
+    box-shadow: none; /* remove borders */
+    height: 10vh; /* adjust as needed */
 }
 
-.navBar p {
-  display:inline;
-  padding: 1rem;
-  justify-content: right;
+.navLogo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
+
+.navLogo img {
+    width: 120px;       /* fixed width */
+    height: auto;       /* maintain aspect ratio */
+    max-height: 60px;   /* optional max height */
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.navLinks {
+    display: flex;
+    gap: 1.5rem; /* space between links */
+    list-style-type: none; /* remove default list styling */
+    margin: 0; /* remove any default margins */
+}
+
+.navLinks p {
+    margin: 0;
+}
+
+.navLinks a {
+    text-decoration: none;
+    color: black;
+    font-weight: 500;
+}
+
+.navLinks a:hover {
+    color: #3e59e0;
+    text-decoration: underline;
+}
+/* NAV BAR STYLING END */
+
 
 /* (auth) Pages CSS*/
 
