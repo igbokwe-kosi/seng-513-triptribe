@@ -4,7 +4,7 @@ export default function NavBar() {
     return (
       <nav className="navBar">
         <div className="navLogo">
-          <img src="/logo.png" alt="TripTribe Logo" />
+          <img src="/triptribelogo.png" alt="TripTribe Logo" />
           <h3>TripTribe</h3>
         </div>
   

@@ -6,6 +6,7 @@ import BottomBar from "@/components/BottomBar"
 const inter = Inter({
     subsets: ["latin"],
     variable: "--font-inter",
+    weight: ["400", "700"],
 });
 
 
