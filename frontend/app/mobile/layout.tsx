@@ -7,8 +7,9 @@ import "./mobile-globals.css";
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
 
-    // Hide nav bar on the splash/home page
-    const showNavBar = pathname !== "/mobile/home";
+    // hide the nav bar home and sign in pages
+    const hideNavPages = ["/mobile/home", "/mobile/signin"];
+    const showNavBar = !hideNavPages.includes(pathname);
 
     return (
         <>
