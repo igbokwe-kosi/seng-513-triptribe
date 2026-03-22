@@ -1,25 +1,26 @@
 "use client";
 
 import React from "react";
-import MobileNavBar from "@/components/mobile/mobileNavBar";
 import styles from "./page.module.css";
+import Image from "next/image";
+import logo from "@/public/triptribelogo.png";
 
 export default function MobileHomePage() {
     return (
-        <>
-            <main className={styles.container}>
-                <header className={styles.header}>
-                    <h1>Welcome to Mobile Home</h1>
-                </header>
+        <main className={styles.container}>
+            <h1 className={styles.title}>TripTribe</h1>
 
-                <section className={styles.content}>
-                    <p>This is the mobile version of the Home page.</p>
-                    <button className={styles.button}>Get Started</button>
-                </section>
-            </main>
+            <div className={styles.logoContainer}>
+                <Image
+                    src={logo}
+                    alt="TripTribe Logo"
+                    width={500}  // square logo
+                    height={500}
+                    style={{ objectFit: "contain" }}
+                />
+            </div>
 
-            {/* Mobile navigation bar at the bottom */}
-            <MobileNavBar />
-        </>
+            <button className={styles.signInButton}>Sign In</button>
+        </main>
     );
 }

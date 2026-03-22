@@ -15,12 +15,12 @@
 }
 
 .navButton {
-    color: white;           /* button text color */
+    color: white;
     font-weight: 600;
     font-size: 16px;
-    text-decoration: none;  /* remove underline */
+    text-decoration: none;
     text-align: center;
-    flex-grow: 1;           /* buttons evenly spaced */
+    flex-grow: 1;
     padding: 10px 0;
     transition: background-color 0.2s ease;
     border-radius: 8px;
@@ -28,7 +28,7 @@
 
 .navButton:hover,
 .navButton:focus {
-    background-color: #05d68f;  /* darker blue on hover/focus */
+    background-color: #7fcdb3;
     outline: none;
     cursor: pointer;
 }

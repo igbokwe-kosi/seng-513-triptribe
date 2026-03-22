@@ -1,29 +1,42 @@
-.navbar {
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    background-color: #cff3e7;
+/* Mobile home page styles */
+
+.container {
     display: flex;
-    justify-content: space-around;
-    padding: 10px 0;
-    box-shadow: 0 -1px 5px rgba(0,0,0,0.15);
-    z-index: 100;
-}
-
-.navButton {
-    color: white;
-    font-weight: 600;
-    font-size: 16px;
-    text-decoration: none;
-    flex-grow: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
     text-align: center;
-    padding: 10px 0;
-    transition: background-color 0.2s ease;
+    padding: 16px;
+    background-color: #d8ebed;
 }
 
-.navButton:hover,
-.navButton:focus {
-    background-color: #05d68f;
-    outline: none;
+.title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #25415c;
+    margin-bottom: 8px;
+}
+
+.logoContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.signInButton {
+    padding: 12px 28px;
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+    background: #7fcdb3;
+    border: none;
+    border-radius: 12px;
     cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.signInButton:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
