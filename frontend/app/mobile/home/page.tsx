@@ -1,4 +1,3 @@
-// app/mobile/home/page.tsx
 "use client";
 
 import React from "react";
@@ -18,6 +17,8 @@ export default function MobileHomePage() {
                     <button className={styles.button}>Get Started</button>
                 </section>
             </main>
+
+            {/* Mobile navigation bar at the bottom */}
             <MobileNavBar />
         </>
     );

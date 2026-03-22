@@ -1,0 +1,29 @@
+.navbar {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background-color: #cff3e7;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    box-shadow: 0 -1px 5px rgba(0,0,0,0.15);
+    z-index: 100;
+}
+
+.navButton {
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+    flex-grow: 1;
+    text-align: center;
+    padding: 10px 0;
+    transition: background-color 0.2s ease;
+}
+
+.navButton:hover,
+.navButton:focus {
+    background-color: #05d68f;
+    outline: none;
+    cursor: pointer;
+}

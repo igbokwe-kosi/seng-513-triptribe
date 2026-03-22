@@ -1,0 +1,34 @@
+/* Mobile Navigation Bar - sticks to bottom of screen */
+
+.navbar {
+    position: fixed;        /* sticks at the bottom */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #cff3e7;
+    display: flex;          /* horizontal layout */
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 0;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.15); /* subtle shadow */
+    z-index: 100;           /* stay on top */
+}
+
+.navButton {
+    color: white;           /* button text color */
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;  /* remove underline */
+    text-align: center;
+    flex-grow: 1;           /* buttons evenly spaced */
+    padding: 10px 0;
+    transition: background-color 0.2s ease;
+    border-radius: 8px;
+}
+
+.navButton:hover,
+.navButton:focus {
+    background-color: #05d68f;  /* darker blue on hover/focus */
+    outline: none;
+    cursor: pointer;
+}
