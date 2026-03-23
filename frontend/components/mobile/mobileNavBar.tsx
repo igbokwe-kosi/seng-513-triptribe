@@ -9,7 +9,7 @@ import Image from "next/image";
 export default function MobileNavBar() {
     return (
         <nav className={styles.navbar}>
-            <Link href="/mobile/home" className={styles.navButton}>
+            <Link href="/mobile/dashboard" className={styles.navButton}>
                 <Image src="/dashboard.png" alt="Home" width={24} height={24} />
             </Link>
 
