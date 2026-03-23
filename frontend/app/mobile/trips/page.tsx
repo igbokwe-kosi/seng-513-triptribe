@@ -11,18 +11,9 @@ export default function MobileDashboardPage() {
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
                     <h2>Upcoming Trips</h2>
-                    <p>You have 3 trips planned.</p>
+                    <p> Placeholder for Upcoming Trips Data </p>
                 </div>
 
-                <div className={styles.card}>
-                    <h2>Friends</h2>
-                    <p>5 friends are online.</p>
-                </div>
-
-                <div className={styles.card}>
-                    <h2>Notifications</h2>
-                    <p>2 new updates from your trips.</p>
-                </div>
             </section>
         </main>
     );
