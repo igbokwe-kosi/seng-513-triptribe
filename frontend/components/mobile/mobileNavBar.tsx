@@ -10,16 +10,19 @@ export default function MobileNavBar() {
     return (
         <nav className={styles.navbar}>
             <Link href="/mobile/home" className={styles.navButton}>
-                Home
+                <Image src="/dashboard.png" alt="Home" width={24} height={24} />
             </Link>
+
             <Link href="/mobile/friends" className={styles.navButton}>
-                Friends
+                <Image src="/friends.png" alt="Friends" width={24} height={24} />
             </Link>
+
             <Link href="/mobile/trips" className={styles.navButton}>
-                Trips
+                <Image src="/trips.png" alt="Trips" width={24} height={24} />
             </Link>
+
             <Link href="/mobile/profile" className={styles.navButton}>
-                Profile
+                <Image src="/profile.png" alt="Profile" width={24} height={24} />
             </Link>
         </nav>
     );

@@ -15,15 +15,18 @@
 }
 
 .navButton {
-    color: white;
-    font-weight: 600;
-    font-size: 16px;
-    text-decoration: none;
-    text-align: center;
-    flex-grow: 1;
-    padding: 10px 0;
-    transition: background-color 0.2s ease;
-    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 8px 0;
+}
+
+.navButton img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: block;
 }
 
 .navButton:hover,
