@@ -5,8 +5,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from trips.models import Trip
-from .models import Poll
-from .serializers import PollSerializer
+from .models import Poll, Vote
+from .serializers import PollSerializer, VoteSerializer
 
 
 @api_view(['GET', 'POST'])
@@ -25,5 +25,24 @@ def trip_polls(request, trip_id):
         serializer = PollSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET', 'POST'])
+def poll_votes(request, poll_id):
+    try:
+        poll = Poll.objects.get(id=poll_id)
+    except Poll.DoesNotExist:
+        return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        votes = Vote.objects.filter(poll=poll)
+        serializer = VoteSerializer(votes, many=True)
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = VoteSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(poll=poll)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
