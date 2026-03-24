@@ -12,3 +12,5 @@ frontend/.next/
 
 # Docker
 *.log
+
+docker-compose.override.yml
