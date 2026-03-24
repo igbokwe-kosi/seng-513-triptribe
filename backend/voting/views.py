@@ -41,8 +41,18 @@ def poll_votes(request, poll_id):
         return Response(serializer.data)
 
     if request.method == 'POST':
+        user_id = request.data.get("user")
+
+        # duplicate vote check
+        if Vote.objects.filter(poll=poll, user_id=user_id).exists():
+            return Response(
+                {"error": "User has already voted on this poll."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         serializer = VoteSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(poll=poll)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

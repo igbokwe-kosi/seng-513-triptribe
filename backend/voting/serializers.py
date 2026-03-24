@@ -13,7 +13,13 @@ class PollSerializer(serializers.ModelSerializer):
 
 
 class VoteSerializer(serializers.ModelSerializer):
+    choice_label = serializers.SerializerMethodField()
+    username = serializers.CharField(source="user.username", read_only=True)
+
     class Meta:
         model = Vote
         fields = "__all__"
         read_only_fields = ["poll"]
+
+    def get_choice_label(self, obj):
+        return "Yes" if obj.choice else "No"
