@@ -56,3 +56,56 @@ def poll_votes(request, poll_id):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET'])
+def poll_detail(request, poll_id):
+    try:
+        poll = Poll.objects.get(id=poll_id)
+    except Poll.DoesNotExist:
+        return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = PollSerializer(poll)
+    return Response(serializer.data)
+@api_view(['POST'])
+def poll_decide(request, trip_id, poll_id):
+    
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        poll = Poll.objects.get(id=poll_id, trip=trip)
+    except Poll.DoesNotExist:
+        return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    
+    if request.user != trip.group.leader:
+        return Response({"error": "Only the group leader can approve or veto."}, status=status.HTTP_403_FORBIDDEN)
+
+    if poll.status != "open":
+        return Response({"error": f"Poll is already {poll.status}."}, status=status.HTTP_400_BAD_REQUEST)
+
+    decision = request.data.get("decision")
+    if decision not in ["approved", "vetoed"]:
+        return Response({"error": "decision must be 'approved' or 'vetoed'."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if decision == "approved":
+        from trips.models import Activity
+        from datetime import datetime
+        activity = Activity.objects.create(
+            trip=trip,
+            name=poll.name,
+            desc=poll.desc,
+            date=datetime.combine(poll.date, datetime.min.time()),
+            start_time=poll.start_time,
+            end_time=poll.end_time,
+        )
+        poll.activity = activity
+        poll.status = "approved"
+    else:
+        poll.status = "vetoed"
+
+    poll.save()
+    serializer = PollSerializer(poll)
+    return Response(serializer.data)
