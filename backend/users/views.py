@@ -29,3 +29,23 @@ def register(request):
         "access": str(refresh.access_token),
         "refresh": str(refresh),
     }, status=status.HTTP_201_CREATED)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def login(request):
+    from django.contrib.auth import authenticate
+    username = request.data.get('username')
+    password = request.data.get('password')
+
+    user = authenticate(username=username, password=password)
+    if not user:
+        return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+
+    refresh = RefreshToken.for_user(user)
+    return Response({
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "access": str(refresh.access_token),
+        "refresh": str(refresh),
+    })
