@@ -49,3 +49,19 @@ def login(request):
         "access": str(refresh.access_token),
         "refresh": str(refresh),
     })
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def refresh_token(request):
+    from rest_framework_simplejwt.exceptions import TokenError
+    token = request.data.get('refresh')
+
+    if not token:
+        return Response({"error": "Refresh token required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        refresh = RefreshToken(token)
+        return Response({"access": str(refresh.access_token)})
+    except TokenError:
+        return Response({"error": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED)
+
