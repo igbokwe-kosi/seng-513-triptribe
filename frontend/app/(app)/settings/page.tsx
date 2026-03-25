@@ -1,38 +1,119 @@
-/* Settings page */
-export const metadata = {
-    title: "Settings | TripTribe",
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import { PencilSquareIcon } from '@heroicons/react/24/outline';
+
+type ProfileData = {
+  name: string;
+  email: string;
+  username: string;
+  location: string;
+  profileImageUrl?: string;
+};
+
+const profileData: ProfileData = {
+  name: 'Bob Johnson',
+  email: 'bobjohnson@gmail.com',
+  username: 'bjohnson',
+  location: 'Canada',
+  profileImageUrl: undefined,
+};
+
+export const metadata: Metadata = {
+  title: 'Settings | TripTribe',
 };
 
 export default function SettingsPage() {
-    return (
-        <main className="settingsContainer">
-            <div className="settings">
-                <h1>Settings</h1>
-                <p>Your Username:</p>
-                <p>Insert Username Here</p>
-                <button className="settingButton" type="submit">Change Username</button>
-                <button className="settingButton" type="submit">Change Password</button>
-                <p>Your Email:</p>
-                <p>Insert Email Here</p>
-                <button className="settingButton" type="submit">Change Email</button>
+  const initials = profileData.name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const profileFields = [
+    { label: 'Email', value: profileData.email },
+    { label: 'Name', value: profileData.name },
+    { label: 'Username', value: profileData.username },
+    { label: 'Location', value: profileData.location },
+  ];
+
+  return (
+    <section className='mx-auto w-full max-w-400 pb-20'>
+      <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
+        My Profile
+      </h1>
+
+      <div className='mx-auto mt-8 max-w-190 rounded-3xl border border-slate-200 bg-[#e9f3f5] p-5'>
+        <div className='rounded-2xl bg-[#f7f7f7] p-6 sm:p-8'>
+          <div className='flex items-center gap-4'>
+            <div className='relative h-16 w-16 shrink-0'>
+              {profileData.profileImageUrl ? (
+                <Image
+                  src={profileData.profileImageUrl}
+                  alt={`${profileData.name} profile picture`}
+                  width={64}
+                  height={64}
+                  className='h-16 w-16 rounded-full object-cover'
+                />
+              ) : (
+                <span className='flex h-16 w-16 items-center justify-center rounded-full bg-[#c8d8f0] text-lg font-semibold text-[#1c63f0]'>
+                  {initials}
+                </span>
+              )}
+
+              <button
+                type='button'
+                aria-label='Edit profile image'
+                className='absolute -bottom-1 -right-1 rounded-full border border-slate-200 bg-white p-1 text-slate-900 shadow-sm transition hover:bg-slate-100'
+              >
+                <PencilSquareIcon className='h-4 w-4' />
+              </button>
             </div>
 
-            <div className="preferences">
-                <h1>Preferences</h1>
-                <p>Language:</p>
-                <p>Insert Language Here</p>
-                <button className="settingButton" type="submit">Change Language</button>
-                <p>Time Zone:</p>
-                <p>Insert Time Zone Here</p>
-                <button className="settingButton" type="submit">Change Time Zone</button>
-                <button className="settingButton" type="submit">Reset Account</button>
+            <div>
+              <p className='text-lg font-medium text-slate-800'>
+                {profileData.name}
+              </p>
+              <p className='text-lg text-slate-500'>{profileData.email}</p>
             </div>
+          </div>
 
-            <div className="disclaimer">
-                <h1>Usage Disclaimer</h1>
-                <p>TripTribe is a planning and organizational tool designed to assist groups in coordinating trips and sharing travel information. All content, including suggested activities, locations, safety tips, and general guidance, is provided for informational purposes only and should not be relied upon as definitive or authoritative. Users are responsible for independently verifying all details, including local laws, regulations, travel restrictions, weather conditions, and health or safety requirements before acting on any information from TripTribe.<br /><br /> 
-                TripTribe does not assume responsibility for personal injury, property damage, financial loss, or any other consequences that may arise from participation in activities, travel arrangements, or decisions made based on content provided within the application. Users should exercise their own judgment, follow official guidance, and consult relevant authorities or professional services as needed.<br /><br /> By using TripTribe, users acknowledge that the application does not replace official sources of travel information, emergency services, or legal advice. Users are encouraged to follow best practices for safety, maintain situational awareness, and ensure that all trip participants are informed and consenting. TripTribe, its developers, contributors, and associated parties disclaim all liability to the fullest extent permitted by law.</p>
-            </div>
-        </main>
-    )
+          <div className='mt-6'>
+            {profileFields.map((field) => (
+              <div
+                key={field.label}
+                className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'
+              >
+                <span className='text-md font-medium'>{field.label}</span>
+                <span className='text-md'>{field.value}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className='mt-8 flex flex-col items-start gap-4'>
+            <button
+              type='button'
+              className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+            >
+              Save Changes
+            </button>
+
+            <button
+              type='button'
+              className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+            >
+              Change Password
+            </button>
+
+            <button
+              type='button'
+              className='rounded-2xl bg-red-600 px-3 py-1 text-sm font-semibold text-black transition hover:bg-red-500'
+            >
+              Delete Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
