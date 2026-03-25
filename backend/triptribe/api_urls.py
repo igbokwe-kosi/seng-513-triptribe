@@ -6,4 +6,5 @@ urlpatterns = [
     path("trips/", include("trips.urls")),
     path("", include("voting.urls")),
     path("", include("groups.urls")),
+    path("", include("users.urls")),
 ]
