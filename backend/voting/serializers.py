@@ -11,6 +11,17 @@ class PollSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ["trip"]
 
+    def validate(self, data):
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+
+        if start_time and end_time and end_time <= start_time:
+            raise serializers.ValidationError(
+                "end_time must be after start_time."
+            )
+
+        return data
+
 
 class VoteSerializer(serializers.ModelSerializer):
     choice_label = serializers.SerializerMethodField()
