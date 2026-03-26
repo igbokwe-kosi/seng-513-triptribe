@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import register, login, refresh_token, get_profile, update_profile
+from .views import register, login, refresh_token, get_profile, update_profile, change_password, delete_account
 
 urlpatterns = [
     path("auth/register/", register),
@@ -7,4 +7,6 @@ urlpatterns = [
     path("auth/refresh/", refresh_token),
     path("auth/profile/", get_profile),
     path("auth/profile/update/", update_profile),
+    path("auth/change-password/", change_password),
+    path("auth/delete-account/", delete_account),
 ]
