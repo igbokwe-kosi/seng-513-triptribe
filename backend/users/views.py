@@ -65,3 +65,37 @@ def refresh_token(request):
     except TokenError:
         return Response({"error": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED)
 
+@api_view(['GET'])
+def get_profile(request):
+    profile = request.user.profile
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email,
+        "name": profile.name,
+        "location": profile.location,
+        "profile_picture": profile.profile_picture,
+    })
+
+@api_view(['PUT'])
+def update_profile(request):
+    profile = request.user.profile
+    profile.name = request.data.get('name', profile.name)
+    profile.location = request.data.get('location', profile.location)
+    profile.profile_picture = request.data.get('profile_picture', profile.profile_picture)
+    profile.save()
+
+    # update email if provided
+    email = request.data.get('email')
+    if email:
+        request.user.email = email
+        request.user.save()
+
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email,
+        "name": profile.name,
+        "location": profile.location,
+        "profile_picture": profile.profile_picture,
+    })
