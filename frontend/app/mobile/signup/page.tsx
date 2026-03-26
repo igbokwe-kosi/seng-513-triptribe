@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import styles from "./page.module.css";
+import Link from "next/link";
 
 export default function MobileSignUpPage() {
     const [email, setEmail] = useState("");
@@ -22,14 +23,14 @@ export default function MobileSignUpPage() {
         <main className={styles.container}>
             <h1 className={styles.title}>Sign Up</h1>
 
-            <form className="flex flex-col gap-4" onSubmit={handleSignIn}>
+            <form className={styles.form} onSubmit={handleSignIn}>
                 <input
                     type="email"
                     placeholder="Email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
 
                 <input
@@ -38,7 +39,7 @@ export default function MobileSignUpPage() {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
 
                 <input
@@ -47,7 +48,7 @@ export default function MobileSignUpPage() {
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
 
                 <input
@@ -56,8 +57,9 @@ export default function MobileSignUpPage() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
+
 
                 <input
                     type="password"
@@ -65,7 +67,7 @@ export default function MobileSignUpPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
 
                 <input
@@ -74,20 +76,17 @@ export default function MobileSignUpPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="p-3 rounded-lg border"
+                    className={styles.input}
                 />
 
-                <button
-                    type="submit"
-                    className="bg-black text-white p-3 rounded-lg mt-2"
-                >
+                <button type="submit" className={styles.signInButton}>
                     Sign Up
                 </button>
             </form>
 
-            <p className="text-center text-sm mt-6">
+            <Link href="/mobile/signin" className={styles.forgotPassword}>
                 Already have an account?
-            </p>
+            </Link>
         </main>
     );
 }

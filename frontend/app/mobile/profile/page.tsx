@@ -3,7 +3,7 @@
 import React from "react";
 import styles from "./page.module.css";
 
-export default function MobileDashboardPage() {
+export default function MobileProfilePage() {
     return (
         <main className={styles.container}>
             <h1 className={styles.title}>Dashboard</h1>

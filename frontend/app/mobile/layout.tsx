@@ -7,7 +7,7 @@ import "./mobile-globals.css";
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
 
-    const hideNavPages = ["/mobile/home", "/mobile/signin"];
+    const hideNavPages = ["/mobile/home", "/mobile/signin", "/mobile/signup"];
     const showNavBar = !hideNavPages.includes(pathname);
 
     return (
