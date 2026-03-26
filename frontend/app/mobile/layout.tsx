@@ -7,14 +7,16 @@ import "./mobile-globals.css";
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
 
-    // hide the nav bar home and sign in pages
     const hideNavPages = ["/mobile/home", "/mobile/signin"];
     const showNavBar = !hideNavPages.includes(pathname);
 
     return (
-        <>
-            <main>{children}</main>
+        <div className="bg-gray-100 min-h-screen">
+            <main className="mx-auto w-full max-w-md min-h-screen bg-white px-4 pb-20">
+                {children}
+            </main>
+
             {showNavBar && <MobileNavBar />}
-        </>
+        </div>
     );
 }
