@@ -13,17 +13,16 @@ export default function MobileSignUpPage() {
     const [confirmPassword, setConfirmPassword] = useState("");
 
 
-    const handleSignIn = (e: React.FormEvent) => {
+    const handleSignUp = (e: React.FormEvent) => {
         e.preventDefault();
         // TODO: handle sign-up logic
-        console.log("Email:", email, "Password:", password);
     };
 
     return (
         <main className={styles.container}>
-            <h1 className={styles.title}>Sign Up</h1>
+            <h1 className={styles.title}>Sign Up for TripTribe</h1>
 
-            <form className={styles.form} onSubmit={handleSignIn}>
+            <form className={styles.form} onSubmit={handleSignUp}>
                 <input
                     type="email"
                     placeholder="Email"
