@@ -11,21 +11,30 @@ from rest_framework_simplejwt.tokens import RefreshToken
 def register(request):
     username = request.data.get('username')
     password = request.data.get('password')
+    confirm_password = request.data.get('confirm_password')
     email = request.data.get('email', '')
+    name = request.data.get('name', '')
 
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if confirm_password and password != confirm_password:
+        return Response({"error": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
 
     if User.objects.filter(username=username).exists():
         return Response({"error": "Username already taken."}, status=status.HTTP_400_BAD_REQUEST)
 
     user = User.objects.create_user(username=username, password=password, email=email)
-    refresh = RefreshToken.for_user(user)
+    if name:
+        user.profile.name = name
+        user.profile.save()
 
+    refresh = RefreshToken.for_user(user)
     return Response({
         "id": user.id,
         "username": user.username,
         "email": user.email,
+        "name": user.profile.name,
         "access": str(refresh.access_token),
         "refresh": str(refresh),
     }, status=status.HTTP_201_CREATED)
@@ -65,3 +74,58 @@ def refresh_token(request):
     except TokenError:
         return Response({"error": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED)
 
+@api_view(['GET'])
+def get_profile(request):
+    profile = request.user.profile
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email,
+        "name": profile.name,
+        "location": profile.location,
+        "profile_picture": profile.profile_picture,
+    })
+
+@api_view(['PUT'])
+def update_profile(request):
+    profile = request.user.profile
+    profile.name = request.data.get('name', profile.name)
+    profile.location = request.data.get('location', profile.location)
+    profile.profile_picture = request.data.get('profile_picture', profile.profile_picture)
+    profile.save()
+
+    email = request.data.get('email')
+    if email:
+        request.user.email = email
+        request.user.save()
+
+    return Response({
+        "id": request.user.id,
+        "username": request.user.username,
+        "email": request.user.email,
+        "name": profile.name,
+        "location": profile.location,
+        "profile_picture": profile.profile_picture,
+    })
+
+@api_view(['POST'])
+def change_password(request):
+    user = request.user
+    old_password = request.data.get('old_password')
+    new_password = request.data.get('new_password')
+
+    if not old_password or not new_password:
+        return Response({"error": "Both old and new password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not user.check_password(old_password):
+        return Response({"error": "Old password is incorrect."}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new_password)
+    user.save()
+    return Response({"message": "Password changed successfully."})
+
+@api_view(['DELETE'])
+def delete_account(request):
+    user = request.user
+    user.delete()
+    return Response({"message": "Account deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
