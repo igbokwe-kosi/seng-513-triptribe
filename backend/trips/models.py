@@ -36,6 +36,17 @@ class Accommodation(models.Model):
         return self.name
     
 
+class Rental(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='rentals')
+    type = models.CharField(max_length=100) #car, bike, etc
+    company = models.CharField(max_length=100)
+    pickup_date = models.DateTimeField()
+    return_date = models.DateTimeField()
+    pickup_location = models.CharField(max_length=200)
+    
+    def __str__(self):
+        return f"{self.type} rental from {self.company}"
+
 class Activity(models.Model):
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="activities")
     name = models.CharField(max_length=100)

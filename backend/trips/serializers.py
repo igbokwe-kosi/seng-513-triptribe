@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Activity, Accommodation
+from .models import Trip, Activity, Accommodation, Rental
 from django.utils import timezone  
 
 class TripSerializer(serializers.ModelSerializer):
@@ -85,6 +85,44 @@ class AccommodationSerializer(serializers.ModelSerializer):
         if check_in and check_out and check_out <= check_in:
             raise serializers.ValidationError(
                 "check_out must be after check_in."
+            )
+
+        return data
+    
+class RentalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Rental
+        fields = "__all__"
+        read_only_fields = ["trip"]
+
+    def validate(self, data):
+        trip = self.context.get("trip")
+        pickup_date = data.get("pickup_date")
+        return_date = data.get("return_date")
+
+        if trip and pickup_date and return_date:
+            trip_start = trip.start_date
+            trip_end = trip.end_date
+
+            if timezone.is_naive(pickup_date) and timezone.is_aware(trip_start):
+                pickup_date = timezone.make_aware(pickup_date)
+            elif timezone.is_aware(pickup_date) and timezone.is_naive(trip_start):
+                pickup_date = timezone.make_naive(pickup_date)
+
+            if timezone.is_naive(return_date) and timezone.is_aware(trip_start):
+                return_date = timezone.make_aware(return_date)
+            elif timezone.is_aware(return_date) and timezone.is_naive(trip_start):
+                return_date = timezone.make_naive(return_date)
+
+
+            if pickup_date < trip_start or return_date > trip_end:
+                raise serializers.ValidationError(
+                    "Pickup and return times must be within trip dates."
+                )
+            
+        if pickup_date and return_date and return_date <= pickup_date:
+            raise serializers.ValidationError(
+                "Return time must be after pickup time."
             )
 
         return data
