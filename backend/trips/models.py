@@ -25,6 +25,16 @@ class Flight(models.Model):
         return self.flight_number
 
 
+class Accommodation(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='accommodations')
+    name = models.CharField(max_length=100)
+    address = models.CharField(max_length=200)
+    check_in = models.DateTimeField()
+    check_out = models.DateTimeField()
+
+    def __str__(self):
+        return self.name
+    
 
 class Activity(models.Model):
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="activities")
@@ -38,7 +48,6 @@ class Activity(models.Model):
         return self.name
 
 
-
 class Country(models.Model):
     name = models.CharField(max_length=100)
     code = models.CharField(max_length=3, unique=True, primary_key=True)
@@ -49,7 +58,6 @@ class Country(models.Model):
     def __str__(self):
         return self.name
     
-
 
 class Location(models.Model):
     name = models.CharField(max_length=100, db_index=True)

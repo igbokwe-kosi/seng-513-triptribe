@@ -1,8 +1,8 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Trip, Activity
-from .serializers import TripSerializer, ActivitySerializer
+from .models import Trip, Activity, Accommodation
+from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer
 
 
 @api_view(['GET', 'POST'])
@@ -41,6 +41,7 @@ def get_trip(request, trip_id):
     if request.method == 'DELETE':
         trip.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 @api_view(['GET', 'POST'])
 def trip_activities(request, trip_id):
@@ -88,3 +89,52 @@ def trip_activity_detail(request, trip_id, activity_id):
     if request.method == 'DELETE':
         activity.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(['GET', 'POST'])
+def trip_accommodations(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if request.method == 'GET':
+        accommodations = Accommodation.objects.filter(trip=trip)
+        serializer = AccommodationSerializer(accommodations, many=True, context={"trip": trip})
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = AccommodationSerializer(data=request.data, context={"trip": trip})
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def trip_accommodation_detail(request, trip_id, accommodation_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        accommodation = Accommodation.objects.get(id=accommodation_id, trip=trip)
+    except Accommodation.DoesNotExist:
+        return Response({"error": "Accommodation not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = AccommodationSerializer(accommodation, context={"trip": trip})
+        return Response(serializer.data)
+
+    if request.method == 'PUT':
+        serializer = AccommodationSerializer(accommodation, data=request.data, context={"trip": trip})
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'DELETE':
+        accommodation.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    

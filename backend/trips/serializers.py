@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Activity
+from .models import Trip, Activity, Accommodation
 from django.utils import timezone  
 
 class TripSerializer(serializers.ModelSerializer):
@@ -47,6 +47,44 @@ class ActivitySerializer(serializers.ModelSerializer):
         if start_time and end_time and end_time <= start_time:
             raise serializers.ValidationError(
                 "end_time must be after start_time."
+            )
+
+        return data
+    
+class AccommodationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Accommodation
+        fields = "__all__"
+        read_only_fields = ["trip"]
+
+    def validate(self, data):
+        trip = self.context.get("trip")
+        check_in = data.get("check_in")
+        check_out = data.get("check_out")
+
+        if trip and check_in and check_out:
+            trip_start = trip.start_date
+            trip_end = trip.end_date
+
+            if timezone.is_naive(check_in) and timezone.is_aware(trip_start):
+                check_in = timezone.make_aware(check_in)
+            elif timezone.is_aware(check_in) and timezone.is_naive(trip_start):
+                check_in = timezone.make_naive(check_in)
+
+            if timezone.is_naive(check_out) and timezone.is_aware(trip_start):
+                check_out = timezone.make_aware(check_out)
+            elif timezone.is_aware(check_out) and timezone.is_naive(trip_start):
+                check_out = timezone.make_naive(check_out)
+
+
+            if check_in < trip_start or check_out > trip_end:
+                raise serializers.ValidationError(
+                    "check_in and check_out times must be within trip dates."
+                )
+            
+        if check_in and check_out and check_out <= check_in:
+            raise serializers.ValidationError(
+                "check_out must be after check_in."
             )
 
         return data
