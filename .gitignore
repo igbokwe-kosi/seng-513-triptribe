@@ -12,3 +12,6 @@ frontend/.next/
 
 # Docker
 *.log
+
+__pycache__/
+*.pyc
