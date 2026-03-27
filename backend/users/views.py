@@ -11,21 +11,30 @@ from rest_framework_simplejwt.tokens import RefreshToken
 def register(request):
     username = request.data.get('username')
     password = request.data.get('password')
+    confirm_password = request.data.get('confirm_password')
     email = request.data.get('email', '')
+    name = request.data.get('name', '')
 
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if confirm_password and password != confirm_password:
+        return Response({"error": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
 
     if User.objects.filter(username=username).exists():
         return Response({"error": "Username already taken."}, status=status.HTTP_400_BAD_REQUEST)
 
     user = User.objects.create_user(username=username, password=password, email=email)
-    refresh = RefreshToken.for_user(user)
+    if name:
+        user.profile.name = name
+        user.profile.save()
 
+    refresh = RefreshToken.for_user(user)
     return Response({
         "id": user.id,
         "username": user.username,
         "email": user.email,
+        "name": user.profile.name,
         "access": str(refresh.access_token),
         "refresh": str(refresh),
     }, status=status.HTTP_201_CREATED)
