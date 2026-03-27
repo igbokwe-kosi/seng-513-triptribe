@@ -1,8 +1,8 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Trip, Activity, Accommodation
-from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer
+from .models import Trip, Activity, Accommodation, Rental
+from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer
 
 
 @api_view(['GET', 'POST'])
@@ -138,3 +138,50 @@ def trip_accommodation_detail(request, trip_id, accommodation_id):
         accommodation.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
     
+
+@api_view(['GET', 'POST'])
+def trip_rentals(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if request.method == 'GET':
+        rentals = Rental.objects.filter(trip=trip)
+        serializer = RentalSerializer(rentals, many=True, context={"trip": trip})
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = RentalSerializer(data=request.data, context={"trip": trip})
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def trip_rental_detail(request, trip_id, rental_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        rental = Rental.objects.get(id=rental_id, trip=trip)
+    except Rental.DoesNotExist:
+        return Response({"error": "Rental not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = RentalSerializer(rental, context={"trip": trip})
+        return Response(serializer.data)
+
+    if request.method == 'PUT':
+        serializer = RentalSerializer(rental, data=request.data, context={"trip": trip})
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'DELETE':
+        rental.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
