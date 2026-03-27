@@ -1,24 +1,73 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./page.module.css";
 
 export default function MobileProfilePage() {
+    const [user, setUser] = useState({
+        email: "",
+        name: "",
+        username: "",
+        location: "",
+    });
+
+    useEffect(() => {
+        // Mock fetch user data example
+        const data = {
+            email: "Email",
+            name: "Name",
+            username: "Username",
+            location: "Location",
+        };
+        setUser(data);
+    }, []);
+
     return (
         <main className={styles.container}>
-            <h1 className={styles.title}>Dashboard</h1>
+            <h1 className={styles.title}>My Profile</h1>
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
-                    <h2> Profile</h2>
-                    <p> Place holder for Name Data </p>
-                </div>
+                    <h2>Profile</h2>
 
-                <div className={styles.card}>
-                    <h2>Email </h2>
-                    <p> Placeholder for Email Data </p>
-                </div>
+                    <label>Name</label>
+                    <input
+                        type="text"
+                        value={user.name}
+                        onChange={(e) => setUser({ ...user, name: e.target.value })}
+                    />
 
+                    <label>Username</label>
+                    <input
+                        type="text"
+                        value={user.username}
+                        onChange={(e) => setUser({ ...user, username: e.target.value })}
+                    />
+
+                    <label>Email</label>
+                    <input
+                        type="email"
+                        value={user.email}
+                        onChange={(e) => setUser({ ...user, email: e.target.value })}
+                    />
+
+                    <label>Location</label>
+                    <input
+                        type="text"
+                        value={user.location}
+                        onChange={(e) => setUser({ ...user, location: e.target.value })}
+                    />
+
+                    <button className={styles.saveButton} onClick={() => alert("Save Changes clicked")}>
+                        Save Changes
+                    </button>
+                    <button className={styles.changePasswordButton} onClick={() => alert("Change Password clicked")}>
+                        Change Password
+                    </button>
+                    <button className={styles.deleteButton} onClick={() => alert("Delete Account clicked")}>
+                        Delete Account
+                    </button>
+                </div>
             </section>
         </main>
     );
