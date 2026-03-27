@@ -1,6 +1,3 @@
-from django.shortcuts import render
-
-# Create your views here.
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -22,11 +19,12 @@ def trip_polls(request, trip_id):
         return Response(serializer.data)
 
     if request.method == 'POST':
-        serializer = PollSerializer(data=request.data)
+        serializer = PollSerializer(data=request.data, context={"trip": trip}) 
         if serializer.is_valid():
             serializer.save(trip=trip)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 @api_view(['GET', 'POST'])
 def poll_votes(request, poll_id):
@@ -43,19 +41,19 @@ def poll_votes(request, poll_id):
     if request.method == 'POST':
         user_id = request.data.get("user")
 
-        # duplicate vote check
         if Vote.objects.filter(poll=poll, user_id=user_id).exists():
             return Response(
                 {"error": "User has already voted on this poll."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        serializer = VoteSerializer(data=request.data)
+        serializer = VoteSerializer(data=request.data, context={"poll": poll})  
         if serializer.is_valid():
             serializer.save(poll=poll)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 @api_view(['GET'])
 def poll_detail(request, poll_id):
@@ -66,9 +64,10 @@ def poll_detail(request, poll_id):
 
     serializer = PollSerializer(poll)
     return Response(serializer.data)
+
+
 @api_view(['POST'])
 def poll_decide(request, trip_id, poll_id):
-    
     try:
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
@@ -79,7 +78,6 @@ def poll_decide(request, trip_id, poll_id):
     except Poll.DoesNotExist:
         return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
 
-    
     if request.user != trip.group.leader:
         return Response({"error": "Only the group leader can approve or veto."}, status=status.HTTP_403_FORBIDDEN)
 

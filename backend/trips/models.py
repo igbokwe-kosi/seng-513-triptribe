@@ -8,6 +8,12 @@ class Trip(models.Model):
     location = models.CharField(max_length=100)
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
+    invite_code = models.CharField(max_length=8, unique=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.invite_code:
+            self.invite_code = uuid.uuid4().hex[:8].upper()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
