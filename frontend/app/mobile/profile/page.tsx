@@ -28,7 +28,6 @@ export default function MobileProfilePage() {
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
-                    <h2>Profile</h2>
 
                     <label>Name</label>
                     <input
