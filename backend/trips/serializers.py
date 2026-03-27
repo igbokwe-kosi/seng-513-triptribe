@@ -1,0 +1,52 @@
+from rest_framework import serializers
+from .models import Trip, Activity
+from django.utils import timezone  
+
+class TripSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Trip
+        fields = "__all__"
+
+    def validate(self, data):
+        start_date = data.get("start_date")
+        end_date = data.get("end_date")
+        if start_date and end_date and end_date <= start_date:
+            raise serializers.ValidationError(
+                "end_date must be after start_date."
+            )
+        return data
+
+
+class ActivitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Activity
+        fields = "__all__"
+        read_only_fields = ["trip"]
+
+    def validate(self, data):
+        trip = self.context.get("trip")
+        activity_date = data.get("date")
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+
+        if trip and activity_date:
+            trip_start = trip.start_date
+            trip_end = trip.end_date
+
+
+            if timezone.is_naive(activity_date) and timezone.is_aware(trip_start):
+                activity_date = timezone.make_aware(activity_date)
+            elif timezone.is_aware(activity_date) and timezone.is_naive(trip_start):
+                activity_date = timezone.make_naive(activity_date)
+
+            if activity_date < trip_start or activity_date > trip_end:
+                raise serializers.ValidationError(
+                    "Activity date must be within the trip dates."
+                )
+
+        if start_time and end_time and end_time <= start_time:
+            raise serializers.ValidationError(
+                "end_time must be after start_time."
+            )
+
+        return data

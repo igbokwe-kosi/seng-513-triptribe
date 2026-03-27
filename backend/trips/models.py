@@ -1,6 +1,44 @@
 from django.db import models
+from groups.models import Group
 
 # Create your models here.
+class Trip(models.Model):
+    name = models.CharField(max_length=100)
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, null=True, related_name="trips")
+    location = models.CharField(max_length=100)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+
+    def __str__(self):
+        return self.name
+
+
+
+class Flight(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="flights")
+    date = models.DateTimeField()
+    departing = models.BooleanField()
+    flight_number = models.CharField(max_length=6)
+    carrier = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.flight_number
+
+
+
+class Activity(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="activities")
+    name = models.CharField(max_length=100)
+    desc = models.TextField()
+    date = models.DateTimeField()
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+
 class Country(models.Model):
     name = models.CharField(max_length=100)
     code = models.CharField(max_length=3, unique=True, primary_key=True)
@@ -11,6 +49,7 @@ class Country(models.Model):
     def __str__(self):
         return self.name
     
+
 
 class Location(models.Model):
     name = models.CharField(max_length=100, db_index=True)
