@@ -18,6 +18,9 @@ class TripSerializer(serializers.ModelSerializer):
         if start_date and end_date and end_date <= start_date:
             raise serializers.ValidationError("end_date must be after start_date.")
 
+        if end_date and end_date < timezone.now():
+            raise serializers.ValidationError("end_date cannot be in the past.")
+
         return data
 
 
@@ -33,6 +36,9 @@ class ActivitySerializer(serializers.ModelSerializer):
         start_time = data.get("start_time")
         end_time = data.get("end_time")
 
+        if activity_date and activity_date < timezone.now():
+            raise serializers.ValidationError("Activity date cannot be in the past.")
+
         if trip and activity_date:
             trip_start = trip.start_date
             trip_end = trip.end_date
@@ -46,6 +52,23 @@ class ActivitySerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "Activity date must be within the trip dates."
                 )
+   
+            if start_time and end_time:
+                conflicting = Activity.objects.filter(
+                    trip=trip,
+                    date=data.get("date"),
+                    start_time__lt=end_time,
+                    end_time__gt=start_time,
+                )
+                
+                instance = self.instance
+                if instance:
+                    conflicting = conflicting.exclude(id=instance.id)
+
+                if conflicting.exists():
+                    raise serializers.ValidationError(
+                        "This activity overlaps with an existing activity on the same day."
+                    )
 
         if start_time and end_time and end_time <= start_time:
             raise serializers.ValidationError(
