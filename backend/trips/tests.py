@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 from rest_framework import status
-from .models import Trip, Accommodation
+from .models import Trip, Accommodation, Rental
 from groups.models import Group
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.utils import timezone
@@ -87,4 +87,90 @@ class AccomodationTests(TestCase):
 
     def test_get_accommodation_not_found(self):
         response = self.client.get(f"/api/trips/{self.trip.id}/accommodations/99999/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class RentalTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="testuser2", password="pass")
+        refresh = RefreshToken.for_user(self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {refresh.access_token}')
+
+        self.group = Group.objects.create(name="Test Group 2", leader=self.user)
+        self.group.members.add(self.user)
+
+        self.now = timezone.now()
+        self.trip = Trip.objects.create(
+            name="Test Trip 2",
+            group=self.group,
+            location="Rome",
+            start_date=self.now,
+            end_date=self.now + timedelta(days=7)
+        )
+
+        self.rental = Rental.objects.create(
+            trip=self.trip,
+            type="car",
+            company="Hertz",
+            pickup_date=self.now + timedelta(days=1),
+            return_date=self.now + timedelta(days=5),
+            pickup_location="Rome Airport"
+        )
+
+    def test_get_rentals(self):
+        response = self.client.get(f"/api/trips/{self.trip.id}/rentals/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_create_rental_success(self):
+        response = self.client.post(
+            f"/api/trips/{self.trip.id}/rentals/",
+            {
+                "type": "bike",
+                "company": "BikeCo",
+                "pickup_date": (self.now + timedelta(days=1)).isoformat(),
+                "return_date": (self.now + timedelta(days=4)).isoformat(),
+                "pickup_location": "City Center"
+            },
+            format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_rental_outside_trip_dates_fails(self):
+        response = self.client.post(
+            f"/api/trips/{self.trip.id}/rentals/",
+            {
+                "type": "car",
+                "company": "Avis",
+                "pickup_date": (self.now + timedelta(days=1)).isoformat(),
+                "return_date": (self.now + timedelta(days=10)).isoformat(),
+                "pickup_location": "Airport"
+            },
+            format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_create_rental_return_before_pickup_fails(self):
+        response = self.client.post(
+            f"/api/trips/{self.trip.id}/rentals/",
+            {
+                "type": "car",
+                "company": "Budget",
+                "pickup_date": (self.now + timedelta(days=4)).isoformat(),
+                "return_date": (self.now + timedelta(days=2)).isoformat(),
+                "pickup_location": "Airport"
+            },
+            format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_delete_rental(self):
+        response = self.client.delete(
+            f"/api/trips/{self.trip.id}/rentals/{self.rental.id}/"
+        )
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_get_rental_not_found(self):
+        response = self.client.get(f"/api/trips/{self.trip.id}/rentals/99999/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
