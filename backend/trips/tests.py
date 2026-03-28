@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 from rest_framework import status
-from .models import Trip, Accommodation, Rental, Flight
+from .models import Trip, Accommodation, Rental, Flight, Country, Location
 from groups.models import Group
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.utils import timezone
@@ -258,3 +258,91 @@ class RentalTests(TestCase):
     def test_get_rental_not_found(self):
         response = self.client.get(f"/api/trips/{self.trip.id}/rentals/99999/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+class CountryTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="countryuser", password="pass")
+        refresh = RefreshToken.for_user(self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {refresh.access_token}')
+
+        self.country = Country.objects.create(
+            name="Canada",
+            code="CAN",
+            safety_info_sources="Government of Canada",
+            safety_info_locations="Major cities",
+            safety_info_precautions="Standard travel precautions"
+        )
+
+    def test_get_all_countries(self):
+        response = self.client.get("/api/trips/countries/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_get_country_by_name(self):
+        response = self.client.get("/api/trips/countries/?name=Canada")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_get_country_by_name_partial(self):
+        response = self.client.get("/api/trips/countries/?name=can")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_get_country_detail(self):
+        response = self.client.get("/api/trips/countries/CAN/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], "Canada")
+
+    def test_get_country_not_found(self):
+        response = self.client.get("/api/trips/countries/ZZZ/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class LocationTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="locationuser", password="pass")
+        refresh = RefreshToken.for_user(self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {refresh.access_token}')
+
+        self.country = Country.objects.create(
+            name="Canada",
+            code="CAN",
+            safety_info_sources="Government of Canada",
+            safety_info_locations="Major cities",
+            safety_info_precautions="Standard travel precautions"
+        )
+
+        self.location = Location.objects.create(
+            name="Banff",
+            country_code=self.country,
+            description="Beautiful mountain town",
+            activities="Hiking, skiing",
+            reason_to_visit="Stunning scenery",
+            slug="banff-canada"
+        )
+
+    def test_get_all_locations(self):
+        response = self.client.get("/api/trips/locations/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_get_locations_by_country(self):
+        response = self.client.get("/api/trips/locations/?country=CAN")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+    def test_get_location_by_slug(self):
+        response = self.client.get("/api/trips/locations/banff-canada/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["name"], "Banff")
+
+    def test_get_location_not_found(self):
+        response = self.client.get("/api/trips/locations/nonexistent-slug/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_get_locations_by_invalid_country(self):
+        response = self.client.get("/api/trips/locations/?country=ZZZ")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
