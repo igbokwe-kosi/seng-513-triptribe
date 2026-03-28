@@ -19,7 +19,6 @@ class Trip(models.Model):
         return self.name
 
 
-
 class Flight(models.Model):
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="flights")
     date = models.DateTimeField()

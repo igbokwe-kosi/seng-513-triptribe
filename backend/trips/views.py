@@ -1,8 +1,8 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Trip, Activity, Accommodation, Rental
-from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer
+from .models import Trip, Activity, Accommodation, Rental, Flight
+from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer
 
 
 @api_view(['GET', 'POST'])
@@ -40,6 +40,54 @@ def get_trip(request, trip_id):
 
     if request.method == 'DELETE':
         trip.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(['GET', 'POST'])
+def trip_flights(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        flights = Flight.objects.filter(trip=trip)
+        serializer = FlightSerializer(flights, many=True)
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = FlightSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def trip_flight_detail(request, trip_id, flight_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        flight = Flight.objects.get(id=flight_id, trip=trip)
+    except Flight.DoesNotExist:
+        return Response({"error": "Flight not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = FlightSerializer(flight)
+        return Response(serializer.data)
+
+    if request.method == 'PUT':
+        serializer = FlightSerializer(flight, data=request.data)
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'DELETE':
+        flight.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
