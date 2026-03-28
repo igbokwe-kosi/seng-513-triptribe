@@ -1,5 +1,6 @@
 from django.db import models
 from groups.models import Group
+import uuid
 
 # Create your models here.
 class Trip(models.Model):
@@ -17,7 +18,6 @@ class Trip(models.Model):
 
     def __str__(self):
         return self.name
-
 
 
 class Flight(models.Model):

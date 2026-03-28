@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Activity, Accommodation, Rental
+from .models import Trip, Flight, Activity, Accommodation, Rental, Country, Location
 from django.utils import timezone  
 
 class TripSerializer(serializers.ModelSerializer):
@@ -22,6 +22,18 @@ class TripSerializer(serializers.ModelSerializer):
 
         return data
 
+
+class FlightSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Flight
+        fields = "__all__"
+        read_only_fields = ["trip"]
+
+    def validate(self, data):
+        #Waiting on confirmation about departing boolean; other than that no verification yet.
+
+        return data
+    
 
 class ActivitySerializer(serializers.ModelSerializer):
     class Meta:
@@ -151,3 +163,15 @@ class RentalSerializer(serializers.ModelSerializer):
             )
 
         return data
+    
+
+class CountrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = "__all__"
+
+
+class LocationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Location
+        fields = "__all__"
