@@ -1,5 +1,6 @@
 from django.db import models
 from groups.models import Group
+import uuid
 
 # Create your models here.
 class Trip(models.Model):

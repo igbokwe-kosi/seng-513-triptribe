@@ -15,6 +15,6 @@ urlpatterns = [
     path("<int:trip_id>/accommodations/<int:accommodation_id>/", trip_accommodation_detail),
     path("<int:trip_id>/rentals/", trip_rentals),
     path("<int:trip_id>/rentals/<int:rental_id>/", trip_rental_detail),
-    path("<int:trip_id>/flight/", trip_flights),
-    path("<int:trip_id>/flight/<int:flight_id>/", trip_flight_detail),
+    path("<int:trip_id>/flights/", trip_flights),
+    path("<int:trip_id>/flights/<int:flight_id>/", trip_flight_detail),
 ]
