@@ -6,7 +6,7 @@ import styles from "./page.module.css";
 export default function MobileTripPage() {
     return (
         <main className={styles.container}>
-            <h1 className={styles.title}>Dashboard</h1>
+            <h1 className={styles.title}>Trips</h1>
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>

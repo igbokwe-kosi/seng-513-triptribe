@@ -3,18 +3,109 @@
 import React from "react";
 import styles from "./page.module.css";
 
+// FAKE FRIEND DATA
+// REPLACE WHEN ADDING BACKEND
+
+const friends = [
+    { name: "John Doe", username: "johndoey" },
+    { name: "Jane Smith", username: "janesmithy" },
+    { name: "Bob Johnson", username: "bjohnson" },
+    { name: "Kim Williams", username: "kimmyw1" },
+];
+
+// FAKE GROUP DATA
+// EMPTY FOR NOW
+// PLACEHOLDER FOR FUTURE BACKEND DATA
+
+type Group = {
+    id: string;
+    name: string;
+};
+const groups: Group[] = [];
+
 export default function MobileFriendsPage() {
     return (
-        <main className={styles.container}>
-            <h1 className={styles.title}>Dashboard</h1>
 
-            <section className={styles.cardsContainer}>
-                <div className={styles.card}>
-                    <h2> Friends </h2>
-                    <p> Placeholder for Friends Data </p>
-                </div>
+        <main className={styles.container}>
+            <h1 className={styles.title}>My Friends</h1>
+
+            {/* New Friend Requests */}
+            <section className={styles.card}>
+                <h2>New Friend Requests</h2>
+
+                <span style={{ flex: 1, color: "#7a8a99", fontSize: "14px", display: "flex", alignItems: "center" }}>
+                You do not have any requests.
+
+            </span>
 
             </section>
+
+            {/* Current Friends */}
+            <section className={styles.card}>
+                <h2>Current Friends</h2>
+                {friends.map(({ name, username }) => (
+                    <div key={username} className={styles.friendItem}>
+                        <div className={styles.friendLeft}>
+                            <div className={styles.friendAvatar}>{name.charAt(0)}</div>
+                            <div className={styles.friendNames}>
+                                <span className={styles.friendName}>{name}</span>
+                                <span className={styles.friendUsername}>{username}</span>
+                            </div>
+                        </div>
+                        <button className={styles.button}>
+                            Friend ▼
+                        </button>
+                    </div>
+                ))}
+            </section>
+
+            {/* Add New Friends */}
+            <section className={styles.card}>
+                <h2>Add New Friends</h2>
+                <div className={styles.inputContainer}>
+                    <input
+                        className={styles.inputField}
+                        type="text"
+                        placeholder="Search by username or email address"
+                    />
+                    <button className={styles.button}>
+                        Send Invite <span></span>
+                    </button>
+                </div>
+            </section>
+
+            {/* Groups */}
+
+
+            <section className={styles.card}>
+            <h2>Groups</h2>
+
+            {groups.length === 0 ? (
+                // No groups → just text inline with button
+                <div className={styles.inputContainer}>
+            <span style={{ flex: 1, color: "#7a8a99", fontSize: "14px", display: "flex", alignItems: "center" }}>
+                You do not have any groups.
+            </span>
+                    <button className={styles.button}>
+                        Create Group <span></span>
+                    </button>
+                </div>
+            ) : (
+
+                // PLACEHOLDER FOR BACKEND LOGIC
+                // IF A Groups exist THEN show each in a white box
+                <>
+                    {groups.map((group) => (
+                        <div key={group.id} className={styles.groupItem}>
+                            {group.name}
+                        </div>
+                    ))}
+                    <button className={styles.button}>
+                        Create Group <span></span>
+                    </button>
+                </>
+            )}
+        </section>
         </main>
     );
 }
