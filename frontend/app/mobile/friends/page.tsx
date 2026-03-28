@@ -24,6 +24,10 @@ type Group = {
 const groups: Group[] = [];
 
 export default function MobileFriendsPage() {
+
+    const [openDropdown, setOpenDropdown] = React.useState<string | null>(null);
+
+
     return (
 
         <main className={styles.container}>
@@ -41,20 +45,52 @@ export default function MobileFriendsPage() {
             </section>
 
             {/* Current Friends */}
+            {/* Current Friends */}
             <section className={styles.card}>
                 <h2>Current Friends</h2>
+
                 {friends.map(({ name, username }) => (
                     <div key={username} className={styles.friendItem}>
                         <div className={styles.friendLeft}>
-                            <div className={styles.friendAvatar}>{name.charAt(0)}</div>
+                            <div className={styles.friendAvatar}>
+                                {name.charAt(0)}
+                            </div>
                             <div className={styles.friendNames}>
                                 <span className={styles.friendName}>{name}</span>
-                                <span className={styles.friendUsername}>{username}</span>
+                                <span className={styles.friendUsername}>
+                                    {username}
+                                </span>
                             </div>
                         </div>
-                        <button className={styles.button}>
-                            Friend ▼
-                        </button>
+
+                        {/* Dropdown */}
+                        <div className={styles.dropdownWrapper}>
+                            <button
+                                className={styles.button}
+                                onClick={() =>
+                                    setOpenDropdown(
+                                        openDropdown === username ? null : username
+                                    )
+                                }
+                            >
+                                Friend
+                                <span
+                                    className={`${styles.arrow} ${
+                                        openDropdown === username ? styles.open : ""
+                                    }`}
+                                >
+        ▼
+                                </span>
+                            </button>
+
+                            {openDropdown === username && (
+                                <div className={styles.dropdownMenu}>
+                                    <button className={styles.dropdownItem}>
+                                        Remove Friend
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 ))}
             </section>

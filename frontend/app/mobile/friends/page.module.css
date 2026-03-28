@@ -157,3 +157,44 @@ html, body {
 }
 
 
+.dropdownWrapper {
+    position: relative;
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: 110%;
+    right: 0;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    z-index: 10;
+    min-width: 140px;
+}
+
+.dropdownItem {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: #fbd0d0;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    color: #25415c;
+}
+
+.dropdownItem:hover {
+    background-color: #fab1b1;
+}
+
+/* Arrow styling */
+.arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+/* When dropdown is open */
+.open {
+    transform: rotate(180deg);
+}
