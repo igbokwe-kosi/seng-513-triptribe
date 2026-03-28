@@ -2,11 +2,22 @@
 
 import React from "react";
 import styles from "./page.module.css";
-
 import Link from "next/link";
 
-
 export default function MobileDashboardPage() {
+    const trips = [
+        {
+            title: "Spring Break Vacation",
+            location: "Cancun, Mexico",
+            slug: "spring-break-vacation",
+        },
+        {
+            title: "National Park Trip",
+            location: "Banff, Alberta",
+            slug: "national-park-trip",
+        },
+    ];
+
     return (
         <main className={styles.container}>
             <header className={styles.header}>
@@ -32,26 +43,24 @@ export default function MobileDashboardPage() {
 
             <section className={styles.section}>
                 <h2 className={styles.sectionTitle}>Upcoming Trips</h2>
-                <div className={styles.slider}>
-                    <div className={styles.tripCard}>
-                        <img src="/palmbackground.png" alt="Spring Break Vacation" />
-                        <div className={styles.cardOverlay}>
-                            <h3>Spring Break Vacation</h3>
-                            <p>
-                                <span className={styles.locationIcon}>📍</span> Cancun, Mexico
-                            </p>
-                        </div>
-                    </div>
 
-                    <div className={styles.tripCard}>
-                        <img src="/palmbackground.png" alt="National Park Trip" />
-                        <div className={styles.cardOverlay}>
-                            <h3>National Park Trip</h3>
-                            <p>
-                                <span className={styles.locationIcon}>📍</span> Banff, Alberta
-                            </p>
-                        </div>
-                    </div>
+                <div className={styles.slider}>
+                    {trips.map((trip) => (
+                        <Link
+                            key={trip.slug}
+                            href={`/mobile/trips/${trip.slug}`}
+                            className={styles.tripCard}
+                        >
+                            <img src="/palmbackground.png" alt={trip.title} />
+                            <div className={styles.cardOverlay}>
+                                <h3>{trip.title}</h3>
+                                <p>
+                                    <span className={styles.locationIcon}>📍</span>{" "}
+                                    {trip.location}
+                                </p>
+                            </div>
+                        </Link>
+                    ))}
                 </div>
             </section>
         </main>
