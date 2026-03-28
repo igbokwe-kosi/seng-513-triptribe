@@ -19,13 +19,19 @@ export default function TripButton({ label, iconSrc }: Props) {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                minHeight: "100px",
+                minHeight: "120px", // Make sure all buttons have the same minimum height
+                flex: "1", // Let the button take up equal space in the grid
+                width: "100%", // Make sure the button is stretched in the grid container
             }}
         >
             <img
                 src={iconSrc}
                 alt={`${label} icon`}
-                style={{ width: "32px", height: "32px", objectFit: "contain" }}
+                style={{
+                    width: "32px",
+                    height: "32px",
+                    objectFit: "contain",
+                }}
             />
             <span style={{ fontSize: "14px", textAlign: "center" }}>{label}</span>
         </button>

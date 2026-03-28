@@ -1,6 +1,6 @@
-
 import TripButton from "./TripButton"; // client component
 import styles from "../../dashboard/page.module.css"; // relative import to dashboard CSS
+import Link from "next/link";
 
 type Props = {
     params?: { slug?: string };
@@ -19,11 +19,17 @@ export default function MobileTripDetailPage({ params }: Props) {
         ? "Enjoy the sun, sand, and beaches of Cancun!"
         : "Explore mountains, lakes, and wildlife in Banff National Park.";
 
-    const buttons = [
-        { label: "Members", iconSrc: "/members.png" }, // PNG path for icon
-        { label: "Itinerary", iconSrc: "/itinerary.png" },
-        { label: "Flights & Accommodations", iconSrc: "/flightsandhotel.png" },
-        { label: "Polls", iconSrc: "/polls.png" },
+    type Button = {
+        label: string;
+        iconSrc: string;
+        path: string;
+    };
+
+    const buttons: Button[] = [
+        { label: "Members", iconSrc: "/members.png", path: "members" },
+        { label: "Itinerary", iconSrc: "/itinerary.png", path: "itinerary" },
+        { label: "Flights & Accommodations", iconSrc: "/flightsandhotel.png", path: "hotelflights" },
+        { label: "Polls", iconSrc: "/polls.png", path: "polls" },
     ];
 
     return (
@@ -33,6 +39,8 @@ export default function MobileTripDetailPage({ params }: Props) {
                 maxWidth: "500px",
                 margin: "0 auto",
                 fontFamily: "Inter, bold",
+                minHeight: "100vh",  // Ensure the container takes at least full height
+                overflowY: "auto",  // Allow scrolling if content overflows
             }}
         >
             {/* Photo Card — Non-clickable */}
@@ -84,10 +92,13 @@ export default function MobileTripDetailPage({ params }: Props) {
                     display: "grid",
                     gridTemplateColumns: "repeat(2, 1fr)",
                     gap: "16px",
+                    width: "100%", // Ensure the grid spans full width
                 }}
             >
                 {buttons.map((btn) => (
-                    <TripButton key={btn.label} label={btn.label} iconSrc={btn.iconSrc} />
+                    <Link key={btn.label} href={`/mobile/trips/${slug}/${btn.path}`}>
+                        <TripButton label={btn.label} iconSrc={btn.iconSrc} />
+                    </Link>
                 ))}
             </section>
         </main>
