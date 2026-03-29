@@ -1,20 +1,165 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import styles from "./page.module.css";
 
-export default function MobilePollPage() {
+// FAKE POLL DATA
+// REPLACE LATER FOR BACKEND STUFF
+// Poll data type
+type Poll = {
+    question: string;
+    options: { text: string; votes: number }[];
+    answered: boolean;
+};
+
+const initialPolls: Poll[] = [
+    {
+        question: "Where should we eat?",
+        options: [
+            { text: "Italian", votes: 3 },
+            { text: "Mexican", votes: 1 },
+            { text: "Sushi", votes: 2 },
+            { text: "BBQ", votes: 0 },
+        ],
+        answered: false,
+    },
+    {
+        question: "Should we go to the beach with turtles?",
+        options: [
+            { text: "Yes", votes: 1 },
+            { text: "No", votes: 0 },
+        ],
+        answered: false,
+    },
+    {
+        question: "Are you sure you guys want to go to Mexico?",
+        options: [
+            { text: "Yes", votes: 4 },
+            { text: "No", votes: 2 },
+        ],
+        answered: true,
+    },
+];
+
+export default function MobilePollsPage() {
+    const [polls, setPolls] = useState<Poll[]>(initialPolls);
+    const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
+    const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
+
+    const handleVote = (optionIndex: number) => {
+        if (activePollIndex === null) return;
+        const newPolls = [...polls];
+        newPolls[activePollIndex].options[optionIndex].votes += 1;
+        newPolls[activePollIndex].answered = true;
+        setPolls(newPolls);
+        setSelectedOptionIndex(optionIndex);
+    };
+
+    const unansweredPolls = polls.filter((p) => !p.answered);
+    const answeredPolls = polls.filter((p) => p.answered);
+
     return (
         <main className={styles.container}>
-            <h1 className={styles.title}>Polls</h1>
+            <div className={styles.cardsContainer}>
+                <h1 className={styles.title}>Polls</h1>
+                <span className={styles.subtitle}>National Park Vacation</span>
 
-            <section className={styles.cardsContainer}>
-                <div className={styles.card}>
-                    <h2>Upcoming Trips</h2>
-                    <p> Placeholder Trip Polls </p>
-                </div>
+                {activePollIndex === null ? (
+                    <>
+                        {/* Unanswered Polls Section */}
+                        <div className={styles.pollSectionWrapper}>
+                            <h1 className={styles.pollSectionHeader}>Unanswered Polls</h1>
+                            <section className={styles.card}>
+                                {unansweredPolls.length === 0 && <p>No polls left to vote.</p>}
+                                {unansweredPolls.map((poll, index) => (
+                                    <div
+                                        key={index}
+                                        className={styles.pollItem}
+                                        onClick={() => {
+                                            setActivePollIndex(polls.indexOf(poll));
+                                            setSelectedOptionIndex(null);
+                                        }}
+                                    >
+                                        <span className={styles.pollQuestionText}>{poll.question}</span>
+                                        <button className={styles.button}>Vote</button>
+                                    </div>
+                                ))}
+                            </section>
+                        </div>
 
-            </section>
+                        {/* Answered Polls Section */}
+                        <div className={styles.pollSectionWrapper}>
+                            <h1 className={styles.pollSectionHeader}>Answered Polls</h1>
+                            <section className={styles.card}>
+                                {answeredPolls.length === 0 && <p>No polls answered yet.</p>}
+                                {answeredPolls.map((poll, index) => (
+                                    <div
+                                        key={index}
+                                        className={styles.pollItem}
+                                        onClick={() => {
+                                            setActivePollIndex(polls.indexOf(poll));
+                                            setSelectedOptionIndex(null);
+                                        }}
+                                    >
+                                        <span className={styles.pollQuestionText}>{poll.question}</span>
+                                        <button className={styles.button}>View Results</button>
+                                    </div>
+                                ))}
+                            </section>
+                        </div>
+                    </>
+                ) : (
+                    // Poll Detail / Voting View
+                    <section className={styles.card}>
+                        <button
+                            className={styles.backButton}
+                            onClick={() => setActivePollIndex(null)}
+                        >
+                            ← Back
+                        </button>
+                        <h2>{polls[activePollIndex].question}</h2>
+
+                        {!polls[activePollIndex].answered ? (
+                            <div style={{ marginTop: "12px" }}>
+                                {polls[activePollIndex].options.map((option, i) => (
+                                    <button
+                                        key={i}
+                                        className={`${styles.pollOptionButton} ${
+                                            selectedOptionIndex === i ? styles.selected : ""
+                                        }`}
+                                        onClick={() => handleVote(i)}
+                                    >
+                                        {option.text}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className={styles.pollResult}>
+                                {polls[activePollIndex].options.map((option, i) => {
+                                    const totalVotes = polls[activePollIndex].options.reduce(
+                                        (sum, o) => sum + o.votes,
+                                        0
+                                    );
+                                    const percent = totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
+                                    return (
+                                        <div key={i} className={styles.pollResultItem}>
+                                            <span>{option.text}</span>
+                                            <div className={styles.resultBar}>
+                                                <div
+                                                    className={styles.resultBarFill}
+                                                    style={{ width: `${percent}%` }}
+                                                >
+                                                    {option.votes}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </section>
+                )}
+            </div>
         </main>
     );
 }

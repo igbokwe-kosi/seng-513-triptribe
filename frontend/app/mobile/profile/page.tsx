@@ -19,6 +19,7 @@ export default function MobileProfilePage() {
             username: "Username",
             location: "Location",
         };
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUser(data);
     }, []);
 
