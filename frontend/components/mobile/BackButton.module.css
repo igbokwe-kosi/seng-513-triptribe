@@ -1,0 +1,28 @@
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    background: linear-gradient(145deg, #dff1f9, #cfe7f3);
+    color: #25415c;
+    font-weight: 600;
+    font-size: 12px;
+
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+
+    width: 70px;
+    max-width: 100%;
+    text-align: center;
+
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.backButton:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(145deg, #cfe7f3, #d0e7ee);
+}
