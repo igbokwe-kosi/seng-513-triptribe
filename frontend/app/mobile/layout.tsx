@@ -2,7 +2,7 @@
 
 import MobileNavBar from "@/components/mobile/mobileNavBar";
 import { usePathname } from "next/navigation";
-import "./mobile-globals.css";
+import "./MobileLayout.module.css";
 
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
