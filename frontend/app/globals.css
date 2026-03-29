@@ -3,21 +3,21 @@
 @import 'tailwindcss';
 
 body {
-    font-family: 'Inter', sans-serif;
-    margin: 0;
-    padding: 0;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
 }
 
 :root {
-    --background: #ffffff;
-    --foreground: #171717;
+  --background: #ffffff;
+  --foreground: #171717;
 }
 
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 /*
@@ -32,132 +32,131 @@ body {
 /* (auth) Pages CSS*/
 
 .loginContainer {
-    display: flex;
-    align-items: center;
-    height: 85vh;
+  display: flex;
+  align-items: center;
+  height: 85vh;
 }
 
 .signupContainer {
-    align-items: center;
-    display: flex;
-    width: 50%;
-    height: 85vh;
+  align-items: center;
+  display: flex;
+  width: 50%;
+  height: 85vh;
 }
 
 .loginForm {
-    padding: 1rem;
-    width: 50%;
+  padding: 1rem;
+  width: 50%;
 }
 
 .signupForm {
-    padding: 1rem;
-    width: 50%;
+  padding: 1rem;
+  width: 50%;
 }
 
 /* All Trips Page */
 
 .tripsContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .tripsContainerList {
-    width: 100%;
-    display: flex;
-    justify-content: center;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 /* Friends Page */
 
 .friendsContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .friendsContainerList {
-    width: 100%;
-    display: flex;
-    justify-content: center;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 /* Emergencies Page */
 
 .emergenciesContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .emergenciesResult {
-    width: 100%;
-    display: flex;
-    justify-content: center;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 /* Search Page */
 
 .searchContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .searchResult {
-    width: 100%;
-    display: flex;
-    justify-content: center;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 /* Settings Page */
 
 .settingsContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .settings {
-    width: 100%;
-    justify-items: center;
+  width: 100%;
+  justify-items: center;
 }
 
 .preferences {
-    width: 100%;
-    justify-items: center;
+  width: 100%;
+  justify-items: center;
 }
 
 .disclaimer {
-    width: 100%;
-    justify-items: center;
+  width: 100%;
+  justify-items: center;
 }
 
 .settingButton {
-    display: block;
+  display: block;
 }
 
 /* About Us Page */
 
 .aboutUsContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .aboutUsContainer h1 {
-    text-align: center;
+  text-align: center;
 }
 
 /* Contact Us Page */
 
 .contactUsContainer {
-    padding: 1rem;
-    display: block;
-    width: 100%;
+  padding: 1rem;
+  display: block;
+  width: 100%;
 }
 
 .contactUsText {
-    text-align: center;
+  text-align: center;
 }
-
