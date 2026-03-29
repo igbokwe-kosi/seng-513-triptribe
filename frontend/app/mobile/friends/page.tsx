@@ -95,7 +95,7 @@ export default function MobileFriendsPage() {
                             type="text"
                             placeholder="Search by username or email address"
                         />
-                        <button className={styles.button}>Send Invite</button>
+                        <button className={styles.button}>Send Invite ✉</button>
                     </div>
                 </section>
 

@@ -87,7 +87,7 @@
     color: #25415c;
 }
 
-/* Profile Header (if you add avatar/name later) */
+/* Profile Header */
 .profileHeader {
     display: flex;
     align-items: center;

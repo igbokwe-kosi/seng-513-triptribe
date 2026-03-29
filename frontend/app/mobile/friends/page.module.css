@@ -31,8 +31,9 @@ html, body {
 
 /* Page title */
 .title {
+    font-size: 28px;
     font-weight: 700;
-    font-size: 24px;
+    color: #25415c;
     margin-bottom: 24px;
     text-align: center;
 }
