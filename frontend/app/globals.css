@@ -1,3 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter&display=swap');
+
+@import 'tailwindcss';
+
+body { margin: 0; padding: 0; }
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #0a0a0a;
+        --foreground: #ededed;
+    }
+}
+
+/* styles */
 * {
     margin: 0;
     padding: 0;
@@ -33,8 +47,8 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 100vh; /* Full screen height */
-    background-image: url('/palmbackground.png'); /* Background image */
+    height: 100vh;
+    background-image: url('/palmbackground.png');
     background-size: cover;
     background-position: center;
     padding: 0 20px;
@@ -60,11 +74,11 @@ a:hover {
 .hero .textContainer {
     display: flex;
     flex-direction: column;
-    align-items: flex-start; /* Align text to the left */
-    justify-content: center; /* Vertically center text */
-    width: 60%; /* Adjust the right side width */
+    align-items: flex-start;
+    justify-content: center;
+    width: 60%;
     color: white;
-    padding-left: 2rem; /* Space between logo and text */
+    padding-left: 2rem;
 }
 
 /* Heading and Subheading */

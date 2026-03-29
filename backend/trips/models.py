@@ -1,3 +1,88 @@
 from django.db import models
+from groups.models import Group
+import uuid
 
 # Create your models here.
+class Trip(models.Model):
+    name = models.CharField(max_length=100)
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, null=True, related_name="trips")
+    location = models.CharField(max_length=100)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+    invite_code = models.CharField(max_length=8, unique=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.invite_code:
+            self.invite_code = uuid.uuid4().hex[:8].upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class Flight(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="flights")
+    date = models.DateTimeField()
+    departing = models.BooleanField()
+    flight_number = models.CharField(max_length=6)
+    carrier = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.flight_number
+
+
+class Accommodation(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='accommodations')
+    name = models.CharField(max_length=100)
+    address = models.CharField(max_length=200)
+    check_in = models.DateTimeField()
+    check_out = models.DateTimeField()
+
+    def __str__(self):
+        return self.name
+    
+
+class Rental(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='rentals')
+    type = models.CharField(max_length=100) #car, bike, etc
+    company = models.CharField(max_length=100)
+    pickup_date = models.DateTimeField()
+    return_date = models.DateTimeField()
+    pickup_location = models.CharField(max_length=200)
+    
+    def __str__(self):
+        return f"{self.type} rental from {self.company}"
+
+class Activity(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="activities")
+    name = models.CharField(max_length=100)
+    desc = models.TextField()
+    date = models.DateTimeField()
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Country(models.Model):
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=3, unique=True, primary_key=True)
+    safety_info_sources = models.TextField()
+    safety_info_locations = models.TextField()
+    safety_info_precautions = models.TextField()
+
+    def __str__(self):
+        return self.name
+    
+
+class Location(models.Model):
+    name = models.CharField(max_length=100, db_index=True)
+    country_code = models.ForeignKey(Country, on_delete=models.CASCADE)
+    description = models.TextField()
+    activities = models.TextField()
+    reason_to_visit = models.TextField()
+    slug = models.SlugField(unique=True)
+
+    def __str__(self):
+        return self.name
