@@ -3,6 +3,11 @@
 import React from "react";
 import styles from "./page.module.css";
 
+import BackButton from "../../../../../components/mobile/BackButton";
+
+import { useParams } from "next/navigation";
+
+
 // FAKE DATA UNTIL BACKEND SUPPORT
 
 // Map for the icons used
@@ -62,10 +67,19 @@ export default function MobileItineraryPage() {
         setOpenSection((prev) => (prev === id ? null : id));
     };
 
+    const params = useParams();
+    const slug = params?.slug as string;
+
+    if (!slug) return null;
+
     return (
         <main className={styles.container}>
             <div className={styles.cardsContainer}>
                 <h1 className={styles.title}>Itinerary</h1>
+
+                <BackButton to={`/mobile/trips/${slug}`} />
+
+
                 <span className={styles.subtitle}>National Park Vacation</span>
 
                 {/* Render itinerary sections */}

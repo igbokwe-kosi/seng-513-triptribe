@@ -3,6 +3,11 @@
 import React, { useState } from "react";
 import styles from "./page.module.css";
 
+import BackButton from "../../../../../components/mobile/BackButton";
+
+import { useParams } from "next/navigation";
+
+
 // FAKE POLL DATA
 // REPLACE LATER FOR BACKEND STUFF
 // Poll data type
@@ -58,10 +63,19 @@ export default function MobilePollsPage() {
     const unansweredPolls = polls.filter((p) => !p.answered);
     const answeredPolls = polls.filter((p) => p.answered);
 
+    const params = useParams();
+    const slug = params?.slug as string;
+
+    if (!slug) return null;
+
     return (
         <main className={styles.container}>
             <div className={styles.cardsContainer}>
                 <h1 className={styles.title}>Polls</h1>
+
+                <BackButton to={`/mobile/trips/${slug}`} />
+
+
                 <span className={styles.subtitle}>National Park Vacation</span>
 
                 {activePollIndex === null ? (
