@@ -1,204 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400..700;1,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
 @import 'tailwindcss';
 
-body { margin: 0; padding: 0; }
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
-    }
-}
-
-/* styles */
-* {
+body {
+    font-family: 'Inter', sans-serif;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
-/* Root Variables */
 :root {
     --background: #ffffff;
     --foreground: #171717;
 }
 
-/* Body Styling */
-body {
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-inter, system-ui, sans-serif), sans-serif;
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
-/* Links Styling */
-a {
-    color: black;
-    text-decoration: none;
+/*
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
 }
+*/
 
-a:hover {
-    text-decoration: underline;
-    color: #05d68f;
-}
+/* (auth) Pages CSS*/
 
-/* Hero Section */
-.hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 100vh;
-    background-image: url('/palmbackground.png');
-    background-size: cover;
-    background-position: center;
-    padding: 0 20px;
-}
-
-/* Left side (Logo) */
-.hero .logoContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40%;
-}
-
-/* Logo Styling */
-.logo {
-    width: 150px;
-    height: auto;
-    max-height: 150px;
-    object-fit: contain;
-}
-
-/* Right Side (Text) */
-.hero .textContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    width: 60%;
-    color: white;
-    padding-left: 2rem;
-}
-
-/* Heading and Subheading */
-h1 {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    font-weight: bold;
-}
-
-h2 {
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
-    font-weight: normal;
-}
-
-/* Paragraph Styling */
-p {
-    font-size: 1.2rem;
-    max-width: 600px;
-    margin-bottom: 2rem;
-}
-
-/* Call-to-Action Button */
-.ctaButton {
-    background-color: #00b389;
-    color: white;
-    padding: 1rem 3rem;
-    text-decoration: none;
-    font-size: 1.2rem;
-    font-weight: bold;
-    border-radius: 30px;
-    transition: background-color 0.3s ease;
-}
-
-.ctaButton:hover {
-    background-color: #008060;
-}
-
-/* Bottom Bar Styling */
-.bottomBar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 2rem;
-    background-color: #F5FEFD;
-    color: black;
-    height: 15vh;
-    gap: 2rem;
-}
-
-.bottomBar .leftGroup {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.bottomBar .rightLinks {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.bottomBar img {
-    width: 120px;
-    height: auto;
-    max-height: 60px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-/* Navbar Styling */
-.navBar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 2rem;
-    background-color: #F5FEFD;
-    color: black;
-    box-shadow: none;
-    height: 10vh;
-}
-
-.navLogo {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.navLogo img {
-    width: 120px;
-    height: auto;
-    max-height: 60px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.navLinks {
-    display: flex;
-    gap: 1.5rem;
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-}
-
-.navLinks p {
-    margin: 0;
-}
-
-.navLinks a {
-    text-decoration: none;
-    color: black;
-    font-weight: 500;
-}
-
-.navLinks a:hover {
-    color: #05d68f;
-    text-decoration: underline;
-}
-
-/* (auth) Pages CSS */
 .loginContainer {
     display: flex;
     align-items: center;
@@ -222,40 +54,8 @@ p {
     width: 50%;
 }
 
-label {
-    display: block;
-    margin-bottom: 0.5rem;
-}
-
-input {
-    margin-bottom: 0.5rem;
-}
-
-img {
-    width: 50%;
-}
-
-/* (app) Pages */
-.pageContainer {
-    padding: 1rem;
-}
-
-.pageContent {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-}
-
-/* Home Page */
-.dashboardContainer {
-    display: block;
-    padding: 1rem;
-    justify-items: center;
-}
-
 /* All Trips Page */
+
 .tripsContainer {
     padding: 1rem;
     display: block;
@@ -269,6 +69,7 @@ img {
 }
 
 /* Friends Page */
+
 .friendsContainer {
     padding: 1rem;
     display: block;
@@ -282,6 +83,7 @@ img {
 }
 
 /* Emergencies Page */
+
 .emergenciesContainer {
     padding: 1rem;
     display: block;
@@ -295,6 +97,7 @@ img {
 }
 
 /* Search Page */
+
 .searchContainer {
     padding: 1rem;
     display: block;
@@ -308,6 +111,7 @@ img {
 }
 
 /* Settings Page */
+
 .settingsContainer {
     padding: 1rem;
     display: block;
@@ -334,6 +138,7 @@ img {
 }
 
 /* About Us Page */
+
 .aboutUsContainer {
     padding: 1rem;
     display: block;
@@ -345,6 +150,7 @@ img {
 }
 
 /* Contact Us Page */
+
 .contactUsContainer {
     padding: 1rem;
     display: block;
@@ -354,3 +160,4 @@ img {
 .contactUsText {
     text-align: center;
 }
+
