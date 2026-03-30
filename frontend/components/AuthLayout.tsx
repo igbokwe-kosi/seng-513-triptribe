@@ -17,8 +17,8 @@ export default function AuthLayout({ children }: Props) {
             src='/login-bg.png'
             alt='TripTribe auth background'
             fill
+            style={{ objectFit: 'cover' }}
             priority
-            className=''
           />
         </section>
       </div>
