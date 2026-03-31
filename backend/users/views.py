@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.db import models
 
 
 @api_view(['POST'])
@@ -135,3 +136,25 @@ def delete_account(request):
     user = request.user
     user.delete()
     return Response({"message": "Account deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['GET'])
+def search_users(request):
+    query = request.query_params.get('q', '')
+
+    if not query:
+        return Response({"error": "Search query is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(query) < 2:
+        return Response({"error": "Search query must be at least 2 characters."}, status=status.HTTP_400_BAD_REQUEST)
+
+    users = User.objects.filter(
+        models.Q(username__icontains=query) | models.Q(email__icontains=query)
+    ).exclude(id=request.user.id)[:10]
+
+    return Response([{
+        "id": u.id,
+        "username": u.username,
+        "email": u.email,
+        "name": u.profile.name,
+        "profile_picture": u.profile.profile_picture,
+    } for u in users])
