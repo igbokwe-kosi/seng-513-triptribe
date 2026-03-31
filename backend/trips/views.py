@@ -275,3 +275,41 @@ def location_detail(request, slug):
         return Response({"error": "Location not found"}, status=status.HTTP_404_NOT_FOUND)
     serializer = LocationSerializer(location)
     return Response(serializer.data)
+
+@api_view(['GET'])
+def trip_invite_code(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    return Response({"invite_code": trip.invite_code})
+
+
+@api_view(['POST'])
+def join_trip(request):
+    invite_code = request.data.get("invite_code")
+
+    if not invite_code:
+        return Response({"error": "invite_code is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        trip = Trip.objects.get(invite_code=invite_code.upper())
+    except Trip.DoesNotExist:
+        return Response({"error": "Invalid invite code."}, status=status.HTTP_404_NOT_FOUND)
+
+    if not trip.group:
+        return Response({"error": "This trip has no group."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+    trip.group.members.add(request.user)
+
+    return Response({
+        "message": f"Successfully joined {trip.name}!",
+        "trip_id": trip.id,
+        "trip_name": trip.name,
+        "invite_code": trip.invite_code,
+    })
