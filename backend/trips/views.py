@@ -15,8 +15,40 @@ def get_trips(request):
     if request.method == 'POST':
         serializer = TripSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+            member_ids = request.data.get('member_ids', [])
+            existing_group_id = request.data.get('group_id', None)
+            photo = request.data.get('photo', '')
+            background = request.data.get('background', 'none')
+
+            from groups.models import Group
+            group = Group.objects.create(
+                name=f"{serializer.validated_data['name']} Group",
+                leader=request.user,
+            )
+
+            group.members.add(request.user)
+
+            if member_ids:
+                from django.contrib.auth.models import User
+                for uid in member_ids:
+                    try:
+                        user = User.objects.get(id=uid)
+                        group.members.add(user)
+                    except User.DoesNotExist:
+                        pass
+
+            if existing_group_id:
+                try:
+                    existing_group = Group.objects.get(id=existing_group_id)
+                    for member in existing_group.members.all():
+                        group.members.add(member)
+                except Group.DoesNotExist:
+                    pass
+
+            trip = serializer.save(group=group, photo=photo, background=background)
+            return Response(TripSerializer(trip).data, status=status.HTTP_201_CREATED)
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
