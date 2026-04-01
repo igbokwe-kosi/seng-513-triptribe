@@ -8,7 +8,7 @@ from .serializers import TripSerializer, ActivitySerializer, AccommodationSerial
 @api_view(['GET', 'POST'])
 def get_trips(request):
     if request.method == 'GET':
-        trips = Trip.objects.all()
+        trips = Trip.objects.filter(group__members=request.user)
         serializer = TripSerializer(trips, many=True)
         return Response(serializer.data)
 
