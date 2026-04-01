@@ -1,5 +1,4 @@
 from django.urls import path
-from .views import register, login, refresh_token, get_profile, update_profile, change_password, delete_account
 from .views import register, login, refresh_token, get_profile, update_profile, change_password, delete_account, search_users
 
 urlpatterns = [
