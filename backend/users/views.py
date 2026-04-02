@@ -5,7 +5,9 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.db import models
-
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from .models import FriendRequest
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -158,3 +160,26 @@ def search_users(request):
         "name": u.profile.name,
         "profile_picture": u.profile.profile_picture,
     } for u in users])
+
+@csrf_exempt
+def list_friends(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+        user = User.objects.filter(id=user_id).first()
+
+        if not user:
+            return JsonResponse({"error": "User not found"}, status=404)
+
+        friends = FriendRequest.objects.filter(
+            (models.Q(sender=user) | models.Q(receiver=user)) &
+            models.Q(status="accepted")
+        )
+
+        result = []
+        for fr in friends:
+            if fr.sender == user:
+                result.append(fr.receiver.username)
+            else:
+                result.append(fr.sender.username)
+
+        return JsonResponse({"friends": result})
