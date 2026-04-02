@@ -178,10 +178,16 @@ def list_friends(request):
         result = []
         for fr in friends:
             if fr.sender == user:
-                result.append(fr.receiver.username)
+                result.append({
+                    "id": fr.receiver.id,
+                    "username": fr.receiver.username
+                })
             else:
-                result.append(fr.sender.username)
-
+                result.append({
+                    "id": fr.sender.id,
+                    "username": fr.sender.username
+                })
+        
         return JsonResponse({"friends": result})
     
 @csrf_exempt
