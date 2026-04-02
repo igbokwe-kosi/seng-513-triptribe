@@ -201,3 +201,24 @@ def pending_requests(request):
         ]
 
         return JsonResponse({"pending": result})
+    
+@csrf_exempt
+def sent_requests(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+        user = User.objects.filter(id=user_id).first()
+
+        if not user:
+            return JsonResponse({"error": "User not found"}, status=404)
+
+        requests = FriendRequest.objects.filter(
+            sender=user,
+            status="pending"
+        )
+
+        result = [
+            {"id": fr.id, "receiver": fr.receiver.username}
+            for fr in requests
+        ]
+
+        return JsonResponse({"sent": result})
