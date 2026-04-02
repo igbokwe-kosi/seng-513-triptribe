@@ -183,3 +183,21 @@ def list_friends(request):
                 result.append(fr.sender.username)
 
         return JsonResponse({"friends": result})
+    
+@csrf_exempt
+def pending_requests(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+        user = User.objects.get(id=user_id)
+
+        requests = FriendRequest.objects.filter(
+            receiver=user,
+            status="pending"
+        )
+
+        result = [
+            {"id": fr.id, "sender": fr.sender.username}
+            for fr in requests
+        ]
+
+        return JsonResponse({"pending": result})
