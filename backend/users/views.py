@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.db import models
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 
 
 @api_view(['POST'])
@@ -16,6 +18,15 @@ def register(request):
     email = request.data.get('email', '')
     name = request.data.get('name', '')
 
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response({"error": "Invalid email format"}, status=400)
+
+    domain = email.split("@")[-1]
+    if "." not in domain:
+        return Response({"error": "Email must include a domain like .ca or .gov"}, status=400)
+    
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
 
