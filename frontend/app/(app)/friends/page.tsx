@@ -1,53 +1,37 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  PaperAirplaneIcon,
-  TrashIcon,
-} from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 
 type Friend = {
   name: string;
   username: string;
-  action: string;
   initial: string;
   profilePictureUrl?: string;
 };
 
 const friends: Friend[] = [
-  { name: 'John Doe', username: 'johndoey', action: 'Friend', initial: 'J' },
+  { name: 'John Doe', username: 'johndoey', initial: 'J' },
   {
     name: 'Jane Smith',
     username: 'janesmithy',
-    action: 'Friend',
     initial: 'J',
   },
-  { name: 'Bob Johnson', username: 'bjohnson', action: 'Friend', initial: 'B' },
+  { name: 'Bob Johnson', username: 'bjohnson', initial: 'B' },
   {
     name: 'Alice Williams',
     username: 'awilliams1',
-    action: 'Can Edit',
     initial: 'A',
   },
   {
     name: 'Tracy Williams',
     username: 'twilliams1',
-    action: 'Friend',
     initial: 'A',
   },
-  { name: 'Kim Williams', username: 'kimmyw1', action: 'Friend', initial: 'A' },
+  { name: 'Kim Williams', username: 'kimmyw1', initial: 'A' },
 ];
 
 export default function FriendsPage() {
-  const [openMenuFor, setOpenMenuFor] = useState<string | null>(null);
-
-  const toggleMenu = (username: string) => {
-    setOpenMenuFor((current) => (current === username ? null : username));
-  };
-
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
       <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
@@ -71,10 +55,7 @@ export default function FriendsPage() {
 
           <div className='mt-2 space-y-2'>
             {friends.map((friend) => (
-              <div
-                key={friend.username}
-                className='relative flex items-center justify-between gap-3'
-              >
+              <div key={friend.username} className='flex items-center gap-3'>
                 <div className='flex min-w-0 items-center gap-3'>
                   {friend.profilePictureUrl ? (
                     <Image
@@ -99,34 +80,6 @@ export default function FriendsPage() {
                     </p>
                   </div>
                 </div>
-
-                <button
-                  type='button'
-                  onClick={() => toggleMenu(friend.username)}
-                  className='inline-flex items-center gap-1 rounded-lg bg-[#00c8b3] px-3 py-1.5 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
-                >
-                  {friend.action}
-                  <ChevronDownIcon className='h-3.5 w-3.5' aria-hidden='true' />
-                </button>
-
-                {openMenuFor === friend.username ? (
-                  <div className='absolute right-0 top-9 z-10 w-24 rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-lg'>
-                    <button
-                      type='button'
-                      className='flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-slate-700 hover:bg-slate-100'
-                    >
-                      <CheckIcon className='h-3.5 w-3.5' aria-hidden='true' />
-                      {friend.action}
-                    </button>
-                    <button
-                      type='button'
-                      className='flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-rose-500 hover:bg-rose-50'
-                    >
-                      <TrashIcon className='h-3.5 w-3.5' aria-hidden='true' />
-                      Remove
-                    </button>
-                  </div>
-                ) : null}
               </div>
             ))}
           </div>
