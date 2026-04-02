@@ -165,6 +165,10 @@ def search_users(request):
 def list_friends(request):
     if request.method == "GET":
         user_id = request.GET.get("user_id")
+
+        if not user_id:
+            return JsonResponse({"error": "user_id is required"}, status=400)        
+        
         user = User.objects.filter(id=user_id).first()
 
         if not user:
