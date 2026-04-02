@@ -56,11 +56,10 @@ def login(request):
 
     # If identifier contains @, treat it as email and find the username
     if '@' in identifier:
-        try:
-            user_obj = User.objects.get(email=identifier)
-            identifier = user_obj.username
-        except User.DoesNotExist:
+        user_obj = User.objects.filter(email=identifier).first()
+        if not user_obj:
             return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+        identifier = user_obj.username
 
     user = authenticate(username=identifier, password=password)
     if not user:

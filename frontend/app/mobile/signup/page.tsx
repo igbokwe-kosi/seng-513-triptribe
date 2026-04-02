@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import styles from "./page.module.css";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function MobileSignUpPage() {
     const [email, setEmail] = useState("");
@@ -11,11 +12,53 @@ export default function MobileSignUpPage() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState(false);
+    const router = useRouter();
 
-
-    const handleSignUp = (e: React.FormEvent) => {
+    const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: handle sign-up logic
+        setError(null);
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const res = await fetch("http://localhost:8000/api/auth/register/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username,
+                    email,
+                    password,
+                    confirm_password: confirmPassword,
+                    name: `${firstName} ${lastName}`.trim(),
+                }),
+            });
+
+            const json = await res.json();
+
+            if (!res.ok) {
+                setError(json.error || "Registration failed.");
+                setLoading(false);
+                return;
+            }
+
+            localStorage.setItem("access_token", json.access);
+            localStorage.setItem("refresh_token", json.refresh);
+            localStorage.setItem("user_id", String(json.id));
+            localStorage.setItem("username", json.username);
+
+            router.push("/mobile/dashboard");
+        } catch {
+            setError("Could not connect to server.");
+        }
+
+        setLoading(false);
     };
 
     return (
@@ -31,7 +74,6 @@ export default function MobileSignUpPage() {
                     required
                     className={styles.input}
                 />
-
                 <input
                     type="text"
                     placeholder="First Name"
@@ -40,7 +82,6 @@ export default function MobileSignUpPage() {
                     required
                     className={styles.input}
                 />
-
                 <input
                     type="text"
                     placeholder="Last Name"
@@ -49,7 +90,6 @@ export default function MobileSignUpPage() {
                     required
                     className={styles.input}
                 />
-
                 <input
                     type="text"
                     placeholder="Username"
@@ -58,8 +98,6 @@ export default function MobileSignUpPage() {
                     required
                     className={styles.input}
                 />
-
-
                 <input
                     type="password"
                     placeholder="Password"
@@ -68,7 +106,6 @@ export default function MobileSignUpPage() {
                     required
                     className={styles.input}
                 />
-
                 <input
                     type="password"
                     placeholder="Retype Password"
@@ -78,8 +115,10 @@ export default function MobileSignUpPage() {
                     className={styles.input}
                 />
 
-                <button type="submit" className={styles.signInButton}>
-                    Sign Up
+                {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+
+                <button type="submit" className={styles.signInButton} disabled={loading}>
+                    {loading ? "Signing up..." : "Sign Up"}
                 </button>
             </form>
 
