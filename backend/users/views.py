@@ -5,6 +5,9 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.db import models
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from .models import FriendRequest
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 
@@ -29,6 +32,9 @@ def register(request):
     
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if '@' in username:
+        return Response({"error": "Username cannot contain @."}, status=status.HTTP_400_BAD_REQUEST)
 
     if confirm_password and password != confirm_password:
         return Response({"error": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
@@ -56,10 +62,20 @@ def register(request):
 @permission_classes([AllowAny])
 def login(request):
     from django.contrib.auth import authenticate
-    username = request.data.get('username')
+    identifier = request.data.get('username')
     password = request.data.get('password')
 
-    user = authenticate(username=username, password=password)
+    if not identifier or not password:
+        return Response({"error": "Username/email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # If identifier contains @, treat it as email and find the username
+    if '@' in identifier:
+        user_obj = User.objects.filter(email=identifier).first()
+        if not user_obj:
+            return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+        identifier = user_obj.username
+
+    user = authenticate(username=identifier, password=password)
     if not user:
         return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -169,3 +185,75 @@ def search_users(request):
         "name": u.profile.name,
         "profile_picture": u.profile.profile_picture,
     } for u in users])
+
+@csrf_exempt
+def list_friends(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+
+        if not user_id:
+            return JsonResponse({"error": "user_id is required"}, status=400)        
+        
+        user = User.objects.filter(id=user_id).first()
+
+        if not user:
+            return JsonResponse({"error": "User not found"}, status=404)
+
+        friends = FriendRequest.objects.filter(
+            (models.Q(sender=user) | models.Q(receiver=user)) &
+            models.Q(status="accepted")
+        )
+
+        result = []
+        for fr in friends:
+            if fr.sender == user:
+                result.append({
+                    "id": fr.receiver.id,
+                    "username": fr.receiver.username
+                })
+            else:
+                result.append({
+                    "id": fr.sender.id,
+                    "username": fr.sender.username
+                })
+        
+        return JsonResponse({"friends": result})
+    
+@csrf_exempt
+def pending_requests(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+        user = User.objects.get(id=user_id)
+
+        requests = FriendRequest.objects.filter(
+            receiver=user,
+            status="pending"
+        )
+
+        result = [
+            {"id": fr.id, "sender": fr.sender.username}
+            for fr in requests
+        ]
+
+        return JsonResponse({"pending": result})
+    
+@csrf_exempt
+def sent_requests(request):
+    if request.method == "GET":
+        user_id = request.GET.get("user_id")
+        user = User.objects.filter(id=user_id).first()
+
+        if not user:
+            return JsonResponse({"error": "User not found"}, status=404)
+
+        requests = FriendRequest.objects.filter(
+            sender=user,
+            status="pending"
+        )
+
+        result = [
+            {"id": fr.id, "receiver": fr.receiver.username}
+            for fr in requests
+        ]
+
+        return JsonResponse({"sent": result})
