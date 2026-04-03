@@ -1,7 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { PaperAirplaneIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { useState } from 'react';
+import {
+  PaperAirplaneIcon,
+  TrashIcon,
+  XMarkIcon,
+} from '@heroicons/react/20/solid';
 
 type Friend = {
   name: string;
@@ -32,6 +37,32 @@ const friends: Friend[] = [
 ];
 
 export default function FriendsPage() {
+  const [friendList, setFriendList] = useState<Friend[]>(friends);
+  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
+    null,
+  );
+
+  const openDeletePopup = (friend: Friend) => {
+    setFriendPendingDelete(friend);
+  };
+
+  const closeDeletePopup = () => {
+    setFriendPendingDelete(null);
+  };
+
+  const confirmDeleteFriend = () => {
+    if (!friendPendingDelete) {
+      return;
+    }
+
+    setFriendList((current) =>
+      current.filter(
+        ({ username }) => username !== friendPendingDelete.username,
+      ),
+    );
+    closeDeletePopup();
+  };
+
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
       <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
@@ -54,7 +85,7 @@ export default function FriendsPage() {
           </h2>
 
           <div className='mt-2 space-y-2'>
-            {friends.map((friend) => (
+            {friendList.map((friend) => (
               <div
                 key={friend.username}
                 className='flex items-center justify-between gap-3'
@@ -86,6 +117,7 @@ export default function FriendsPage() {
 
                 <button
                   type='button'
+                  onClick={() => openDeletePopup(friend)}
                   aria-label={`Remove ${friend.name}`}
                   className='inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 hover:text-rose-600'
                 >
@@ -94,6 +126,12 @@ export default function FriendsPage() {
               </div>
             ))}
           </div>
+
+          {friendList.length === 0 ? (
+            <div className='mt-3 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+              You do not have any friends yet.
+            </div>
+          ) : null}
         </article>
 
         <article className='mt-4 rounded-2xl bg-[#f7f7f7] p-3 sm:p-4'>
@@ -134,6 +172,47 @@ export default function FriendsPage() {
           </div>
         </article>
       </div>
+
+      {friendPendingDelete ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Are you sure you want to remove {friendPendingDelete.name}?
+              </h3>
+              <button
+                type='button'
+                onClick={closeDeletePopup}
+                aria-label='Close delete confirmation'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5 hover:text-slate-900'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+
+            <p className='mt-4 text-sm text-slate-700'>
+              If you remove this friend you cannot undo changes.
+            </p>
+
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={closeDeletePopup}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDeleteFriend}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
