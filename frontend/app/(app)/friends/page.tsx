@@ -3,49 +3,64 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import {
-  CheckIcon,
-  ChevronDownIcon,
   PaperAirplaneIcon,
   TrashIcon,
+  XMarkIcon,
 } from '@heroicons/react/20/solid';
 
 type Friend = {
   name: string;
   username: string;
-  action: string;
   initial: string;
   profilePictureUrl?: string;
 };
 
 const friends: Friend[] = [
-  { name: 'John Doe', username: 'johndoey', action: 'Friend', initial: 'J' },
+  { name: 'John Doe', username: 'johndoey', initial: 'J' },
   {
     name: 'Jane Smith',
     username: 'janesmithy',
-    action: 'Friend',
     initial: 'J',
   },
-  { name: 'Bob Johnson', username: 'bjohnson', action: 'Friend', initial: 'B' },
+  { name: 'Bob Johnson', username: 'bjohnson', initial: 'B' },
   {
     name: 'Alice Williams',
     username: 'awilliams1',
-    action: 'Can Edit',
     initial: 'A',
   },
   {
     name: 'Tracy Williams',
     username: 'twilliams1',
-    action: 'Friend',
     initial: 'A',
   },
-  { name: 'Kim Williams', username: 'kimmyw1', action: 'Friend', initial: 'A' },
+  { name: 'Kim Williams', username: 'kimmyw1', initial: 'A' },
 ];
 
 export default function FriendsPage() {
-  const [openMenuFor, setOpenMenuFor] = useState<string | null>(null);
+  const [friendList, setFriendList] = useState<Friend[]>(friends);
+  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
+    null,
+  );
 
-  const toggleMenu = (username: string) => {
-    setOpenMenuFor((current) => (current === username ? null : username));
+  const openDeletePopup = (friend: Friend) => {
+    setFriendPendingDelete(friend);
+  };
+
+  const closeDeletePopup = () => {
+    setFriendPendingDelete(null);
+  };
+
+  const confirmDeleteFriend = () => {
+    if (!friendPendingDelete) {
+      return;
+    }
+
+    setFriendList((current) =>
+      current.filter(
+        ({ username }) => username !== friendPendingDelete.username,
+      ),
+    );
+    closeDeletePopup();
   };
 
   return (
@@ -70,10 +85,10 @@ export default function FriendsPage() {
           </h2>
 
           <div className='mt-2 space-y-2'>
-            {friends.map((friend) => (
+            {friendList.map((friend) => (
               <div
                 key={friend.username}
-                className='relative flex items-center justify-between gap-3'
+                className='flex items-center justify-between gap-3'
               >
                 <div className='flex min-w-0 items-center gap-3'>
                   {friend.profilePictureUrl ? (
@@ -102,34 +117,21 @@ export default function FriendsPage() {
 
                 <button
                   type='button'
-                  onClick={() => toggleMenu(friend.username)}
-                  className='inline-flex items-center gap-1 rounded-lg bg-[#00c8b3] px-3 py-1.5 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                  onClick={() => openDeletePopup(friend)}
+                  aria-label={`Remove ${friend.name}`}
+                  className='inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-500 transition hover:bg-rose-50 hover:text-rose-600'
                 >
-                  {friend.action}
-                  <ChevronDownIcon className='h-3.5 w-3.5' aria-hidden='true' />
+                  <TrashIcon className='h-4 w-4' aria-hidden='true' />
                 </button>
-
-                {openMenuFor === friend.username ? (
-                  <div className='absolute right-0 top-9 z-10 w-24 rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-lg'>
-                    <button
-                      type='button'
-                      className='flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-slate-700 hover:bg-slate-100'
-                    >
-                      <CheckIcon className='h-3.5 w-3.5' aria-hidden='true' />
-                      {friend.action}
-                    </button>
-                    <button
-                      type='button'
-                      className='flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-rose-500 hover:bg-rose-50'
-                    >
-                      <TrashIcon className='h-3.5 w-3.5' aria-hidden='true' />
-                      Remove
-                    </button>
-                  </div>
-                ) : null}
               </div>
             ))}
           </div>
+
+          {friendList.length === 0 ? (
+            <div className='mt-3 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+              You do not have any friends yet.
+            </div>
+          ) : null}
         </article>
 
         <article className='mt-4 rounded-2xl bg-[#f7f7f7] p-3 sm:p-4'>
@@ -170,6 +172,47 @@ export default function FriendsPage() {
           </div>
         </article>
       </div>
+
+      {friendPendingDelete ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Are you sure you want to remove {friendPendingDelete.name}?
+              </h3>
+              <button
+                type='button'
+                onClick={closeDeletePopup}
+                aria-label='Close delete confirmation'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5 hover:text-slate-900'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+
+            <p className='mt-4 text-sm text-slate-700'>
+              If you remove this friend you cannot undo changes.
+            </p>
+
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={closeDeletePopup}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDeleteFriend}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
