@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { ArrowUpCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
+import {
+  ArrowUpCircleIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from '@heroicons/react/20/solid';
 
 const MOCK_FRIENDS = [
   { id: 'group-uni', label: 'Group - University Crew', isGroup: true },
@@ -34,6 +38,7 @@ export default function CreateTripPage() {
   const [emailError, setEmailError] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoLoadError, setPhotoLoadError] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [background, setBackground] = useState('City Escape');
   const [backgroundOpen, setBackgroundOpen] = useState(false);
@@ -65,6 +70,7 @@ export default function CreateTripPage() {
     if (file) {
       setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
+      setPhotoLoadError(false);
     }
   };
 
@@ -73,6 +79,7 @@ export default function CreateTripPage() {
     if (file) {
       setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
+      setPhotoLoadError(false);
     }
   };
 
@@ -191,7 +198,7 @@ export default function CreateTripPage() {
               className={inputClass}
             />
             {friendsOpen && (
-              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
+              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden p-3'>
                 {filteredFriends.map((friend) => (
                   <button
                     key={friend.id}
@@ -258,12 +265,36 @@ export default function CreateTripPage() {
           <label className={labelClass}>Upload Trip Display Photo</label>
           {photoPreview ? (
             <div className='rounded-2xl border-4 border-[#00C7BE] overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photoPreview}
-                alt='Trip photo preview'
-                className='w-full h-52 object-cover'
-              />
+              {photoLoadError ? (
+                <div className='flex flex-col items-center justify-center gap-2 h-52 bg-[#e6f9f7]'>
+                  <p className='text-sm font-medium text-slate-700'>
+                    {photoFile?.name}
+                  </p>
+                  <p className='text-xs text-slate-400'>
+                    Preview not available for this format
+                  </p>
+                  <button
+                    type='button'
+                    onClick={() => fileInputRef.current?.click()}
+                    className='mt-1 text-xs text-[#00C7BE] underline hover:text-[#02ADA6] transition'
+                  >
+                    Choose a different file
+                  </button>
+                </div>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoPreview}
+                  alt='Trip photo preview'
+                  onError={() => setPhotoLoadError(true)}
+                  style={{
+                    display: 'block',
+                    width: '80%',
+                    height: '208px',
+                    objectFit: 'cover',
+                  }}
+                />
+              )}
             </div>
           ) : (
             <div
