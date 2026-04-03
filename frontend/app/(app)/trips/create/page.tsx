@@ -264,9 +264,9 @@ export default function CreateTripPage() {
         <div>
           <label className={labelClass}>Upload Trip Display Photo</label>
           {photoPreview ? (
-            <div className='rounded-2xl border-4 border-[#00C7BE] overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'>
+            <div className='rounded-2xl mt-2 border-4 border-[#00C7BE] bg-[#00C7BE] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] flex items-center justify-center p-3 max-w-80 max-h-64 mx-auto'>
               {photoLoadError ? (
-                <div className='flex flex-col items-center justify-center gap-2 h-52 bg-[#e6f9f7]'>
+                <div className='flex flex-col items-center justify-center gap-2 h-52 w-full rounded-xl bg-[#e6f9f7]'>
                   <p className='text-sm font-medium text-slate-700'>
                     {photoFile?.name}
                   </p>
@@ -284,12 +284,12 @@ export default function CreateTripPage() {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={photoPreview}
+                  src={photoPreview!}
                   alt='Trip photo preview'
                   onError={() => setPhotoLoadError(true)}
                   style={{
                     display: 'block',
-                    width: '80%',
+                    width: '100%',
                     height: '208px',
                     objectFit: 'cover',
                   }}
