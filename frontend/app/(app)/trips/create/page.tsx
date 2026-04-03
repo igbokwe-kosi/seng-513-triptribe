@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
+import { ArrowUpCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
 
 const MOCK_FRIENDS = [
   { id: 'group-uni', label: 'Group - University Crew', isGroup: true },
@@ -10,10 +10,15 @@ const MOCK_FRIENDS = [
   { id: 'kim', label: 'Kim', isGroup: false },
 ];
 
-const BACKGROUNDS = ['City Escape', 'Tropical Getaway', 'Nature & Adventure', 'None'];
+const BACKGROUNDS = [
+  'City Escape',
+  'Tropical Getaway',
+  'Nature & Adventure',
+  'None',
+];
 
 const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200';
+  'w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-md text-slate-900 outline-none placeholder:text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-200';
 const labelClass = 'block text-xs font-medium text-slate-700 mb-1';
 
 export default function CreateTripPage() {
@@ -28,6 +33,7 @@ export default function CreateTripPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [background, setBackground] = useState('City Escape');
   const [backgroundOpen, setBackgroundOpen] = useState(false);
@@ -35,12 +41,12 @@ export default function CreateTripPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredFriends = MOCK_FRIENDS.filter((f) =>
-    f.label.toLowerCase().includes(friendSearch.toLowerCase())
+    f.label.toLowerCase().includes(friendSearch.toLowerCase()),
   );
 
   const toggleFriend = (id: string) => {
     setSelectedFriends((prev) =>
-      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id],
     );
   };
 
@@ -56,12 +62,18 @@ export default function CreateTripPage() {
     e.preventDefault();
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) setPhotoFile(file);
+    if (file) {
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setPhotoFile(file);
+    if (file) {
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
   };
 
   const handleSubmit = () => {
@@ -81,9 +93,11 @@ export default function CreateTripPage() {
   return (
     <main>
       <h1 className='text-4xl font-bold mb-1 font-serif'>Create a New Trip</h1>
-      <p className='text-gray-600 text-sm mb-8'>Ready to start a new adventure</p>
+      <p className='text-gray-600 text-sm mb-8'>
+        Ready to start a new adventure
+      </p>
 
-      <div className='max-w-xl mx-auto bg-white rounded-2xl shadow-md p-8 space-y-5'>
+      <div className='max-w-xl mx-auto bg-[#f5fefd] rounded-2xl shadow-md p-8 space-y-5'>
         {/* Trip Name */}
         <div>
           <label className={labelClass}>Trip Name</label>
@@ -138,12 +152,18 @@ export default function CreateTripPage() {
           <div className='space-y-2 mt-1'>
             {(
               [
-                { value: 'leader', label: 'Leader (Approve Planning Decisions)' },
+                {
+                  value: 'leader',
+                  label: 'Leader (Approve Planning Decisions)',
+                },
                 { value: 'member', label: 'Member (Contribute to Planning)' },
                 { value: 'viewer', label: 'Viewer (View Only)' },
               ] as const
             ).map((option) => (
-              <label key={option.value} className='flex items-center gap-2 cursor-pointer'>
+              <label
+                key={option.value}
+                className='flex items-center gap-2 cursor-pointer'
+              >
                 <input
                   type='radio'
                   name='role'
@@ -180,14 +200,16 @@ export default function CreateTripPage() {
                     className={`w-full text-left px-4 py-2.5 text-sm transition ${
                       selectedFriends.includes(friend.id)
                         ? 'bg-[#00c8b3] text-slate-900 font-medium'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        : 'text-slate-700 hover:bg-[#02ADA6] hover:text-white'
                     }`}
                   >
                     {friend.label}
                   </button>
                 ))}
                 {filteredFriends.length === 0 && (
-                  <p className='px-4 py-2.5 text-sm text-slate-400'>No results</p>
+                  <p className='px-4 py-2.5 text-sm text-slate-400'>
+                    No results
+                  </p>
                 )}
               </div>
             )}
@@ -225,45 +247,55 @@ export default function CreateTripPage() {
             )}
           </div>
           {emailError && (
-            <p className='mt-1 text-xs text-red-500'>Error please enter a valid email address</p>
+            <p className='mt-1 text-xs text-red-500'>
+              Error please enter a valid email address
+            </p>
           )}
         </div>
 
         {/* Photo Upload */}
         <div>
           <label className={labelClass}>Upload Trip Display Photo</label>
-          <div
-            onDrop={handleFileDrop}
-            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-            onDragLeave={() => setIsDragging(false)}
-            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed py-10 transition ${
-              isDragging ? 'border-teal-400 bg-teal-50' : 'border-[#00c8b3] bg-[#e6f9f7]'
-            }`}
-          >
-            {photoFile ? (
-              <p className='text-sm text-slate-700 font-medium'>{photoFile.name}</p>
-            ) : (
-              <>
-                <button
-                  type='button'
-                  onClick={() => fileInputRef.current?.click()}
-                  className='flex items-center gap-2 rounded-full bg-white border border-slate-300 px-4 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition'
-                >
-                  <span className='text-base leading-none'>&#9711;</span>
-                  Select a file
-                </button>
-                <p className='text-xs text-slate-400'>or</p>
-                <p className='text-xs text-slate-500'>Drag and drop a file here</p>
-              </>
-            )}
-            <input
-              ref={fileInputRef}
-              type='file'
-              accept='image/*'
-              className='hidden'
-              onChange={handleFileChange}
-            />
-          </div>
+          {photoPreview ? (
+            <div className='rounded-2xl border-4 border-[#00C7BE] overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoPreview}
+                alt='Trip photo preview'
+                className='w-full h-52 object-cover'
+              />
+            </div>
+          ) : (
+            <div
+              onDrop={handleFileDrop}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              className={`flex flex-col items-center justify-center gap-3 rounded-2xl py-12 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] transition ${
+                isDragging ? 'bg-[#02ADA6]' : 'bg-[#00C7BE]'
+              }`}
+            >
+              <button
+                type='button'
+                onClick={() => fileInputRef.current?.click()}
+                className='flex items-center gap-2 rounded-full bg-[#02ADA6] px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#009990] transition'
+              >
+                <ArrowUpCircleIcon className='h-5 w-5' />
+                Select a file
+              </button>
+              <p className='text-sm text-white/70'>or</p>
+              <p className='text-sm text-white'>Drag and drop a file here</p>
+            </div>
+          )}
+          <input
+            ref={fileInputRef}
+            type='file'
+            accept='image/*'
+            className='hidden'
+            onChange={handleFileChange}
+          />
         </div>
 
         {/* Background */}
@@ -288,11 +320,14 @@ export default function CreateTripPage() {
                   <button
                     key={opt}
                     type='button'
-                    onClick={() => { setBackground(opt); setBackgroundOpen(false); }}
+                    onClick={() => {
+                      setBackground(opt);
+                      setBackgroundOpen(false);
+                    }}
                     className={`w-full text-left px-4 py-2.5 text-sm transition ${
                       background === opt
                         ? 'bg-[#00c8b3] text-slate-900 font-medium'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        : 'text-slate-700 hover:bg-[#02ADA6] hover:text-white'
                     }`}
                   >
                     {opt}
