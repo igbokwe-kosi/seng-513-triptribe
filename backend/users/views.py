@@ -8,6 +8,9 @@ from django.db import models
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from .models import FriendRequest
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -18,6 +21,15 @@ def register(request):
     email = request.data.get('email', '')
     name = request.data.get('name', '')
 
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response({"error": "Invalid email format"}, status=400)
+
+    domain = email.split("@")[-1]
+    if "." not in domain:
+        return Response({"error": "Email must include a domain like .ca or .gov"}, status=400)
+    
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
 
