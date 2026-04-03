@@ -119,8 +119,10 @@ export default function CreateTripPage() {
 
   return (
     <main>
-      <h1 className='text-4xl font-bold mb-1 font-serif'>Create a New Trip</h1>
-      <p className='text-gray-600 text-sm mb-8'>
+      <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
+        Create a New Trip
+      </h1>
+      <p className='text-slate-700 text-md mb-8'>
         Ready to start a new adventure
       </p>
 
@@ -133,15 +135,24 @@ export default function CreateTripPage() {
               type='text'
               placeholder='Enter Trip Name'
               value={tripName}
-              onChange={(e) => { setTripName(e.target.value); if (tripNameError) setTripNameError(false); }}
+              onChange={(e) => {
+                setTripName(e.target.value);
+                if (tripNameError) setTripNameError(false);
+              }}
               onBlur={() => setTripNameError(!tripName.trim())}
               className={tripNameError ? inputErrorClass : inputClass}
             />
             {tripNameError && (
-              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
+                !
+              </span>
             )}
           </div>
-          {tripNameError && <p className='mt-1 text-xs text-red-500'>Error please enter a trip name</p>}
+          {tripNameError && (
+            <p className='mt-1 text-xs text-red-500'>
+              Error please enter a trip name
+            </p>
+          )}
         </div>
 
         {/* Trip Location */}
@@ -152,15 +163,24 @@ export default function CreateTripPage() {
               type='text'
               placeholder='Enter Location'
               value={location}
-              onChange={(e) => { setLocation(e.target.value); if (locationError) setLocationError(false); }}
+              onChange={(e) => {
+                setLocation(e.target.value);
+                if (locationError) setLocationError(false);
+              }}
               onBlur={() => setLocationError(!location.trim())}
               className={locationError ? inputErrorClass : inputClass}
             />
             {locationError && (
-              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
+                !
+              </span>
             )}
           </div>
-          {locationError && <p className='mt-1 text-xs text-red-500'>Error please enter a trip location</p>}
+          {locationError && (
+            <p className='mt-1 text-xs text-red-500'>
+              Error please enter a trip location
+            </p>
+          )}
         </div>
 
         {/* Start Date */}
@@ -170,15 +190,24 @@ export default function CreateTripPage() {
             <input
               type='date'
               value={startDate}
-              onChange={(e) => { setStartDate(e.target.value); if (startDateError) setStartDateError(false); }}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                if (startDateError) setStartDateError(false);
+              }}
               onBlur={() => setStartDateError(!startDate)}
               className={startDateError ? inputErrorClass : inputClass}
             />
             {startDateError && (
-              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
+                !
+              </span>
             )}
           </div>
-          {startDateError && <p className='mt-1 text-xs text-red-500'>Error please enter a start date</p>}
+          {startDateError && (
+            <p className='mt-1 text-xs text-red-500'>
+              Error please enter a start date
+            </p>
+          )}
         </div>
 
         {/* End Date */}
@@ -188,15 +217,24 @@ export default function CreateTripPage() {
             <input
               type='date'
               value={endDate}
-              onChange={(e) => { setEndDate(e.target.value); if (endDateError) setEndDateError(false); }}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                if (endDateError) setEndDateError(false);
+              }}
               onBlur={() => setEndDateError(!endDate)}
               className={endDateError ? inputErrorClass : inputClass}
             />
             {endDateError && (
-              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
+                !
+              </span>
             )}
           </div>
-          {endDateError && <p className='mt-1 text-xs text-red-500'>Error please enter an end date</p>}
+          {endDateError && (
+            <p className='mt-1 text-xs text-red-500'>
+              Error please enter an end date
+            </p>
+          )}
         </div>
 
         {/* Trip Roles */}
