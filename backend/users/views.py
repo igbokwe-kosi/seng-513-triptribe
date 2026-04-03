@@ -21,6 +21,9 @@ def register(request):
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
 
+    if '@' in username:
+        return Response({"error": "Username cannot contain @."}, status=status.HTTP_400_BAD_REQUEST)
+
     if confirm_password and password != confirm_password:
         return Response({"error": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -47,10 +50,20 @@ def register(request):
 @permission_classes([AllowAny])
 def login(request):
     from django.contrib.auth import authenticate
-    username = request.data.get('username')
+    identifier = request.data.get('username')
     password = request.data.get('password')
 
-    user = authenticate(username=username, password=password)
+    if not identifier or not password:
+        return Response({"error": "Username/email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # If identifier contains @, treat it as email and find the username
+    if '@' in identifier:
+        user_obj = User.objects.filter(email=identifier).first()
+        if not user_obj:
+            return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+        identifier = user_obj.username
+
+    user = authenticate(username=identifier, password=password)
     if not user:
         return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
