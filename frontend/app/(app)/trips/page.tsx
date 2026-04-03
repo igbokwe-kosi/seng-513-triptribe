@@ -34,20 +34,16 @@ export default function TripsPage() {
     <main className=''>
       <div className='flex justify-between items-start mb-8'>
         <div>
-          <h1
-            className='text-4xl font-bold mb-1 font-serif'
-          >
-            Trips
-          </h1>
+          <h1 className='text-4xl font-bold mb-1 font-serif'>Trips</h1>
           <p className='text-gray-600 text-sm'>
             Explore current planned trips or create a new trip
           </p>
-          <button className='mt-4 bg-cyan-500 hover:bg-cyan-600 text-white font-medium py-2 px-5 rounded-full text-sm'>
+          <button className='mt-4 bg-[#00c8b3] px-5 py-3 text-sm text-slate-900 transition hover:bg-[#33d3c2]  rounded-full'>
             Create Trip
           </button>
         </div>
         <div className='ml-auto'>
-          <p className='text-xs font-semibold mb-2 text-gray-700'>
+          <p className='text-md mb-2 text-gray-700'>
             Have a Join Code? Enter it here
           </p>
           <div className='relative'>
@@ -61,10 +57,10 @@ export default function TripsPage() {
                   console.log('Search with code:', joinCode);
                 }
               }}
-              className='w-52 pl-4 pr-10 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm'
+              className='w-52 pl-4 pr-10 py-2 border border-gray-300 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm'
             />
             <svg
-              className='absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none'
+              className='absolute right-[15%] top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none'
               fill='none'
               stroke='currentColor'
               viewBox='0 0 24 24'
@@ -81,31 +77,28 @@ export default function TripsPage() {
       </div>
 
       {/* Outer bordered container */}
-      <div className='border border-gray-200 rounded-xl bg-white/50 p-4'>
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {trips.map((trip) => (
-            <div
-              key={trip.id}
-              className='bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition-shadow'
-            >
-              <div className='relative w-full h-56 overflow-hidden'>
-                <Image
-                  src={trip.image}
-                  alt={trip.title}
-                  fill
-                  className='object-cover'
-                />
-              </div>
-              <div className='py-4 px-3'>
-                <h3
-                  className='text-base font-semibold text-center text-gray-800 font-serif'
-                >
-                  {trip.title}
-                </h3>
-              </div>
+
+      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+        {trips.map((trip) => (
+          <div
+            key={trip.id}
+            className='bg-white border border-gray-200  overflow-hidden cursor-pointer hover:shadow-md transition-shadow px-3 pt-5'
+          >
+            <div className='relative w-full h-56 overflow-hidden'>
+              <Image
+                src={trip.image}
+                alt={trip.title}
+                fill
+                className='object-cover'
+              />
             </div>
-          ))}
-        </div>
+            <div className='py-4 px-3'>
+              <h3 className='text-base font-semibold text-center text-gray-800 font-serif'>
+                {trip.title}
+              </h3>
+            </div>
+          </div>
+        ))}
       </div>
     </main>
   );
