@@ -23,6 +23,8 @@ const BACKGROUNDS = [
 
 const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-md text-slate-900 outline-none placeholder:text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-200';
+const inputErrorClass =
+  'w-full rounded-xl border border-red-500 bg-white px-4 py-4 text-md text-slate-900 outline-none placeholder:text-slate-700 focus:border-red-500 focus:ring-2 focus:ring-red-200 pr-9';
 const labelClass = 'block text-xs font-medium text-slate-700 mb-1';
 
 export default function CreateTripPage() {
@@ -34,6 +36,10 @@ export default function CreateTripPage() {
   const [friendSearch, setFriendSearch] = useState('');
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [tripNameError, setTripNameError] = useState(false);
+  const [locationError, setLocationError] = useState(false);
+  const [startDateError, setStartDateError] = useState(false);
+  const [endDateError, setEndDateError] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -122,49 +128,75 @@ export default function CreateTripPage() {
         {/* Trip Name */}
         <div>
           <label className={labelClass}>Trip Name</label>
-          <input
-            type='text'
-            placeholder='Enter Trip Name'
-            value={tripName}
-            onChange={(e) => setTripName(e.target.value)}
-            className={inputClass}
-          />
+          <div className='relative'>
+            <input
+              type='text'
+              placeholder='Enter Trip Name'
+              value={tripName}
+              onChange={(e) => { setTripName(e.target.value); if (tripNameError) setTripNameError(false); }}
+              onBlur={() => setTripNameError(!tripName.trim())}
+              className={tripNameError ? inputErrorClass : inputClass}
+            />
+            {tripNameError && (
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+            )}
+          </div>
+          {tripNameError && <p className='mt-1 text-xs text-red-500'>Error please enter a trip name</p>}
         </div>
 
         {/* Trip Location */}
         <div>
           <label className={labelClass}>Trip Location</label>
-          <input
-            type='text'
-            placeholder='Enter Location'
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className={inputClass}
-          />
+          <div className='relative'>
+            <input
+              type='text'
+              placeholder='Enter Location'
+              value={location}
+              onChange={(e) => { setLocation(e.target.value); if (locationError) setLocationError(false); }}
+              onBlur={() => setLocationError(!location.trim())}
+              className={locationError ? inputErrorClass : inputClass}
+            />
+            {locationError && (
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+            )}
+          </div>
+          {locationError && <p className='mt-1 text-xs text-red-500'>Error please enter a trip location</p>}
         </div>
 
         {/* Start Date */}
         <div>
           <label className={labelClass}>Trip Start Date</label>
-          <input
-            type='date'
-            placeholder='Enter Start Date'
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className={inputClass}
-          />
+          <div className='relative'>
+            <input
+              type='date'
+              value={startDate}
+              onChange={(e) => { setStartDate(e.target.value); if (startDateError) setStartDateError(false); }}
+              onBlur={() => setStartDateError(!startDate)}
+              className={startDateError ? inputErrorClass : inputClass}
+            />
+            {startDateError && (
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+            )}
+          </div>
+          {startDateError && <p className='mt-1 text-xs text-red-500'>Error please enter a start date</p>}
         </div>
 
         {/* End Date */}
         <div>
           <label className={labelClass}>Trip End Date</label>
-          <input
-            type='date'
-            placeholder='Enter End Date'
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className={inputClass}
-          />
+          <div className='relative'>
+            <input
+              type='date'
+              value={endDate}
+              onChange={(e) => { setEndDate(e.target.value); if (endDateError) setEndDateError(false); }}
+              onBlur={() => setEndDateError(!endDate)}
+              className={endDateError ? inputErrorClass : inputClass}
+            />
+            {endDateError && (
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
+            )}
+          </div>
+          {endDateError && <p className='mt-1 text-xs text-red-500'>Error please enter an end date</p>}
         </div>
 
         {/* Trip Roles */}
@@ -282,7 +314,7 @@ export default function CreateTripPage() {
                 if (emailError) setEmailError(false);
               }}
               onBlur={handleEmailBlur}
-              className={`${inputClass} ${emailError ? 'border-red-500 focus:border-red-500 focus:ring-red-200 pr-9' : ''}`}
+              className={emailError ? inputErrorClass : inputClass}
             />
             {emailError && (
               <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
