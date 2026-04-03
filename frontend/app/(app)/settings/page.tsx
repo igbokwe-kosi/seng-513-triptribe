@@ -22,9 +22,12 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/auth/profile/', {
-          credentials: 'include',
-        });
+        const res = await fetch('http://localhost:8000/api/auth/profile/', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+      });
+      
         if (!res.ok) throw new Error('Failed to fetch profile');
         const data = await res.json();
   
