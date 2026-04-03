@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpCircleIcon,
   ChevronDownIcon,
@@ -44,6 +44,17 @@ export default function CreateTripPage() {
   const [backgroundOpen, setBackgroundOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const friendsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (friendsRef.current && !friendsRef.current.contains(e.target as Node)) {
+        setFriendsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const filteredFriends = MOCK_FRIENDS.filter((f) =>
     f.label.toLowerCase().includes(friendSearch.toLowerCase()),
@@ -188,17 +199,49 @@ export default function CreateTripPage() {
         {/* Add Friends */}
         <div>
           <label className={labelClass}>Add Friends as Trip Members</label>
-          <div className='relative'>
-            <input
-              type='text'
-              placeholder='Search'
-              value={friendSearch}
-              onChange={(e) => setFriendSearch(e.target.value)}
-              onFocus={() => setFriendsOpen(true)}
-              className={inputClass}
-            />
+          <div className='relative' ref={friendsRef}>
+            {/* Selected chips + search input combined container */}
+            <div
+              className='flex flex-wrap gap-2 min-h-13 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-200 cursor-text'
+              onClick={() => setFriendsOpen(true)}
+            >
+              {selectedFriends.map((id) => {
+                const friend = MOCK_FRIENDS.find((f) => f.id === id);
+                if (!friend) return null;
+                const chipLabel = friend.isGroup
+                  ? friend.label.replace('Group - ', '')
+                  : friend.label;
+                return (
+                  <span
+                    key={id}
+                    className='inline-flex items-center gap-1.5 rounded-full bg-[#00C7BE] px-3 py-1 text-sm font-medium text-white'
+                  >
+                    {chipLabel}
+                    <button
+                      type='button'
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFriend(id);
+                      }}
+                      className='flex items-center justify-center hover:text-white/70 transition'
+                    >
+                      ×
+                    </button>
+                  </span>
+                );
+              })}
+              <input
+                type='text'
+                placeholder={selectedFriends.length === 0 ? 'Search' : ''}
+                value={friendSearch}
+                onChange={(e) => setFriendSearch(e.target.value)}
+                onFocus={() => setFriendsOpen(true)}
+                className='flex-1 min-w-20 text-sm text-slate-900 outline-none placeholder:text-slate-400 bg-transparent'
+              />
+            </div>
+
             {friendsOpen && (
-              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden p-3'>
+              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
                 {filteredFriends.map((friend) => (
                   <button
                     key={friend.id}
@@ -206,7 +249,7 @@ export default function CreateTripPage() {
                     onClick={() => toggleFriend(friend.id)}
                     className={`w-full text-left px-4 py-2.5 text-sm transition ${
                       selectedFriends.includes(friend.id)
-                        ? 'bg-[#00c8b3] text-slate-900 font-medium'
+                        ? 'bg-[#00c8b3] text-white font-medium'
                         : 'text-slate-700 hover:bg-[#02ADA6] hover:text-white'
                     }`}
                   >
@@ -221,15 +264,6 @@ export default function CreateTripPage() {
               </div>
             )}
           </div>
-          {friendsOpen && (
-            <button
-              type='button'
-              onClick={() => setFriendsOpen(false)}
-              className='mt-1 text-xs text-slate-400 hover:text-slate-600'
-            >
-              Close
-            </button>
-          )}
         </div>
 
         {/* Invite by Email */}
