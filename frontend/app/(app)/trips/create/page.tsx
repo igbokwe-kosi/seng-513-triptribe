@@ -48,7 +48,10 @@ export default function CreateTripPage() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (friendsRef.current && !friendsRef.current.contains(e.target as Node)) {
+      if (
+        friendsRef.current &&
+        !friendsRef.current.contains(e.target as Node)
+      ) {
         setFriendsOpen(false);
       }
     };
@@ -115,7 +118,7 @@ export default function CreateTripPage() {
         Ready to start a new adventure
       </p>
 
-      <div className='max-w-xl mx-auto bg-[#f5fefd] rounded-2xl shadow-md p-8 space-y-5'>
+      <div className='max-w-3xl mx-auto bg-[#f5fefd] rounded-2xl shadow-md p-8 space-y-5'>
         {/* Trip Name */}
         <div>
           <label className={labelClass}>Trip Name</label>
@@ -298,7 +301,7 @@ export default function CreateTripPage() {
         <div>
           <label className={labelClass}>Upload Trip Display Photo</label>
           {photoPreview ? (
-            <div className='rounded-2xl mt-2 border-4 border-[#00C7BE] bg-[#00C7BE] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] flex items-center justify-center p-3 max-w-80 max-h-64 mx-auto'>
+            <div className='rounded-2xl mt-2 border-4 border-[#00C7BE] bg-[#00C7BE] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] flex items-center justify-center p-3 '>
               {photoLoadError ? (
                 <div className='flex flex-col items-center justify-center gap-2 h-52 w-full rounded-xl bg-[#e6f9f7]'>
                   <p className='text-sm font-medium text-slate-700'>
@@ -338,7 +341,7 @@ export default function CreateTripPage() {
                 setIsDragging(true);
               }}
               onDragLeave={() => setIsDragging(false)}
-              className={`flex flex-col items-center justify-center gap-3 rounded-2xl py-12 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] transition ${
+              className={`max-w-80 max-h-64 mx-auto flex flex-col items-center justify-center gap-3 rounded-2xl py-12 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] transition ${
                 isDragging ? 'bg-[#02ADA6]' : 'bg-[#00C7BE]'
               }`}
             >
