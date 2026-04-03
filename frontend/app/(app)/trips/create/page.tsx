@@ -1,0 +1,325 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
+
+const MOCK_FRIENDS = [
+  { id: 'group-uni', label: 'Group - University Crew', isGroup: true },
+  { id: 'sally', label: 'Sally', isGroup: false },
+  { id: 'kim', label: 'Kim', isGroup: false },
+];
+
+const BACKGROUNDS = ['City Escape', 'Tropical Getaway', 'Nature & Adventure', 'None'];
+
+const inputClass =
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200';
+const labelClass = 'block text-xs font-medium text-slate-700 mb-1';
+
+export default function CreateTripPage() {
+  const [tripName, setTripName] = useState('');
+  const [location, setLocation] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [role, setRole] = useState<'leader' | 'member' | 'viewer'>('member');
+  const [friendSearch, setFriendSearch] = useState('');
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [emailError, setEmailError] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [background, setBackground] = useState('City Escape');
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const filteredFriends = MOCK_FRIENDS.filter((f) =>
+    f.label.toLowerCase().includes(friendSearch.toLowerCase())
+  );
+
+  const toggleFriend = (id: string) => {
+    setSelectedFriends((prev) =>
+      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+    );
+  };
+
+  const handleEmailBlur = () => {
+    if (inviteEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail)) {
+      setEmailError(true);
+    } else {
+      setEmailError(false);
+    }
+  };
+
+  const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) setPhotoFile(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setPhotoFile(file);
+  };
+
+  const handleSubmit = () => {
+    console.log({
+      tripName,
+      location,
+      startDate,
+      endDate,
+      role,
+      selectedFriends,
+      inviteEmail,
+      photoFile,
+      background,
+    });
+  };
+
+  return (
+    <main>
+      <h1 className='text-4xl font-bold mb-1 font-serif'>Create a New Trip</h1>
+      <p className='text-gray-600 text-sm mb-8'>Ready to start a new adventure</p>
+
+      <div className='max-w-xl mx-auto bg-white rounded-2xl shadow-md p-8 space-y-5'>
+        {/* Trip Name */}
+        <div>
+          <label className={labelClass}>Trip Name</label>
+          <input
+            type='text'
+            placeholder='Enter Trip Name'
+            value={tripName}
+            onChange={(e) => setTripName(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        {/* Trip Location */}
+        <div>
+          <label className={labelClass}>Trip Location</label>
+          <input
+            type='text'
+            placeholder='Enter Location'
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        {/* Start Date */}
+        <div>
+          <label className={labelClass}>Trip Start Date</label>
+          <input
+            type='date'
+            placeholder='Enter Start Date'
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        {/* End Date */}
+        <div>
+          <label className={labelClass}>Trip End Date</label>
+          <input
+            type='date'
+            placeholder='Enter End Date'
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        {/* Trip Roles */}
+        <div>
+          <label className={labelClass}>Your Trip Roles</label>
+          <div className='space-y-2 mt-1'>
+            {(
+              [
+                { value: 'leader', label: 'Leader (Approve Planning Decisions)' },
+                { value: 'member', label: 'Member (Contribute to Planning)' },
+                { value: 'viewer', label: 'Viewer (View Only)' },
+              ] as const
+            ).map((option) => (
+              <label key={option.value} className='flex items-center gap-2 cursor-pointer'>
+                <input
+                  type='radio'
+                  name='role'
+                  value={option.value}
+                  checked={role === option.value}
+                  onChange={() => setRole(option.value)}
+                  className='accent-teal-500'
+                />
+                <span className='text-sm text-slate-800'>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {/* Add Friends */}
+        <div>
+          <label className={labelClass}>Add Friends as Trip Members</label>
+          <div className='relative'>
+            <input
+              type='text'
+              placeholder='Search'
+              value={friendSearch}
+              onChange={(e) => setFriendSearch(e.target.value)}
+              onFocus={() => setFriendsOpen(true)}
+              className={inputClass}
+            />
+            {friendsOpen && (
+              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
+                {filteredFriends.map((friend) => (
+                  <button
+                    key={friend.id}
+                    type='button'
+                    onClick={() => toggleFriend(friend.id)}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition ${
+                      selectedFriends.includes(friend.id)
+                        ? 'bg-[#00c8b3] text-slate-900 font-medium'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {friend.label}
+                  </button>
+                ))}
+                {filteredFriends.length === 0 && (
+                  <p className='px-4 py-2.5 text-sm text-slate-400'>No results</p>
+                )}
+              </div>
+            )}
+          </div>
+          {friendsOpen && (
+            <button
+              type='button'
+              onClick={() => setFriendsOpen(false)}
+              className='mt-1 text-xs text-slate-400 hover:text-slate-600'
+            >
+              Close
+            </button>
+          )}
+        </div>
+
+        {/* Invite by Email */}
+        <div>
+          <label className={labelClass}>Invite Trip Members By Email</label>
+          <div className='relative'>
+            <input
+              type='text'
+              placeholder='Enter email address'
+              value={inviteEmail}
+              onChange={(e) => {
+                setInviteEmail(e.target.value);
+                if (emailError) setEmailError(false);
+              }}
+              onBlur={handleEmailBlur}
+              className={`${inputClass} ${emailError ? 'border-red-500 focus:border-red-500 focus:ring-red-200 pr-9' : ''}`}
+            />
+            {emailError && (
+              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
+                !
+              </span>
+            )}
+          </div>
+          {emailError && (
+            <p className='mt-1 text-xs text-red-500'>Error please enter a valid email address</p>
+          )}
+        </div>
+
+        {/* Photo Upload */}
+        <div>
+          <label className={labelClass}>Upload Trip Display Photo</label>
+          <div
+            onDrop={handleFileDrop}
+            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed py-10 transition ${
+              isDragging ? 'border-teal-400 bg-teal-50' : 'border-[#00c8b3] bg-[#e6f9f7]'
+            }`}
+          >
+            {photoFile ? (
+              <p className='text-sm text-slate-700 font-medium'>{photoFile.name}</p>
+            ) : (
+              <>
+                <button
+                  type='button'
+                  onClick={() => fileInputRef.current?.click()}
+                  className='flex items-center gap-2 rounded-full bg-white border border-slate-300 px-4 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition'
+                >
+                  <span className='text-base leading-none'>&#9711;</span>
+                  Select a file
+                </button>
+                <p className='text-xs text-slate-400'>or</p>
+                <p className='text-xs text-slate-500'>Drag and drop a file here</p>
+              </>
+            )}
+            <input
+              ref={fileInputRef}
+              type='file'
+              accept='image/*'
+              className='hidden'
+              onChange={handleFileChange}
+            />
+          </div>
+        </div>
+
+        {/* Background */}
+        <div>
+          <label className={labelClass}>Trip Page Background</label>
+          <div className='relative'>
+            <button
+              type='button'
+              onClick={() => setBackgroundOpen((o) => !o)}
+              className={`${inputClass} flex items-center justify-between`}
+            >
+              <span>{background}</span>
+              {backgroundOpen ? (
+                <ChevronUpIcon className='h-4 w-4 text-slate-500' />
+              ) : (
+                <ChevronDownIcon className='h-4 w-4 text-slate-500' />
+              )}
+            </button>
+            {backgroundOpen && (
+              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
+                {BACKGROUNDS.map((opt) => (
+                  <button
+                    key={opt}
+                    type='button'
+                    onClick={() => { setBackground(opt); setBackgroundOpen(false); }}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition ${
+                      background === opt
+                        ? 'bg-[#00c8b3] text-slate-900 font-medium'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className='flex justify-between pt-2'>
+          <Link
+            href='/trips'
+            className='rounded-full border border-[#00c8b3] px-6 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-teal-50'
+          >
+            Cancel
+          </Link>
+          <button
+            type='button'
+            onClick={handleSubmit}
+            className='rounded-full bg-[#00c8b3] px-6 py-2.5 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2]'
+          >
+            Submit
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
 
 interface Trip {
@@ -38,9 +39,9 @@ export default function TripsPage() {
           <p className='text-gray-600 text-sm'>
             Explore current planned trips or create a new trip
           </p>
-          <button className='mt-4 bg-[#00c8b3] px-5 py-3 text-sm text-slate-900 transition hover:bg-[#33d3c2]  rounded-full'>
+          <Link href='/trips/create' className='mt-4 inline-block bg-[#00c8b3] px-5 py-3 text-sm text-slate-900 transition hover:bg-[#33d3c2] rounded-full'>
             Create Trip
-          </button>
+          </Link>
         </div>
         <div className='ml-auto'>
           <p className='text-md mb-2 text-gray-700'>
