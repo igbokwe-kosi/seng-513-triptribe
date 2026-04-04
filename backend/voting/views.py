@@ -13,13 +13,16 @@ def trip_polls(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         polls = Poll.objects.filter(trip=trip)
         serializer = PollSerializer(polls, many=True)
         return Response(serializer.data)
 
     if request.method == 'POST':
-        serializer = PollSerializer(data=request.data, context={"trip": trip}) 
+        serializer = PollSerializer(data=request.data, context={"trip": trip})
         if serializer.is_valid():
             serializer.save(trip=trip)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -33,6 +36,9 @@ def poll_votes(request, poll_id):
     except Poll.DoesNotExist:
         return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if poll.trip.group and request.user not in poll.trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         votes = Vote.objects.filter(poll=poll)
         serializer = VoteSerializer(votes, many=True)
@@ -40,18 +46,15 @@ def poll_votes(request, poll_id):
 
     if request.method == 'POST':
         user_id = request.data.get("user")
-
         if Vote.objects.filter(poll=poll, user_id=user_id).exists():
             return Response(
                 {"error": "User has already voted on this poll."},
                 status=status.HTTP_400_BAD_REQUEST
             )
-
-        serializer = VoteSerializer(data=request.data, context={"poll": poll})  
+        serializer = VoteSerializer(data=request.data, context={"poll": poll})
         if serializer.is_valid():
             serializer.save(poll=poll)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
-
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -61,6 +64,9 @@ def poll_detail(request, poll_id):
         poll = Poll.objects.get(id=poll_id)
     except Poll.DoesNotExist:
         return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if poll.trip.group and request.user not in poll.trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     serializer = PollSerializer(poll)
     return Response(serializer.data)
@@ -72,6 +78,9 @@ def poll_decide(request, trip_id, poll_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         poll = Poll.objects.get(id=poll_id, trip=trip)
