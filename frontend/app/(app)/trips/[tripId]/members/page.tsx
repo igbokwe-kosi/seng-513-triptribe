@@ -1,0 +1,187 @@
+'use client';
+
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
+
+type Role = 'Leader' | 'Member' | 'Viewer';
+
+type Member = {
+  id: string;
+  name: string;
+  username: string;
+  role: Role;
+};
+
+const MOCK_TRIPS: Record<string, { title: string; members: Member[] }> = {
+  '1': {
+    title: 'Spring Break Beach Vacation Planning',
+    members: [
+      { id: '1', name: 'John Doe', username: 'johndoey', role: 'Leader' },
+      { id: '2', name: 'Jane Smith', username: 'janesmithy', role: 'Member' },
+      { id: '3', name: 'Bob Johnson', username: 'bjohnson', role: 'Member' },
+      { id: '4', name: 'Alice Williams', username: 'awilliams1', role: 'Member' },
+    ],
+  },
+  '2': {
+    title: 'Summer Family Trip',
+    members: [
+      { id: '1', name: 'John Doe', username: 'johndoey', role: 'Leader' },
+      { id: '2', name: 'Jane Smith', username: 'janesmithy', role: 'Member' },
+    ],
+  },
+  '3': {
+    title: 'Toronto Long Weekend',
+    members: [
+      { id: '1', name: 'John Doe', username: 'johndoey', role: 'Leader' },
+      { id: '3', name: 'Bob Johnson', username: 'bjohnson', role: 'Member' },
+    ],
+  },
+};
+
+function RoleBadge({
+  member,
+  onRoleChange,
+  onRemove,
+}: {
+  member: Member;
+  onRoleChange: (id: string, role: Role) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (member.role === 'Leader') {
+    return (
+      <span className='px-4 py-2 rounded-lg bg-yellow-400 text-sm font-semibold text-slate-900 flex items-center gap-1'>
+        Leader
+      </span>
+    );
+  }
+
+  return (
+    <div className='relative'>
+      <button
+        type='button'
+        onClick={() => setOpen((v) => !v)}
+        className='px-4 py-2 rounded-lg bg-[#00c8b3] text-sm font-semibold text-white flex items-center gap-1 hover:bg-[#00b5a2] transition'
+      >
+        {member.role}
+        <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+          <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+        </svg>
+      </button>
+      {open && (
+        <div className='absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-gray-100 z-10 py-1'>
+          {(['Member', 'Viewer'] as Role[]).map((r) => (
+            <button
+              key={r}
+              type='button'
+              onClick={() => {
+                onRoleChange(member.id, r);
+                setOpen(false);
+              }}
+              className='w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 flex items-center gap-2'
+            >
+              {member.role === r && (
+                <svg className='w-4 h-4 text-slate-700' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M5 13l4 4L19 7' />
+                </svg>
+              )}
+              {member.role !== r && <span className='w-4' />}
+              {r}
+            </button>
+          ))}
+          <div className='border-t border-gray-100 mt-1 pt-1'>
+            <button
+              type='button'
+              onClick={() => {
+                onRemove(member.id);
+                setOpen(false);
+              }}
+              className='w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50 flex items-center gap-2'
+            >
+              <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16' />
+              </svg>
+              Remove
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function MembersPage() {
+  const { tripId } = useParams<{ tripId: string }>();
+  const trip = MOCK_TRIPS[tripId];
+  const [members, setMembers] = useState<Member[]>(trip?.members ?? []);
+  const [invite, setInvite] = useState('');
+
+  if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
+
+  function handleRoleChange(id: string, role: Role) {
+    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role } : m)));
+  }
+
+  function handleRemove(id: string) {
+    setMembers((prev) => prev.filter((m) => m.id !== id));
+  }
+
+  const initials = (name: string) => name.charAt(0).toUpperCase();
+
+  return (
+    <div>
+      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2'>{trip.title}</h1>
+      <h2 className='text-lg font-bold text-slate-800 mb-8'>Members Details</h2>
+
+      <div className='max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
+        {/* Current Members */}
+        <p className='text-sm text-slate-500 mb-4'>Current Members</p>
+        <ul className='space-y-4 mb-8'>
+          {members.map((member) => (
+            <li key={member.id} className='flex items-center justify-between'>
+              <div className='flex items-center gap-3'>
+                <div className='w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-600 shrink-0'>
+                  {initials(member.name)}
+                </div>
+                <div>
+                  <p className='text-sm font-semibold text-slate-900 flex items-center gap-1'>
+                    {member.name}
+                    {member.role === 'Leader' && <span>👑</span>}
+                  </p>
+                  <p className='text-xs text-slate-400'>{member.username}</p>
+                </div>
+              </div>
+              <RoleBadge
+                member={member}
+                onRoleChange={handleRoleChange}
+                onRemove={handleRemove}
+              />
+            </li>
+          ))}
+        </ul>
+
+        {/* Invite */}
+        <p className='text-sm text-slate-500 mb-3'>Invite new members</p>
+        <div className='flex gap-2'>
+          <input
+            type='text'
+            value={invite}
+            onChange={(e) => setInvite(e.target.value)}
+            placeholder='Search by username or email addresss'
+            className='flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+          />
+          <button
+            type='button'
+            className='rounded-xl bg-[#00c8b3] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00b5a2] transition flex items-center gap-1.5'
+          >
+            Send Invite
+            <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M12 19l9 2-9-18-9 18 9-2zm0 0v-8' />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
