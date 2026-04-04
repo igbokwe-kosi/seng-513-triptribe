@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
+import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/20/solid';
 type Role = 'Leader' | 'Member' | 'Viewer';
 
 type Member = {
@@ -50,7 +50,7 @@ function RoleBadge({
 }: {
   member: Member;
   onRoleChange: (id: string, role: Role) => void;
-  onRemove: (id: string) => void;
+  onRemove: (member: Member) => void;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -119,7 +119,7 @@ function RoleBadge({
             <button
               type='button'
               onClick={() => {
-                onRemove(member.id);
+                onRemove(member);
                 setOpen(false);
               }}
               className='w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50 flex items-center gap-2'
@@ -150,6 +150,7 @@ export default function MembersPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const trip = MOCK_TRIPS[tripId];
   const [members, setMembers] = useState<Member[]>(trip?.members ?? []);
+  const [memberPendingDelete, setMemberPendingDelete] = useState<Member | null>(null);
   const [invite, setInvite] = useState('');
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
@@ -158,8 +159,14 @@ export default function MembersPage() {
     setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role } : m)));
   }
 
-  function handleRemove(id: string) {
-    setMembers((prev) => prev.filter((m) => m.id !== id));
+  function handleRemove(member: Member) {
+    setMemberPendingDelete(member);
+  }
+
+  function confirmRemove() {
+    if (!memberPendingDelete) return;
+    setMembers((prev) => prev.filter((m) => m.id !== memberPendingDelete.id));
+    setMemberPendingDelete(null);
   }
 
   const initials = (name: string) => name.charAt(0).toUpperCase();
@@ -224,6 +231,45 @@ export default function MembersPage() {
           </div>
         </div>
       </div>
+
+      {memberPendingDelete ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Are you sure you want to remove {memberPendingDelete.name}?
+              </h3>
+              <button
+                type='button'
+                onClick={() => setMemberPendingDelete(null)}
+                aria-label='Close delete confirmation'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5 hover:text-slate-900'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>
+              If you remove this member you cannot undo changes.
+            </p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setMemberPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmRemove}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
