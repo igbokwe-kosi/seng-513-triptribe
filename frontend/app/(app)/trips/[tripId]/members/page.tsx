@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-
+import { PaperAirplaneIcon } from '@heroicons/react/20/solid';
 type Role = 'Leader' | 'Member' | 'Viewer';
 
 type Member = {
@@ -19,7 +19,12 @@ const MOCK_TRIPS: Record<string, { title: string; members: Member[] }> = {
       { id: '1', name: 'John Doe', username: 'johndoey', role: 'Leader' },
       { id: '2', name: 'Jane Smith', username: 'janesmithy', role: 'Member' },
       { id: '3', name: 'Bob Johnson', username: 'bjohnson', role: 'Member' },
-      { id: '4', name: 'Alice Williams', username: 'awilliams1', role: 'Member' },
+      {
+        id: '4',
+        name: 'Alice Williams',
+        username: 'awilliams1',
+        role: 'Member',
+      },
     ],
   },
   '2': {
@@ -62,11 +67,21 @@ function RoleBadge({
       <button
         type='button'
         onClick={() => setOpen((v) => !v)}
-        className='px-4 py-2 rounded-lg bg-[#00c8b3] text-sm font-semibold text-white flex items-center gap-1 hover:bg-[#00b5a2] transition'
+        className='px-4 py-2 rounded-lg bg-[#00c8b3] text-sm font-semibold  flex items-center gap-1 hover:bg-[#00b5a2] transition'
       >
         {member.role}
-        <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-          <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+        <svg
+          className='w-4 h-4'
+          fill='none'
+          stroke='currentColor'
+          viewBox='0 0 24 24'
+        >
+          <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            strokeWidth={2}
+            d='M19 9l-7 7-7-7'
+          />
         </svg>
       </button>
       {open && (
@@ -82,8 +97,18 @@ function RoleBadge({
               className='w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 flex items-center gap-2'
             >
               {member.role === r && (
-                <svg className='w-4 h-4 text-slate-700' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M5 13l4 4L19 7' />
+                <svg
+                  className='w-4 h-4 text-slate-700'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M5 13l4 4L19 7'
+                  />
                 </svg>
               )}
               {member.role !== r && <span className='w-4' />}
@@ -99,8 +124,18 @@ function RoleBadge({
               }}
               className='w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50 flex items-center gap-2'
             >
-              <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16' />
+              <svg
+                className='w-4 h-4'
+                fill='none'
+                stroke='currentColor'
+                viewBox='0 0 24 24'
+              >
+                <path
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  strokeWidth={2}
+                  d='M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'
+                />
               </svg>
               Remove
             </button>
@@ -130,56 +165,63 @@ export default function MembersPage() {
   const initials = (name: string) => name.charAt(0).toUpperCase();
 
   return (
-    <div>
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2'>{trip.title}</h1>
+    <div className='text-black'>
+      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2'>
+        {trip.title}
+      </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-8'>Members Details</h2>
 
-      <div className='max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
+      <div className='max-w-xl mx-auto bg-[#F5FEFD] flex flex-col gap-4 rounded-2xl shadow-sm border border-gray-100 p-6'>
         {/* Current Members */}
-        <p className='text-sm text-slate-500 mb-4'>Current Members</p>
-        <ul className='space-y-4 mb-8'>
-          {members.map((member) => (
-            <li key={member.id} className='flex items-center justify-between'>
-              <div className='flex items-center gap-3'>
-                <div className='w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-600 shrink-0'>
-                  {initials(member.name)}
+        <div className='bg-white p-4 rounded-xl'>
+          <p className='text-sm text-slate-700 tracking-wide mb-4 '>
+            Current Members
+          </p>
+          <ul className='space-y-4 mb-8'>
+            {members.map((member) => (
+              <li key={member.id} className='flex items-center justify-between'>
+                <div className='flex items-center gap-3'>
+                  <div className='w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-600 shrink-0'>
+                    {initials(member.name)}
+                  </div>
+                  <div>
+                    <p className='text-sm font-semibold text-slate-900 flex items-center gap-1'>
+                      {member.name}
+                      {member.role === 'Leader' && <span>👑</span>}
+                    </p>
+                    <p className='text-xs text-slate-400'>{member.username}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className='text-sm font-semibold text-slate-900 flex items-center gap-1'>
-                    {member.name}
-                    {member.role === 'Leader' && <span>👑</span>}
-                  </p>
-                  <p className='text-xs text-slate-400'>{member.username}</p>
-                </div>
-              </div>
-              <RoleBadge
-                member={member}
-                onRoleChange={handleRoleChange}
-                onRemove={handleRemove}
-              />
-            </li>
-          ))}
-        </ul>
-
+                <RoleBadge
+                  member={member}
+                  onRoleChange={handleRoleChange}
+                  onRemove={handleRemove}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
         {/* Invite */}
-        <p className='text-sm text-slate-500 mb-3'>Invite new members</p>
-        <div className='flex gap-2'>
-          <input
-            type='text'
-            value={invite}
-            onChange={(e) => setInvite(e.target.value)}
-            placeholder='Search by username or email addresss'
-            className='flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-          />
-          <button
-            type='button'
-            className='rounded-xl bg-[#00c8b3] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00b5a2] transition flex items-center gap-1.5'
-          >
-            Send Invite
-            <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M12 19l9 2-9-18-9 18 9-2zm0 0v-8' />
-            </svg>
-          </button>
+        <div className='bg-white p-4 rounded-xl '>
+          <p className='text-sm text-slate-700 tracking-wide mb-4'>
+            Invite new members
+          </p>
+          <div className='flex gap-2'>
+            <input
+              type='text'
+              value={invite}
+              onChange={(e) => setInvite(e.target.value)}
+              placeholder='Search by username or email addresss'
+              className='flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+            />
+            <button
+              type='button'
+              className='rounded-xl bg-[#00c8b3] px-4 py-2.5 text-sm font-bold hover:bg-[#00b5a2] transition flex items-center gap-1.5'
+            >
+              Send Invite
+              <PaperAirplaneIcon className='w-4 h-4' />
+            </button>
+          </div>
         </div>
       </div>
     </div>
