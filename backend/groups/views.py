@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 @api_view(['GET', 'POST'])
 def groups(request):
     if request.method == 'GET':
-        all_groups = Group.objects.all()
+        all_groups = Group.objects.filter(members=request.user)
         serializer = GroupSerializer(all_groups, many=True)
         return Response(serializer.data)
 
