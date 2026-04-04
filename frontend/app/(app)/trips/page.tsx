@@ -81,9 +81,10 @@ export default function TripsPage() {
 
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
         {trips.map((trip) => (
-          <div
+          <Link
             key={trip.id}
-            className='bg-white border border-gray-200  overflow-hidden cursor-pointer hover:shadow-md transition-shadow px-3 pt-5'
+            href={`/trips/${trip.id}`}
+            className='bg-white border border-gray-200 overflow-hidden cursor-pointer hover:shadow-md transition-shadow px-3 pt-5 block'
           >
             <div className='relative w-full h-56 overflow-hidden'>
               <Image
@@ -98,7 +99,7 @@ export default function TripsPage() {
                 {trip.title}
               </h3>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </main>
