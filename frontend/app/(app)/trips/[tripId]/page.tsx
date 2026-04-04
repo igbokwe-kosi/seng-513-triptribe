@@ -51,7 +51,9 @@ export default function TripDetailPage() {
   return (
     <div>
       {/* Header */}
-      <h1 className='text-5xl font-bold font-serif mb-3'>{trip.title}</h1>
+      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-3 tracking-[-8%]'>
+        {trip.title}
+      </h1>
       <p className='text-sm font-semibold text-slate-800'>
         {trip.startDate} - {trip.endDate}
       </p>
@@ -69,10 +71,10 @@ export default function TripDetailPage() {
       </button>
 
       {/* Photo + Plan Overview */}
-      <div className='flex gap-10 items-start'>
+      <div className='flex flex-col sm:flex-row gap-6 sm:gap-10 items-start'>
         {/* Trip photo card */}
-        <div className='w-123 shrink-0 bg-white border border-gray-200 overflow-hidden px-3 pt-5'>
-          <div className='relative w-full h-56 overflow-hidden'>
+        <div className='w-full sm:w-123 shrink-0 bg-white border border-gray-200 overflow-hidden px-3 pt-5'>
+          <div className='relative w-full h-48 sm:h-56 overflow-hidden'>
             <Image
               src={trip.image}
               alt={trip.title}
@@ -89,7 +91,9 @@ export default function TripDetailPage() {
 
         {/* Plan Overview */}
         <div>
-          <h2 className='text-2xl font-bold font-serif mb-4'>Plan Overview</h2>
+          <h2 className='text-2xl tracking-[-2.5%] font-bold font-serif mb-4'>
+            Plan Overview
+          </h2>
           <p className='text-sm font-semibold text-slate-800 mb-2'>Travelers</p>
           <ul className='space-y-0.5'>
             {trip.travelers.map((name) => (
@@ -102,7 +106,7 @@ export default function TripDetailPage() {
       </div>
 
       {/* Section cards */}
-      <div className='mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4'>
+      <div className='mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
         {[
           {
             title: 'Members',
@@ -150,9 +154,9 @@ export default function TripDetailPage() {
       </div>
 
       {/* Location Pins */}
-      <div className='mt-6 flex items-center justify-between  px-12 py-10'>
+      <div className='mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between px-6 sm:px-12 py-10 gap-6'>
         <div>
-          <h2 className='text-4xl font-bold mb-3 tracking-[-2%]'>
+          <h2 className='text-3xl sm:text-4xl font-bold mb-3 tracking-[-2%]'>
             Location Pins
           </h2>
           <p className='text-sm text-slate-500 mb-6'>
@@ -165,7 +169,7 @@ export default function TripDetailPage() {
             View Map
           </button>
         </div>
-        <div className=' bg-[#E5F4FF] px-80 py-48'>
+        <div className='bg-[#E5F4FF] px-16 sm:px-80 py-16 sm:py-48 self-stretch sm:self-auto flex items-center justify-center'>
           <Image
             src='/trips/trip-image--location-pin.png'
             alt='Location pin'
