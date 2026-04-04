@@ -1,34 +1,66 @@
-import type { Metadata } from 'next';
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AuthForm from '@/components/AuthForm';
 
-export const metadata: Metadata = {
-  title: 'Join Us | TripTribe',
-};
-
 export default function SignupPage() {
+  const router = useRouter();
+
+  const handleSignup = async (data: Record<string, string>) => {
+    // Basic client-side password match check before hitting the API
+    if (data.password !== data.confirmPassword) {
+      return { error: 'Passwords do not match.' };
+    }
+
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/register/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: data.username,
+          email: data.email,
+          password: data.password,
+          confirm_password: data.confirmPassword,
+        }),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        return { error: json.error || 'Registration failed.' };
+      }
+
+      // Store tokens just like login — user is automatically logged in after signup
+      localStorage.setItem('access_token', json.access);
+      localStorage.setItem('refresh_token', json.refresh);
+      localStorage.setItem('user_id', String(json.id));
+      localStorage.setItem('username', json.username);
+
+      router.push('/home');
+      return {};
+    } catch {
+      return { error: 'Could not connect to server.' };
+    }
+  };
+
   return (
     <AuthForm
       title='Get started now'
       subtitle='Create your TripTribe account and start planning with friends.'
       buttonText='Sign up'
+      onSubmit={handleSignup}
       footer={
         <p>
           Already have an account?{' '}
-          <Link
-            href='/login'
-            className='font-semibold text-teal-600 hover:text-teal-700'
-          >
+          <Link href='/login' className='font-semibold text-teal-600 hover:text-teal-700'>
             Sign in
           </Link>
         </p>
       }
     >
       <div>
-        <label
-          htmlFor='username'
-          className=' block text-sm font-medium text-slate-700'
-        >
+        <label htmlFor='username' className='block text-sm font-medium text-slate-700'>
           Username
         </label>
         <input
@@ -43,10 +75,7 @@ export default function SignupPage() {
       </div>
 
       <div>
-        <label
-          htmlFor='email'
-          className=' block text-sm font-medium text-slate-700'
-        >
+        <label htmlFor='email' className='block text-sm font-medium text-slate-700'>
           Email address
         </label>
         <input
@@ -61,10 +90,7 @@ export default function SignupPage() {
       </div>
 
       <div>
-        <label
-          htmlFor='password'
-          className='mb-1.5 block text-sm font-medium text-slate-700'
-        >
+        <label htmlFor='password' className='block text-sm font-medium text-slate-700'>
           Password
         </label>
         <input
@@ -79,10 +105,7 @@ export default function SignupPage() {
       </div>
 
       <div>
-        <label
-          htmlFor='confirmPassword'
-          className='mb-1.5 block text-sm font-medium text-slate-700'
-        >
+        <label htmlFor='confirmPassword' className='block text-sm font-medium text-slate-700'>
           Confirm password
         </label>
         <input
