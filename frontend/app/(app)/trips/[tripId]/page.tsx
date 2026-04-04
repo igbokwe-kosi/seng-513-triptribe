@@ -148,6 +148,33 @@ export default function TripDetailPage() {
           </div>
         ))}
       </div>
+
+      {/* Location Pins */}
+      <div className='mt-6 flex items-center justify-between  px-12 py-10'>
+        <div>
+          <h2 className='text-4xl font-bold mb-3 tracking-[-2%]'>
+            Location Pins
+          </h2>
+          <p className='text-sm text-slate-500 mb-6'>
+            View current pins and pin new attractions, restaurants and more
+          </p>
+          <button
+            type='button'
+            className='rounded-xl bg-[#00c8b3] px-4 py-3 text-md tracking-[-0.5%] font-bold text-black transition hover:bg-[#33d3c2]'
+          >
+            View Map
+          </button>
+        </div>
+        <div className=' bg-[#E5F4FF] px-80 py-48'>
+          <Image
+            src='/trips/trip-image--location-pin.png'
+            alt='Location pin'
+            className=''
+            width={91}
+            height={129}
+          />
+        </div>
+      </div>
     </div>
   );
 }
