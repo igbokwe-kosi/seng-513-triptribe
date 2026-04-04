@@ -100,6 +100,20 @@ def poll_decide(request, trip_id, poll_id):
     if decision == "approved":
         from trips.models import Activity
         from datetime import datetime
+
+        if poll.start_time and poll.end_time:
+            conflicting = Activity.objects.filter(
+                trip=trip,
+                date=datetime.combine(poll.date, datetime.min.time()),
+                start_time__lt=poll.end_time,
+                end_time__gt=poll.start_time,
+            )
+            if conflicting.exists():
+                return Response(
+                    {"error": "This activity overlaps with an existing activity on the same day. Veto this poll and propose a new time."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
         activity = Activity.objects.create(
             trip=trip,
             name=poll.name,
