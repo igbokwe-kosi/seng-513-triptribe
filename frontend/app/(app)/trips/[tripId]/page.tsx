@@ -1,11 +1,43 @@
 'use client';
 
+import Image from 'next/image';
 import { useParams } from 'next/navigation';
 
-const MOCK_TRIPS: Record<string, { title: string; startDate: string; endDate: string; location: string }> = {
-  '1': { title: 'Spring Break Beach Vacation Planning', startDate: 'March 5', endDate: 'March 12', location: 'Cancun, Mexico' },
-  '2': { title: 'Summer Family Trip', startDate: 'July 1', endDate: 'July 10', location: 'Orlando, Florida' },
-  '3': { title: 'Toronto Long Weekend', startDate: 'May 17', endDate: 'May 20', location: 'Toronto, Canada' },
+const MOCK_TRIPS: Record<
+  string,
+  {
+    title: string;
+    startDate: string;
+    endDate: string;
+    location: string;
+    image: string;
+    travelers: string[];
+  }
+> = {
+  '1': {
+    title: 'Spring Break Beach Vacation Planning',
+    startDate: 'March 5',
+    endDate: 'March 12',
+    location: 'Cancun, Mexico',
+    image: '/trips/trip-image--1.png',
+    travelers: ['John', 'Jane', 'Bob', 'Alice'],
+  },
+  '2': {
+    title: 'Summer Family Trip',
+    startDate: 'July 1',
+    endDate: 'July 10',
+    location: 'Orlando, Florida',
+    image: '/trips/trip-image--2.png',
+    travelers: ['John', 'Jane'],
+  },
+  '3': {
+    title: 'Toronto Long Weekend',
+    startDate: 'May 17',
+    endDate: 'May 20',
+    location: 'Toronto, Canada',
+    image: '/trips/trip-image--3.png',
+    travelers: ['John', 'Bob'],
+  },
 };
 
 export default function TripDetailPage() {
@@ -18,18 +50,56 @@ export default function TripDetailPage() {
 
   return (
     <div>
+      {/* Header */}
       <h1 className='text-5xl font-bold font-serif mb-3'>{trip.title}</h1>
       <p className='text-sm font-semibold text-slate-800'>
         {trip.startDate} - {trip.endDate}
       </p>
-      <p className='text-sm font-semibold text-slate-800 mb-4'>{trip.location}</p>
-      <p className='text-sm text-slate-600 mb-6'>Explore your current plans and make any changes.</p>
+      <p className='text-sm font-semibold text-slate-800 mb-4'>
+        {trip.location}
+      </p>
+      <p className='text-sm text-slate-600 mb-6'>
+        Explore your current plans and make any changes.
+      </p>
       <button
         type='button'
-        className='rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2]'
+        className='rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] mb-10'
       >
         Edit Trip Details
       </button>
+
+      {/* Photo + Plan Overview */}
+      <div className='flex gap-10 items-start'>
+        {/* Trip photo card */}
+        <div className='w-123 shrink-0 bg-white border border-gray-200 overflow-hidden px-3 pt-5'>
+          <div className='relative w-full h-56 overflow-hidden'>
+            <Image
+              src={trip.image}
+              alt={trip.title}
+              fill
+              className='object-cover'
+            />
+          </div>
+          <div className='py-4 px-3'>
+            <p className='text-base font-semibold text-center text-gray-800 font-serif'>
+              {trip.title.replace(' Planning', '')}
+            </p>
+          </div>
+        </div>
+
+        {/* Plan Overview */}
+        <div>
+          <h2 className='text-2xl font-bold font-serif mb-4'>Plan Overview</h2>
+          <p className='text-sm font-semibold text-slate-800 mb-2'>Travelers</p>
+          <ul className='space-y-0.5'>
+            {trip.travelers.map((name) => (
+              <li key={name} className='text-sm text-slate-700'>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }
