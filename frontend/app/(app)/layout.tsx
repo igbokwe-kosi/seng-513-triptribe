@@ -17,12 +17,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }, [pathname]);
 
     return (
-        <>
+        <div className='flex flex-col min-h-screen'>
             <NavBar />
-            <main className='bg-linear-to-br from-[#eff7fe] to-[#effcf5] p-10'>
+            <main className='flex-1 bg-linear-to-br from-[#eff7fe] to-[#effcf5] p-10'>
                 {children}
             </main>
             <BottomBar />
-        </>
+        </div>
     );
 }
