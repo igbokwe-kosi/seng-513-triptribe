@@ -54,20 +54,18 @@ function RoleBadge({
 }) {
   const [open, setOpen] = useState(false);
 
-  if (member.role === 'Leader') {
-    return (
-      <span className='px-4 py-2 rounded-lg bg-yellow-400 text-sm font-semibold text-slate-900 flex items-center gap-1'>
-        Leader
-      </span>
-    );
-  }
+  const isLeader = member.role === 'Leader';
 
   return (
     <div className='relative'>
       <button
         type='button'
         onClick={() => setOpen((v) => !v)}
-        className='px-4 py-2 rounded-lg bg-[#00c8b3] text-sm font-semibold  flex items-center gap-1 hover:bg-[#00b5a2] transition'
+        className={`px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-1 transition ${
+          isLeader
+            ? 'bg-yellow-400  hover:bg-yellow-300'
+            : 'bg-[#00c8b3]  hover:bg-[#00b5a2]'
+        }`}
       >
         {member.role}
         <svg
@@ -80,13 +78,13 @@ function RoleBadge({
             strokeLinecap='round'
             strokeLinejoin='round'
             strokeWidth={2}
-            d='M19 9l-7 7-7-7'
+            d={open ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'}
           />
         </svg>
       </button>
       {open && (
         <div className='absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-gray-100 z-10 py-1'>
-          {(['Member', 'Viewer'] as Role[]).map((r) => (
+          {(isLeader ? (['Leader', 'Member', 'Viewer'] as Role[]) : (['Member', 'Viewer'] as Role[])).map((r) => (
             <button
               key={r}
               type='button'
@@ -150,16 +148,52 @@ export default function MembersPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const trip = MOCK_TRIPS[tripId];
   const [members, setMembers] = useState<Member[]>(trip?.members ?? []);
-  const [memberPendingDelete, setMemberPendingDelete] = useState<Member | null>(null);
+  const [memberPendingDelete, setMemberPendingDelete] = useState<Member | null>(
+    null,
+  );
+  const [roleSwitchPending, setRoleSwitchPending] = useState<{
+    member: Member;
+    newRole: Role;
+  } | null>(null);
+  const [leaderWarning, setLeaderWarning] = useState<{
+    member: Member;
+    action: 'roleChange' | 'remove';
+    newRole?: Role;
+  } | null>(null);
+  const [newLeaderInput, setNewLeaderInput] = useState('');
   const [invite, setInvite] = useState('');
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
   function handleRoleChange(id: string, role: Role) {
-    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role } : m)));
+    const member = members.find((m) => m.id === id);
+    if (!member) return;
+    if (member.role === 'Leader' && role !== 'Leader') {
+      setLeaderWarning({ member, action: 'roleChange', newRole: role });
+      return;
+    }
+    setRoleSwitchPending({ member, newRole: role });
+  }
+
+  function confirmRoleSwitch() {
+    if (!roleSwitchPending) return;
+    const { member, newRole } = roleSwitchPending;
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id === member.id) return { ...m, role: newRole };
+        if (newRole === 'Leader' && m.role === 'Leader')
+          return { ...m, role: 'Member' };
+        return m;
+      }),
+    );
+    setRoleSwitchPending(null);
   }
 
   function handleRemove(member: Member) {
+    if (member.role === 'Leader') {
+      setLeaderWarning({ member, action: 'remove' });
+      return;
+    }
     setMemberPendingDelete(member);
   }
 
@@ -167,6 +201,30 @@ export default function MembersPage() {
     if (!memberPendingDelete) return;
     setMembers((prev) => prev.filter((m) => m.id !== memberPendingDelete.id));
     setMemberPendingDelete(null);
+  }
+
+  function confirmLeaderWarning() {
+    if (!leaderWarning) return;
+    setMembers((prev) => {
+      let updated = prev.map((m) => {
+        const matchesInput =
+          m.name.toLowerCase() === newLeaderInput.toLowerCase() ||
+          m.username.toLowerCase() === newLeaderInput.toLowerCase();
+        return matchesInput ? { ...m, role: 'Leader' as Role } : m;
+      });
+      if (leaderWarning.action === 'roleChange') {
+        updated = updated.map((m) =>
+          m.id === leaderWarning.member.id
+            ? { ...m, role: leaderWarning.newRole! }
+            : m,
+        );
+      } else {
+        updated = updated.filter((m) => m.id !== leaderWarning.member.id);
+      }
+      return updated;
+    });
+    setLeaderWarning(null);
+    setNewLeaderInput('');
   }
 
   const initials = (name: string) => name.charAt(0).toUpperCase();
@@ -231,6 +289,100 @@ export default function MembersPage() {
           </div>
         </div>
       </div>
+
+      {roleSwitchPending ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Change {roleSwitchPending.member.name}&apos;s role to{' '}
+                {roleSwitchPending.newRole}?
+              </h3>
+              <button
+                type='button'
+                onClick={() => setRoleSwitchPending(null)}
+                aria-label='Close confirmation'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5 hover:text-slate-900'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>
+              This will update their access level in the trip.
+            </p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setRoleSwitchPending(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmRoleSwitch}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {leaderWarning ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-bold text-slate-900'>Warning</h3>
+              <button
+                type='button'
+                onClick={() => {
+                  setLeaderWarning(null);
+                  setNewLeaderInput('');
+                }}
+                aria-label='Close warning'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5 hover:text-slate-900'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>
+              Are you sure you want to remove yourself as leader? You will lose
+              all leadership privileges.
+            </p>
+            <p className='mt-4 text-sm text-slate-700'>
+              You will have to choose a new leader to continue
+            </p>
+            <input
+              type='text'
+              value={newLeaderInput}
+              onChange={(e) => setNewLeaderInput(e.target.value)}
+              placeholder='New Leader'
+              className='mt-3 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+            />
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => {
+                  setLeaderWarning(null);
+                  setNewLeaderInput('');
+                }}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmLeaderWarning}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {memberPendingDelete ? (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
