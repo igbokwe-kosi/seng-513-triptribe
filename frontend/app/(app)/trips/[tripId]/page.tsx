@@ -127,18 +127,22 @@ export default function TripDetailPage() {
         ].map((section) => (
           <div
             key={section.title}
-            className='bg-[#e8f0f2] rounded-2xl p-4 flex flex-col gap-3 cursor-pointer hover:shadow-md transition-shadow'
+            className='bg-[#e8f0f2] rounded-2xl pt-4 px-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow'
           >
             <div>
-              <h3 className='text-base font-bold text-slate-900'>{section.title}</h3>
-              <p className='text-sm text-slate-500 mt-1'>{section.description}</p>
+              <h3 className='text-base font-bold text-slate-900'>
+                {section.title}
+              </h3>
+              <p className='text-sm text-slate-500 mt-1'>
+                {section.description}
+              </p>
             </div>
             <div className='relative w-full h-44 rounded-2xl overflow-hidden'>
               <Image
                 src={section.image}
                 alt={section.title}
                 fill
-                className='object-cover'
+                className=''
               />
             </div>
           </div>
