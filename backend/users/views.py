@@ -186,74 +186,129 @@ def search_users(request):
         "profile_picture": u.profile.profile_picture,
     } for u in users])
 
-@csrf_exempt
+@api_view(['POST'])
+def send_friend_request(request):
+    receiver_id = request.data.get('user_id')
+
+    if not receiver_id:
+        return Response({"error": "user_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if int(receiver_id) == request.user.id:
+        return Response({"error": "You cannot send a friend request to yourself."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        receiver = User.objects.get(id=receiver_id)
+    except User.DoesNotExist:
+        return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    # check if request already exists
+    existing = FriendRequest.objects.filter(
+        models.Q(sender=request.user, receiver=receiver) |
+        models.Q(sender=receiver, receiver=request.user)
+    ).first()
+
+    if existing:
+        if existing.status == "accepted":
+            return Response({"error": "You are already friends."}, status=status.HTTP_400_BAD_REQUEST)
+        if existing.status == "pending":
+            return Response({"error": "Friend request already sent."}, status=status.HTTP_400_BAD_REQUEST)
+
+    fr = FriendRequest.objects.create(sender=request.user, receiver=receiver)
+    return Response({
+        "id": fr.id,
+        "to": receiver.username,
+        "status": fr.status,
+    }, status=status.HTTP_201_CREATED)
+
+
+@api_view(['POST'])
+def respond_friend_request(request):
+    request_id = request.data.get('request_id')
+    action = request.data.get('action')
+
+    if not request_id or not action:
+        return Response({"error": "request_id and action are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if action not in ['accept', 'decline']:
+        return Response({"error": "action must be 'accept' or 'decline'."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        fr = FriendRequest.objects.get(id=request_id, receiver=request.user)
+    except FriendRequest.DoesNotExist:
+        return Response({"error": "Friend request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if fr.status != "pending":
+        return Response({"error": "This request has already been responded to."}, status=status.HTTP_400_BAD_REQUEST)
+
+    fr.status = "accepted" if action == "accept" else "rejected"
+    fr.save()
+    return Response({"message": f"Friend request {fr.status}.", "status": fr.status})
+
+
+@api_view(['GET'])
 def list_friends(request):
-    if request.method == "GET":
-        user_id = request.GET.get("user_id")
+    friends = FriendRequest.objects.filter(
+        models.Q(sender=request.user) | models.Q(receiver=request.user),
+        status="accepted"
+    )
 
-        if not user_id:
-            return JsonResponse({"error": "user_id is required"}, status=400)        
-        
-        user = User.objects.filter(id=user_id).first()
+    result = []
+    for fr in friends:
+        friend = fr.receiver if fr.sender == request.user else fr.sender
+        result.append({
+            "id": friend.id,
+            "username": friend.username,
+            "name": friend.profile.name,
+            "profile_picture": friend.profile.profile_picture,
+        })
 
-        if not user:
-            return JsonResponse({"error": "User not found"}, status=404)
+    return Response(result)
 
-        friends = FriendRequest.objects.filter(
-            (models.Q(sender=user) | models.Q(receiver=user)) &
-            models.Q(status="accepted")
-        )
 
-        result = []
-        for fr in friends:
-            if fr.sender == user:
-                result.append({
-                    "id": fr.receiver.id,
-                    "username": fr.receiver.username
-                })
-            else:
-                result.append({
-                    "id": fr.sender.id,
-                    "username": fr.sender.username
-                })
-        
-        return JsonResponse({"friends": result})
-    
-@csrf_exempt
+@api_view(['GET'])
 def pending_requests(request):
-    if request.method == "GET":
-        user_id = request.GET.get("user_id")
-        user = User.objects.get(id=user_id)
+    requests = FriendRequest.objects.filter(
+        receiver=request.user,
+        status="pending"
+    )
 
-        requests = FriendRequest.objects.filter(
-            receiver=user,
-            status="pending"
-        )
+    result = [{
+        "id": fr.id,
+        "from_user_id": fr.sender.id,
+        "from_username": fr.sender.username,
+        "from_name": fr.sender.profile.name,
+        "created_at": fr.created_at,
+    } for fr in requests]
 
-        result = [
-            {"id": fr.id, "sender": fr.sender.username}
-            for fr in requests
-        ]
+    return Response(result)
 
-        return JsonResponse({"pending": result})
-    
-@csrf_exempt
+
+@api_view(['GET'])
 def sent_requests(request):
-    if request.method == "GET":
-        user_id = request.GET.get("user_id")
-        user = User.objects.filter(id=user_id).first()
+    requests = FriendRequest.objects.filter(
+        sender=request.user,
+        status="pending"
+    )
 
-        if not user:
-            return JsonResponse({"error": "User not found"}, status=404)
+    result = [{
+        "id": fr.id,
+        "to_user_id": fr.receiver.id,
+        "to_username": fr.receiver.username,
+        "created_at": fr.created_at,
+    } for fr in requests]
 
-        requests = FriendRequest.objects.filter(
-            sender=user,
-            status="pending"
+    return Response(result)
+
+
+@api_view(['DELETE'])
+def unfriend(request, user_id):
+    try:
+        fr = FriendRequest.objects.get(
+            models.Q(sender=request.user, receiver_id=user_id) |
+            models.Q(sender_id=user_id, receiver=request.user),
+            status="accepted"
         )
-
-        result = [
-            {"id": fr.id, "receiver": fr.receiver.username}
-            for fr in requests
-        ]
-
-        return JsonResponse({"sent": result})
+        fr.delete()
+        return Response({"message": "Friend removed."})
+    except FriendRequest.DoesNotExist:
+        return Response({"error": "Friend not found."}, status=status.HTTP_404_NOT_FOUND)

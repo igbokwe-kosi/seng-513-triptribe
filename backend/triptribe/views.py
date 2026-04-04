@@ -28,7 +28,7 @@ def dashboard(request):
         trip_data['days_until'] = max(0, days_until)
         trips_with_countdown.append(trip_data)
 
-    from voting.models import Poll, Vote
+    from voting.models import Poll
     user_trips = Trip.objects.filter(group__members=user)
     open_polls = Poll.objects.filter(
         trip__in=user_trips,
@@ -39,7 +39,6 @@ def dashboard(request):
 
     from voting.serializers import PollSerializer
     unanswered_polls = PollSerializer(open_polls, many=True).data
-
 
     friend_requests = []
     try:
@@ -52,11 +51,11 @@ def dashboard(request):
             "id": fr.id,
             "from_user_id": fr.sender.id,
             "from_username": fr.sender.username,
-            "from_name": fr.sender.profile.name,
+            "from_name": getattr(fr.sender, 'profile', None) and fr.sender.profile.name or '',
             "created_at": fr.created_at,
         } for fr in pending]
-    except Exception:
-        pass
+    except Exception as e:
+        print("Friend requests error:", e)
 
     return Response({
         "upcoming_trips": trips_with_countdown,
