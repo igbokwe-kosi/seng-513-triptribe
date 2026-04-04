@@ -84,6 +84,9 @@ def trip_flights(request, trip_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         flights = Flight.objects.filter(trip=trip)
@@ -104,6 +107,9 @@ def trip_flight_detail(request, trip_id, flight_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         flight = Flight.objects.get(id=flight_id, trip=trip)
