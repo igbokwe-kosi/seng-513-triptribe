@@ -59,6 +59,9 @@ def get_trip(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         serializer = TripSerializer(trip)
         return Response(serializer.data)
