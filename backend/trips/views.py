@@ -59,6 +59,9 @@ def get_trip(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         serializer = TripSerializer(trip)
         return Response(serializer.data)
@@ -81,6 +84,9 @@ def trip_flights(request, trip_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         flights = Flight.objects.filter(trip=trip)
@@ -101,6 +107,9 @@ def trip_flight_detail(request, trip_id, flight_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         flight = Flight.objects.get(id=flight_id, trip=trip)
@@ -130,6 +139,9 @@ def trip_activities(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         activities = Activity.objects.filter(trip=trip)
         serializer = ActivitySerializer(activities, many=True, context={"trip": trip})
@@ -149,6 +161,9 @@ def trip_activity_detail(request, trip_id, activity_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         activity = Activity.objects.get(id=activity_id, trip=trip)
@@ -178,6 +193,9 @@ def trip_accommodations(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
     
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         accommodations = Accommodation.objects.filter(trip=trip)
         serializer = AccommodationSerializer(accommodations, many=True, context={"trip": trip})
@@ -197,6 +215,9 @@ def trip_accommodation_detail(request, trip_id, accommodation_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         accommodation = Accommodation.objects.get(id=accommodation_id, trip=trip)
@@ -226,6 +247,9 @@ def trip_rentals(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
     
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+    
     if request.method == 'GET':
         rentals = Rental.objects.filter(trip=trip)
         serializer = RentalSerializer(rentals, many=True, context={"trip": trip})
@@ -245,6 +269,9 @@ def trip_rental_detail(request, trip_id, rental_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         rental = Rental.objects.get(id=rental_id, trip=trip)
