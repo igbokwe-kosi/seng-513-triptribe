@@ -1,155 +1,231 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { locations } from './locations';
 
 export default function SearchPageClient() {
     const [query, setQuery] = useState('');
-    const [data, setData] = useState<any>(null);
-    const [error, setError] = useState('');
+    const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+                setDropdownOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const allCategories = Array.from(
+        new Set(locations.flatMap((loc) => loc.categories))
+    );
+
+    const fetchCountryByName = async (name: string) => {
+        try {
+            const res = await fetch(`/api/country?q=${name}`);
+            if (!res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
+    };
 
     const handleSearch = async () => {
         if (!query) return;
+        setSelectedCategories([]);
+        setLoading(true);
+        setError('');
 
         try {
-            setLoading(true);
-            setError('');
+            const country = await fetchCountryByName(query);
+            if (!country) {
+                setError('Location not found');
+                setData([]);
+                return;
+            }
 
-            const res = await fetch(`/api/country?q=${query}`);
-            if (!res.ok) throw new Error();
+            const enrichedLocations = country.locations.map((loc: any) => ({
+                ...loc,
+                categories: locations.find((l) => l.name === loc.name)?.categories || [],
+            }));
 
-            const result = await res.json();
-            setData(result);
+            setData([{ ...country, locations: enrichedLocations }]);
         } catch {
             setError('Location not found');
-            setData(null);
+            setData([]);
         } finally {
             setLoading(false);
         }
     };
 
+    const handleCategoryClick = (category: string) => {
+        setSelectedCategories((prev) =>
+            prev.includes(category)
+                ? prev.filter((c) => c !== category)
+                : [...prev, category]
+        );
+        setQuery('');
+    };
+
+    useEffect(() => {
+        (async () => {
+            if (selectedCategories.length === 0) {
+                setData([]);
+                return;
+            }
+
+            setLoading(true);
+            setError('');
+
+            try {
+                const matchingLocations = locations.filter((loc) =>
+                    selectedCategories.every((cat) => loc.categories.includes(cat))
+                );
+
+                const countryMap: Record<string, any> = {};
+
+                for (const loc of matchingLocations) {
+                    const country = await fetchCountryByName(loc.name);
+                    if (!country) continue;
+
+                    const filteredLocations = country.locations
+                        .map((l: any) => ({
+                            ...l,
+                            categories: locations.find((loc2) => loc2.name === l.name)?.categories || [],
+                        }))
+                        .filter((l: any) =>
+                            selectedCategories.every((cat) => l.categories.includes(cat))
+                        );
+
+                    if (filteredLocations.length === 0) continue;
+
+                    if (!countryMap[country.name]) {
+                        countryMap[country.name] = { ...country, locations: filteredLocations };
+                    } else {
+                        countryMap[country.name].locations.push(...filteredLocations);
+                    }
+                }
+
+                setData(Object.values(countryMap));
+            } catch {
+                setError('No locations found for selected categories');
+                setData([]);
+            } finally {
+                setLoading(false);
+            }
+        })();
+    }, [selectedCategories]);
+
     return (
-        <section className='mx-auto w-full max-w-400 pb-28'>
-            <div className='grid gap-8 lg:grid-cols-2 lg:gap-16'>
-                {/* LEFT SIDE */}
-                <div className='space-y-6'>
-                    <h1 className='font-[Ibarra_Real_Nova,serif] text-6xl font-bold tracking-[-0.1em] text-slate-900'>
+        <section className="mx-auto w-full max-w-400 pb-28 font-[Ibarra_Real_Nova,serif]">
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+                {/* LEFT */}
+                <div className="space-y-6">
+                    <h1 className="text-6xl font-bold tracking-[-0.1em] text-slate-900">
                         Research
                     </h1>
-
-                    <div className='space-y-5 text-md leading-tight text-slate-900'>
-                        <p>
-                            Unsure about where to go?
-                            <br />
-                            Want to know more about travel locations?
-                        </p>
-                        <p>Research and find information of popular destinations to visit.</p>
-                        <p>
-                            Pin places you want to visit or send requests to friends and family.
-                        </p>
-                    </div>
+                    <p>Unsure where to go? Research popular destinations to visit.</p>
                 </div>
 
-                {/* RIGHT SIDE SEARCH */}
-                <div className='pt-1 lg:pt-17'>
-                    <label
-                        htmlFor='destination-search'
-                        className='mb-2 block text-md text-slate-900'
-                    >
-                        Start your search here
-                    </label>
-
-                    <div className='relative'>
+                {/* RIGHT */}
+                <div>
+                    {/* Country search input */}
+                    <div className="relative mb-4">
                         <input
-                            id='destination-search'
-                            name='destination-search'
-                            type='text'
-                            placeholder='Enter a destination'
+                            type="text"
+                            placeholder="Enter a destination"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                            className='w-full rounded-full border border-slate-300 bg-[#f7f7f7] py-3 pl-4 pr-14 text-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]/40'
+                            className="w-full rounded-full border p-3 pr-12 text-slate-900 placeholder:text-slate-400"
                         />
-
                         <button
-                            type='button'
+                            type="button"
                             onClick={handleSearch}
-                            aria-label='Search'
-                            className='absolute right-4 top-1/2 -translate-y-1/2 rounded-md p-1 transition hover:bg-slate-200'
+                            className="absolute right-3 top-1/2 -translate-y-1/2"
                         >
-                            <Image
-                                src='/icon-search.svg'
-                                alt='Search icon'
-                                width={16}
-                                height={16}
-                            />
+                            <Image src="/icon-search.svg" alt="Search" width={16} height={16} />
                         </button>
+                    </div>
+
+                    {/* Category dropdown */}
+                    <div className="relative" ref={dropdownRef}>
+                        <button
+                            className="w-full border rounded p-2 text-left flex justify-between items-center"
+                            onClick={() => setDropdownOpen((prev) => !prev)}
+                        >
+                            {selectedCategories.length > 0
+                                ? selectedCategories.join(', ')
+                                : 'Select Categories'}
+                            <span className="ml-2">&#9662;</span>
+                        </button>
+
+                        {dropdownOpen && (
+                            <div className="absolute z-10 mt-1 w-full border bg-white rounded shadow-lg max-h-64 overflow-y-auto p-2 flex flex-wrap gap-2">
+                                {allCategories.map((cat) => (
+                                    <button
+                                        key={cat}
+                                        onClick={() => handleCategoryClick(cat)}
+                                        className={`px-3 py-1 rounded-full border text-sm transition-colors ${
+                                            selectedCategories.includes(cat)
+                                                ? 'bg-teal-500 text-white'
+                                                : 'bg-white text-slate-700'
+                                        }`}
+                                    >
+                                        {cat}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
 
             {/* RESULTS */}
-            <div className='mt-12 rounded-3xl border border-slate-200 bg-[#e9f3f5] p-5'>
-                <div className='rounded-2xl bg-[#f7f7f7] px-4 py-4 text-md text-slate-700'>
-                    {/* Loading */}
-                    {loading && <p>Loading...</p>}
+            <div className="mt-10">
+                {loading && <p>Loading...</p>}
+                {error && <p className="text-red-500">{error}</p>}
+                {!data.length && !loading && <p>Search a destination or select categories</p>}
 
-                    {/* Error */}
-                    {error && <p className='text-red-500'>{error}</p>}
+                {data.map((country, idx) => (
+                    <div key={idx} className="mb-8">
+                        <h2 className="text-2xl font-bold text-slate-900">{country.name}</h2>
 
-                    {/* Default */}
-                    {!data && !loading && !error && (
-                        <p>Try searching "Canada" or "Indonesia"</p>
-                    )}
+                        {/* Emergency Info */}
+                        <details className="border p-4 rounded-xl" open>
+                            <summary className="font-semibold cursor-pointer">⚠ Emergency & Safety Info</summary>
+                            <div className="mt-2 text-sm text-slate-700">
+                                <p><strong>Contacts:</strong> {country.safety.sources}</p>
+                                <p><strong>Risk Areas:</strong> {country.safety.locations}</p>
+                                <p><strong>Precautions:</strong> {country.safety.precautions}</p>
+                            </div>
+                        </details>
 
-                    {/* Data */}
-                    {data && (
-                        <div className='space-y-6'>
-                            {/* Country Name */}
-                            <h2 className='text-2xl font-bold text-slate-900'>{data.name}</h2>
-
-
-                            {/* Emergency & Safety Info */}
-                            <details className='rounded-xl border border-slate-200 bg-white p-4' open>
-                                <summary className='cursor-pointer font-semibold text-slate-900'>
-                                    ⚠ Emergency & Safety Info
-                                </summary>
-
-                                <div className='mt-3 space-y-2 text-sm text-slate-700'>
-                                    <p>
-                                        <strong>Contacts:</strong> {data.safety.sources}
-                                    </p>
-                                    <p>
-                                        <strong>Risk Areas:</strong> {data.safety.locations}
-                                    </p>
-                                    <p>
-                                        <strong>Precautions:</strong> {data.safety.precautions}
-                                    </p>
-                                </div>
-                            </details>
-
-                            {/* Locations */}
-                            <details className='rounded-xl border border-slate-200 bg-white p-4'>
-                                <summary className='cursor-pointer font-semibold text-slate-900'>
-                                    Locations
-                                </summary>
-
-                                <div className='mt-3 space-y-4'>
-                                    {data.locations.map((loc: any, index: number) => (
-                                        <div
-                                            key={index}
-                                            className='rounded-xl border border-slate-200 bg-white p-4'
-                                        >
-                                            <h3 className='font-semibold text-slate-900'>{loc.name}</h3>
-                                            <p className='text-sm text-slate-600 mt-1'>{loc.description}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </details>
-                        </div>
-                    )}
-                </div>
+                        {/* Locations */}
+                        <details className="border p-4 rounded-xl mt-4">
+                            <summary className="font-semibold cursor-pointer">Locations</summary>
+                            <div className="mt-2 space-y-4">
+                                {country.locations.map((loc: any, i: number) => (
+                                    <div key={i} className="border p-3 rounded-xl">
+                                        <h3 className="font-semibold text-slate-900">{loc.name}</h3>
+                                        <p className="text-sm text-slate-700 mt-1">{loc.description}</p>
+                                        {loc.categories.length > 0 && (
+                                            <p className="text-xs mt-1 text-slate-500">{loc.categories.join(', ')}</p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </details>
+                    </div>
+                ))}
             </div>
         </section>
     );
