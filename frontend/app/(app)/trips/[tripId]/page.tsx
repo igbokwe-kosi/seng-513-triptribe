@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
 const MOCK_TRIPS: Record<
@@ -112,26 +113,31 @@ export default function TripDetailPage() {
             title: 'Members',
             description: 'View and Edit Trip Members',
             image: '/trips/trip-image--members.svg',
+            href: `/trips/${tripId}/members`,
           },
           {
             title: 'Flights and Accommodations',
             description: 'View and Edit Flight and Accommodations Planning',
             image: '/trips/trip-image--flights.svg',
+            href: `/trips/${tripId}/flights-and-accommodations`,
           },
           {
             title: 'Itinerary',
             description: 'View and Edit Timeline of Trip',
             image: '/trips/trip-image--itinerary.svg',
+            href: `/trips/${tripId}/itinerary`,
           },
           {
             title: 'Polling',
             description: 'Vote on Current Polls and View Past Polls',
             image: '/trips/trip-image--polling.svg',
+            href: `/trips/${tripId}/polling`,
           },
         ].map((section) => (
-          <div
+          <Link
             key={section.title}
-            className='bg-[#e8f0f2] rounded-2xl pt-4 px-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow'
+            href={section.href}
+            className='bg-[#e8f0f2] rounded-2xl pt-4 px-4 flex flex-col justify-between hover:shadow-md transition-shadow'
           >
             <div>
               <h3 className='text-base font-bold text-slate-900'>
@@ -149,7 +155,7 @@ export default function TripDetailPage() {
                 className=''
               />
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
