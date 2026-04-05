@@ -18,7 +18,6 @@ export interface Location {
 
 // for each 322 location entities in locations.json
 
-
 export const locations: Location[] = [
     { name: "Borobudur", categories: ["Historical and Cultural Sites", "Spiritual Sites"] },
     { name: "Banff National Park", categories: ["Nature", "Outdoor Adventure"] },
@@ -83,5 +82,38 @@ export const locations: Location[] = [
     { name: "Pantanal", categories: ["Nature", "Wildlife"] },
     { name: "Amazon Rainforest", categories: ["Nature", "Wildlife", "Tropical"] },
     { name: "Salvador Historic Center (Pelourinho)", categories: ["Historical and Cultural Sites", "Urban City"] },
+
+    { name: "Copacabana Beach", categories: ["Tropical", "Urban City", "Outdoor Adventure"] },
+    { name: "Manaus", categories: ["Urban City", "Historical and Cultural Sites", "Tropical"] },
+    { name: "Lençóis Maranhenses National Park", categories: ["Nature", "Outdoor Adventure"] },
+    { name: "Ouro Preto", categories: ["Historical and Cultural Sites", "Urban City"] },
+    { name: "Florianópolis", categories: ["Urban City", "Tropical", "Outdoor Adventure"] },
+    { name: "Fernando de Noronha", categories: ["Tropical", "Nature", "Outdoor Adventure"] },
+    { name: "Salvador Carnival", categories: ["Urban City", "Historical and Cultural Sites", "Tropical"] },
+    { name: "Stonehenge", categories: ["Historical and Cultural Sites", "Landmarks", "Spiritual Sites"] },
+    { name: "Edinburgh Castle", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Giant’s Causeway", categories: ["Nature", "Landmarks", "Outdoor Adventure"] },
+    { name: "Cliffs of Moher", categories: ["Nature", "Outdoor Adventure"] },
+    { name: "Loch Ness", categories: ["Nature", "Outdoor Adventure"] },
+    { name: "Snowdonia National Park", categories: ["Nature", "Outdoor Adventure"] },
+    { name: "Dublin Castle", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Blue Lagoon", categories: ["Nature", "Outdoor Adventure", "Spiritual Sites"] },
+    { name: "Thingvellir National Park", categories: ["Nature", "Outdoor Adventure", "Historical and Cultural Sites"] },
+    { name: "Geirangerfjord", categories: ["Nature", "Outdoor Adventure"] },
+
+    { name: "Oslo Opera House", categories: ["Urban City", "Landmarks"] },
+    { name: "Vasa Museum", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Gamla Stan", categories: ["Urban City", "Historical and Cultural Sites"] },
+    { name: "Tivoli Gardens", categories: ["Urban City", "Outdoor Adventure"] },
+    { name: "Nyhavn", categories: ["Urban City", "Historical and Cultural Sites"] },
+    { name: "Suomenlinna", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Helsinki Cathedral", categories: ["Historical and Cultural Sites", "Landmarks", "Spiritual Sites"] },
+    { name: "Sagrada Família", categories: ["Historical and Cultural Sites", "Landmarks", "Spiritual Sites"] },
+    { name: "Alhambra", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Park Güell", categories: ["Historical and Cultural Sites", "Urban City", "Landmarks"] },
+    { name: "La Rambla", categories: ["Urban City", "Historical and Cultural Sites"] },
+    { name: "Belém Tower", categories: ["Historical and Cultural Sites", "Landmarks"] },
+    { name: "Jerónimos Monastery", categories: ["Historical and Cultural Sites", "Landmarks", "Spiritual Sites"] },
+
 
 ];
