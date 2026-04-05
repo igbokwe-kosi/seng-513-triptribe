@@ -2,13 +2,27 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { TrashIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, TrashIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 // Simulated logged-in user
 const CURRENT_USER_ID = '1'; // johndoey — Leader for all mock trips
 
 type Role = 'Leader' | 'Member' | 'Viewer';
 type PollStatus = 'Pending' | 'Approved' | 'Rejected';
+type PollType = 'Yes/No' | '2 Options' | '4 Options';
+
+const EMPTY_NEW_POLL = {
+  pollType: 'Yes/No' as PollType,
+  question: '',
+  details: '',
+  pollOptions: ['', '', '', ''] as string[],
+  isItineraryEvent: 'No' as 'Yes' | 'No',
+  eventDate: '',
+  eventName: '',
+  eventTime: '',
+  eventLocation: '',
+  additionalDetails: '',
+};
 
 type Poll = {
   id: string;
@@ -95,11 +109,48 @@ export default function PollingPage() {
   const trip = MOCK_TRIPS[tripId];
 
   const [polls, setPolls] = useState<Poll[]>(MOCK_POLLS[tripId] ?? []);
+  const [showNewPoll, setShowNewPoll] = useState(false);
+  const [newPoll, setNewPoll] = useState(EMPTY_NEW_POLL);
+  const [pollTypeOpen, setPollTypeOpen] = useState(false);
+  const [itineraryOpen, setItineraryOpen] = useState(false);
+  const [eventDateOpen, setEventDateOpen] = useState(false);
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
   const isLeader =
     trip.members.find((m) => m.id === CURRENT_USER_ID)?.role === 'Leader';
+
+  function handleSubmitNewPoll() {
+    if (!newPoll.question.trim()) return;
+    setPolls((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        title: newPoll.question,
+        description: newPoll.details,
+        date: newPoll.eventDate || '',
+        time: newPoll.eventTime || '',
+        status: 'Pending',
+        yesVotes: 0,
+        noVotes: 0,
+        unanswered: trip.members.length,
+        userVote: null,
+      },
+    ]);
+    setNewPoll(EMPTY_NEW_POLL);
+    setPollTypeOpen(false);
+    setItineraryOpen(false);
+    setEventDateOpen(false);
+    setShowNewPoll(false);
+  }
+
+  function handleCloseNewPoll() {
+    setNewPoll(EMPTY_NEW_POLL);
+    setPollTypeOpen(false);
+    setItineraryOpen(false);
+    setEventDateOpen(false);
+    setShowNewPoll(false);
+  }
 
   function handleStatusChange(pollId: string, status: 'Approved' | 'Rejected') {
     setPolls((prev) =>
@@ -153,6 +204,7 @@ export default function PollingPage() {
           </p>
           <button
             type='button'
+            onClick={() => setShowNewPoll(true)}
             className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
           >
             <span className='text-lg leading-none'>+</span>
@@ -279,6 +331,197 @@ export default function PollingPage() {
           </div>
         )}
       </div>
+
+      {/* New Poll Modal */}
+      {showNewPoll ? (
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={handleCloseNewPoll}
+        >
+          <div
+            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='flex items-center justify-between mb-5'>
+              <h3 className='text-xl font-bold text-slate-900'>New Poll</h3>
+              <button
+                type='button'
+                onClick={handleCloseNewPoll}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
+              >
+                <XMarkIcon className='h-5 w-5' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              {/* Poll Type */}
+              <Field label='Poll Type'>
+                <div className='relative'>
+                  <button
+                    type='button'
+                    onClick={() => setPollTypeOpen((v) => !v)}
+                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  >
+                    {newPoll.pollType}
+                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {pollTypeOpen && (
+                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
+                      {(['Yes/No', '2 Options', '4 Options'] as PollType[]).map((opt) => (
+                        <button
+                          key={opt}
+                          type='button'
+                          onClick={() => { setNewPoll({ ...newPoll, pollType: opt, pollOptions: ['', '', '', ''] }); setPollTypeOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.pollType === opt ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Field>
+
+              {/* Poll Question */}
+              <Field label='Poll Question'>
+                <input
+                  type='text'
+                  value={newPoll.question}
+                  onChange={(e) => setNewPoll({ ...newPoll, question: e.target.value })}
+                  placeholder='Enter Poll Question'
+                  className={inputCls}
+                />
+              </Field>
+
+              {/* Poll Details */}
+              <Field label='Poll Details'>
+                <input
+                  type='text'
+                  value={newPoll.details}
+                  onChange={(e) => setNewPoll({ ...newPoll, details: e.target.value })}
+                  placeholder='Enter Event Details'
+                  className={inputCls}
+                />
+              </Field>
+
+              {/* Options for 2 Options / 4 Options poll types */}
+              {(newPoll.pollType === '2 Options' ? [0, 1] : newPoll.pollType === '4 Options' ? [0, 1, 2, 3] : []).map((i) => (
+                <Field key={i} label={`Option ${i + 1}`}>
+                  <input
+                    type='text'
+                    value={newPoll.pollOptions[i]}
+                    onChange={(e) => {
+                      const updated = [...newPoll.pollOptions];
+                      updated[i] = e.target.value;
+                      setNewPoll({ ...newPoll, pollOptions: updated });
+                    }}
+                    placeholder={`Enter Option ${i + 1}`}
+                    className={inputCls}
+                  />
+                </Field>
+              ))}
+
+              {/* Related to itinerary? */}
+              <Field label='Is the Poll related to an itinerary event?'>
+                <div className='relative'>
+                  <button
+                    type='button'
+                    onClick={() => setItineraryOpen((v) => !v)}
+                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  >
+                    {newPoll.isItineraryEvent}
+                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${itineraryOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {itineraryOpen && (
+                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
+                      {(['No', 'Yes'] as const).map((opt) => (
+                        <button
+                          key={opt}
+                          type='button'
+                          onClick={() => { setNewPoll({ ...newPoll, isItineraryEvent: opt }); setItineraryOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.isItineraryEvent === opt ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Field>
+
+              {/* Itinerary fields */}
+              {newPoll.isItineraryEvent === 'Yes' && (
+                <>
+                  <div>
+                    <p className='text-sm font-semibold text-slate-800 mb-0.5'>Itinerary Details</p>
+                    <p className='text-xs text-slate-600'>Event will be automatically added to itinerary if all members agree.</p>
+                  </div>
+
+                  <Field label='Choose Event Date'>
+                    <div className='relative'>
+                      <button
+                        type='button'
+                        onClick={() => setEventDateOpen((v) => !v)}
+                        className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                      >
+                        {newPoll.eventDate || 'Select a date'}
+                        <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${eventDateOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                      {eventDateOpen && (
+                        <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10 max-h-40 overflow-y-auto'>
+                          {trip.dates.map((d) => (
+                            <button
+                              key={d}
+                              type='button'
+                              onClick={() => { setNewPoll({ ...newPoll, eventDate: d }); setEventDateOpen(false); }}
+                              className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.eventDate === d ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
+                            >
+                              {d}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </Field>
+
+                  <Field label='Event Name'>
+                    <input type='text' value={newPoll.eventName} onChange={(e) => setNewPoll({ ...newPoll, eventName: e.target.value })} placeholder='Enter Event Name' className={inputCls} />
+                  </Field>
+                  <Field label='Time'>
+                    <input type='text' value={newPoll.eventTime} onChange={(e) => setNewPoll({ ...newPoll, eventTime: e.target.value })} placeholder='Enter Time' className={inputCls} />
+                  </Field>
+                  <Field label='Event Location'>
+                    <input type='text' value={newPoll.eventLocation} onChange={(e) => setNewPoll({ ...newPoll, eventLocation: e.target.value })} placeholder='Enter Location' className={inputCls} />
+                  </Field>
+                  <Field label='Additional Details'>
+                    <input type='text' value={newPoll.additionalDetails} onChange={(e) => setNewPoll({ ...newPoll, additionalDetails: e.target.value })} placeholder='Enter Event Details' className={inputCls} />
+                  </Field>
+                </>
+              )}
+            </div>
+
+            <div className='mt-6 flex items-center justify-end gap-2'>
+              <button type='button' onClick={handleCloseNewPoll} className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'>
+                Cancel
+              </button>
+              <button type='button' onClick={handleSubmitNewPoll} className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'>
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const inputCls = 'w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]';
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className='block text-sm font-medium text-slate-800 mb-1'>{label}</label>
+      {children}
     </div>
   );
 }
