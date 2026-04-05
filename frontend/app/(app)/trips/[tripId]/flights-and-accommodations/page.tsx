@@ -108,6 +108,9 @@ export default function FlightsAndAccommodationsPage() {
   const [accommodationForm, setAccommodationForm] = useState(EMPTY_ACCOMMODATION);
   const [carForm, setCarForm] = useState(EMPTY_CAR);
 
+  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', details: '', time: '', date: '', location: '' });
+
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
   function handleSubmit() {
@@ -164,6 +167,25 @@ export default function FlightsAndAccommodationsPage() {
     setShowModal(false);
   }
 
+  function openEdit(entry: Entry) {
+    setEditingEntry(entry);
+    setEditForm({
+      name: entry.name,
+      details: entry.details,
+      time: entry.time,
+      date: entry.date,
+      location: entry.location,
+    });
+  }
+
+  function confirmEdit() {
+    if (!editingEntry || !editForm.name.trim()) return;
+    setEntries((prev) =>
+      prev.map((e) => (e.id === editingEntry.id ? { ...e, ...editForm } : e)),
+    );
+    setEditingEntry(null);
+  }
+
   return (
     <div className='text-black'>
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
@@ -214,6 +236,7 @@ export default function FlightsAndAccommodationsPage() {
                 <div className='flex items-center gap-2'>
                   <button
                     type='button'
+                    onClick={() => openEdit(entry)}
                     className='text-slate-400 hover:text-slate-600 transition'
                   >
                     <PencilIcon className='h-4 w-4' />
@@ -230,6 +253,95 @@ export default function FlightsAndAccommodationsPage() {
           </ul>
         )}
       </div>
+
+      {/* Edit Modal */}
+      {editingEntry ? (
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setEditingEntry(null)}
+        >
+          <div
+            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='flex items-center justify-between mb-5'>
+              <h3 className='text-xl font-bold text-slate-900'>Edit Entry</h3>
+              <button
+                type='button'
+                onClick={() => setEditingEntry(null)}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
+              >
+                <XMarkIcon className='h-5 w-5' />
+              </button>
+            </div>
+
+            <div className='space-y-4'>
+              <Field label='Name'>
+                <input
+                  type='text'
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  placeholder='Enter name'
+                  className={inputCls}
+                />
+              </Field>
+              <Field label='Details'>
+                <input
+                  type='text'
+                  value={editForm.details}
+                  onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
+                  placeholder='Enter details'
+                  className={inputCls}
+                />
+              </Field>
+              <Field label='Time'>
+                <input
+                  type='text'
+                  value={editForm.time}
+                  onChange={(e) => setEditForm({ ...editForm, time: e.target.value })}
+                  placeholder='Enter time'
+                  className={inputCls}
+                />
+              </Field>
+              <Field label='Date'>
+                <input
+                  type='text'
+                  value={editForm.date}
+                  onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                  placeholder='Enter date'
+                  className={inputCls}
+                />
+              </Field>
+              <Field label='Location'>
+                <input
+                  type='text'
+                  value={editForm.location}
+                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                  placeholder='Enter location'
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+
+            <div className='mt-6 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setEditingEntry(null)}
+                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmEdit}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Add Modal */}
       {showModal ? (
