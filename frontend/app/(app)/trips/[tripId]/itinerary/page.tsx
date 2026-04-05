@@ -172,7 +172,22 @@ export default function ItineraryPage() {
             ]
           : [],
   );
-  const [personalEvents, setPersonalEvents] = useState<ItineraryEvent[]>([]);
+  const [personalEvents, setPersonalEvents] = useState<ItineraryEvent[]>(
+    tripId === '1'
+      ? [
+          { id: 'p1', date: 'March 6', name: 'Morning Jog on the Beach', time: '7:00 AM', location: 'Cancun Beach', details: '', createPoll: false },
+          { id: 'p2', date: 'March 9', name: 'Spa Day', time: '11:00 AM', location: 'Resort Spa', details: 'Book in advance', createPoll: false },
+        ]
+      : tripId === '2'
+        ? [
+            { id: 'p1', date: 'July 2', name: 'Solo Park Exploration', time: '10:00 AM', location: 'EPCOT', details: '', createPoll: false },
+          ]
+        : tripId === '3'
+          ? [
+              { id: 'p1', date: 'May 19', name: 'Kensington Market Walk', time: '2:00 PM', location: 'Kensington Market', details: '', createPoll: false },
+            ]
+          : [],
+  );
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -561,135 +576,124 @@ export default function ItineraryPage() {
                 />
               </div>
 
-              {/* Create Poll */}
-              <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Create Poll
-                </label>
-                <div className='relative'>
-                  <button
-                    type='button'
-                    onClick={() => setPollOpen((v) => !v)}
-                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                  >
-                    {form.createPoll}
-                    <ChevronDownIcon
-                      className={`h-4 w-4 text-slate-500 transition-transform ${pollOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  {pollOpen && (
-                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                      {(['Yes', 'No'] as const).map((opt) => (
-                        <button
-                          key={opt}
-                          type='button'
-                          onClick={() => {
-                            setForm({ ...form, createPoll: opt });
-                            setPollOpen(false);
-                          }}
-                          className={`w-full text-left px-4 py-2.5 text-sm transition ${
-                            form.createPoll === opt
-                              ? 'bg-[#00c8b3] text-white'
-                              : 'text-slate-700 hover:bg-gray-50'
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Poll fields — only when createPoll is Yes */}
-              {form.createPoll === 'Yes' && (
+              {/* Create Poll + Poll fields — Group only */}
+              {activeTab === 'Group' && (
                 <>
-                  {/* Poll Question */}
                   <div>
                     <label className='block text-sm font-medium text-slate-800 mb-1'>
-                      Poll Question
-                    </label>
-                    <input
-                      type='text'
-                      value={form.pollQuestion}
-                      onChange={(e) =>
-                        setForm({ ...form, pollQuestion: e.target.value })
-                      }
-                      placeholder='Enter Question'
-                      className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                    />
-                  </div>
-
-                  {/* Poll Type */}
-                  <div>
-                    <label className='block text-sm font-medium text-slate-800 mb-1'>
-                      Poll Type
+                      Create Poll
                     </label>
                     <div className='relative'>
                       <button
                         type='button'
-                        onClick={() => setPollTypeOpen((v) => !v)}
+                        onClick={() => setPollOpen((v) => !v)}
                         className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                       >
-                        {form.pollType}
+                        {form.createPoll}
                         <ChevronDownIcon
-                          className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 text-slate-500 transition-transform ${pollOpen ? 'rotate-180' : ''}`}
                         />
                       </button>
-                      {pollTypeOpen && (
+                      {pollOpen && (
                         <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                          {(['Yes/No', '2 Options', '4 Options'] as const).map(
-                            (opt) => (
-                              <button
-                                key={opt}
-                                type='button'
-                                onClick={() => {
-                                  setForm({
-                                    ...form,
-                                    pollType: opt,
-                                    pollOptions: ['', '', '', ''],
-                                  });
-                                  setPollTypeOpen(false);
-                                }}
-                                className={`w-full text-left px-4 py-2.5 text-sm transition ${
-                                  form.pollType === opt
-                                    ? 'bg-[#00c8b3] text-white'
-                                    : 'text-slate-700 hover:bg-gray-50'
-                                }`}
-                              >
-                                {opt}
-                              </button>
-                            ),
-                          )}
+                          {(['Yes', 'No'] as const).map((opt) => (
+                            <button
+                              key={opt}
+                              type='button'
+                              onClick={() => {
+                                setForm({ ...form, createPoll: opt });
+                                setPollOpen(false);
+                              }}
+                              className={`w-full text-left px-4 py-2.5 text-sm transition ${
+                                form.createPoll === opt
+                                  ? 'bg-[#00c8b3] text-white'
+                                  : 'text-slate-700 hover:bg-gray-50'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Option inputs */}
-                  {(form.pollType === '2 Options'
-                    ? [0, 1]
-                    : form.pollType === '4 Options'
-                      ? [0, 1, 2, 3]
-                      : []
-                  ).map((i) => (
-                    <div key={i}>
-                      <label className='block text-sm font-medium text-slate-800 mb-1'>
-                        Option {i + 1}
-                      </label>
-                      <input
-                        type='text'
-                        value={form.pollOptions[i]}
-                        onChange={(e) => {
-                          const updated = [...form.pollOptions];
-                          updated[i] = e.target.value;
-                          setForm({ ...form, pollOptions: updated });
-                        }}
-                        placeholder='Enter Option'
-                        className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                      />
-                    </div>
-                  ))}
+                  {form.createPoll === 'Yes' && (
+                    <>
+                      <div>
+                        <label className='block text-sm font-medium text-slate-800 mb-1'>
+                          Poll Question
+                        </label>
+                        <input
+                          type='text'
+                          value={form.pollQuestion}
+                          onChange={(e) =>
+                            setForm({ ...form, pollQuestion: e.target.value })
+                          }
+                          placeholder='Enter Question'
+                          className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                        />
+                      </div>
+
+                      <div>
+                        <label className='block text-sm font-medium text-slate-800 mb-1'>
+                          Poll Type
+                        </label>
+                        <div className='relative'>
+                          <button
+                            type='button'
+                            onClick={() => setPollTypeOpen((v) => !v)}
+                            className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                          >
+                            {form.pollType}
+                            <ChevronDownIcon
+                              className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`}
+                            />
+                          </button>
+                          {pollTypeOpen && (
+                            <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
+                              {(['Yes/No', '2 Options', '4 Options'] as const).map((opt) => (
+                                <button
+                                  key={opt}
+                                  type='button'
+                                  onClick={() => {
+                                    setForm({ ...form, pollType: opt, pollOptions: ['', '', '', ''] });
+                                    setPollTypeOpen(false);
+                                  }}
+                                  className={`w-full text-left px-4 py-2.5 text-sm transition ${
+                                    form.pollType === opt
+                                      ? 'bg-[#00c8b3] text-white'
+                                      : 'text-slate-700 hover:bg-gray-50'
+                                  }`}
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {(form.pollType === '2 Options' ? [0, 1] : form.pollType === '4 Options' ? [0, 1, 2, 3] : []).map((i) => (
+                        <div key={i}>
+                          <label className='block text-sm font-medium text-slate-800 mb-1'>
+                            Option {i + 1}
+                          </label>
+                          <input
+                            type='text'
+                            value={form.pollOptions[i]}
+                            onChange={(e) => {
+                              const updated = [...form.pollOptions];
+                              updated[i] = e.target.value;
+                              setForm({ ...form, pollOptions: updated });
+                            }}
+                            placeholder='Enter Option'
+                            className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                          />
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </>
               )}
             </div>
