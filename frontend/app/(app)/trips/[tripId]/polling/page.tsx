@@ -101,6 +101,12 @@ export default function PollingPage() {
   const isLeader =
     trip.members.find((m) => m.id === CURRENT_USER_ID)?.role === 'Leader';
 
+  function handleStatusChange(pollId: string, status: 'Approved' | 'Rejected') {
+    setPolls((prev) =>
+      prev.map((p) => (p.id === pollId ? { ...p, status } : p)),
+    );
+  }
+
   function handleVote(pollId: string, vote: 'yes' | 'no') {
     setPolls((prev) =>
       prev.map((p) => {
@@ -239,6 +245,32 @@ export default function PollingPage() {
                         <XCircleIcon className='h-4 w-4' />
                         No
                       </button>
+                    </div>
+                  )}
+                  {/* Leader controls — Pending polls only */}
+                  {isLeader && poll.status === 'Pending' && (
+                    <div className='mt-4'>
+                      <p className='text-xs font-semibold text-slate-600 mb-2'>
+                        Leader Controls
+                      </p>
+                      <div className='flex items-center gap-3'>
+                        <button
+                          type='button'
+                          onClick={() => handleStatusChange(poll.id, 'Approved')}
+                          className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
+                        >
+                          <CheckCircleIcon className='h-4 w-4' />
+                          Approve
+                        </button>
+                        <button
+                          type='button'
+                          onClick={() => handleStatusChange(poll.id, 'Rejected')}
+                          className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'
+                        >
+                          <XCircleIcon className='h-4 w-4' />
+                          Reject
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
