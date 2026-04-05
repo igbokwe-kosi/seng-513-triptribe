@@ -110,6 +110,7 @@ export default function FlightsAndAccommodationsPage() {
 
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const [editForm, setEditForm] = useState({ name: '', details: '', time: '', date: '', location: '' });
+  const [entryPendingDelete, setEntryPendingDelete] = useState<Entry | null>(null);
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
@@ -165,6 +166,12 @@ export default function FlightsAndAccommodationsPage() {
     setEntryType('Flight');
     setTypeOpen(false);
     setShowModal(false);
+  }
+
+  function confirmDelete() {
+    if (!entryPendingDelete) return;
+    setEntries((prev) => prev.filter((e) => e.id !== entryPendingDelete.id));
+    setEntryPendingDelete(null);
   }
 
   function openEdit(entry: Entry) {
@@ -243,6 +250,7 @@ export default function FlightsAndAccommodationsPage() {
                   </button>
                   <button
                     type='button'
+                    onClick={() => setEntryPendingDelete(entry)}
                     className='text-slate-400 hover:text-rose-500 transition'
                   >
                     <TrashIcon className='h-4 w-4' />
@@ -253,6 +261,52 @@ export default function FlightsAndAccommodationsPage() {
           </ul>
         )}
       </div>
+
+      {/* Delete Confirmation */}
+      {entryPendingDelete ? (
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setEntryPendingDelete(null)}
+        >
+          <div
+            className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Are you sure you want to remove {entryPendingDelete.name}?
+              </h3>
+              <button
+                type='button'
+                onClick={() => setEntryPendingDelete(null)}
+                aria-label='Close'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>
+              If you remove this entry you cannot undo changes.
+            </p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setEntryPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDelete}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Edit Modal */}
       {editingEntry ? (
