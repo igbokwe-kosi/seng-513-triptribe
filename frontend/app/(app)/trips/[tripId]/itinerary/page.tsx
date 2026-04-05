@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { XMarkIcon, ChevronDownIcon } from '@heroicons/react/20/solid';
+import {
+  XMarkIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  MapPinIcon,
+  PencilIcon,
+  TrashIcon,
+} from '@heroicons/react/20/solid';
 
 type Tab = 'Group' | 'Personal';
 
@@ -78,7 +85,26 @@ export default function ItineraryPage() {
   const trip = MOCK_TRIPS[tripId];
 
   const [activeTab, setActiveTab] = useState<Tab>('Group');
-  const [groupEvents, setGroupEvents] = useState<ItineraryEvent[]>([]);
+  const [groupEvents, setGroupEvents] = useState<ItineraryEvent[]>(
+    tripId === '1'
+      ? [
+          { id: '1', date: 'March 5', name: 'Airport Pickup', time: '10:00 AM', location: 'Cancun Airport', details: '', createPoll: false },
+          { id: '2', date: 'March 6', name: 'Swimming with the Dolphins', time: '3:00 PM', location: 'Cancun Resort', details: '', createPoll: false },
+          { id: '3', date: 'March 8', name: 'Dinner at Nobu', time: '7:00 PM', location: 'Cancun Nobu', details: 'Reservation under John', createPoll: false },
+          { id: '4', date: 'March 10', name: 'Snorkeling Tour', time: '9:00 AM', location: 'Coral Reef Beach', details: '', createPoll: true },
+        ]
+      : tripId === '2'
+      ? [
+          { id: '1', date: 'July 1', name: 'Check-in at Disney Resort', time: '2:00 PM', location: 'Walt Disney World', details: '', createPoll: false },
+          { id: '2', date: 'July 3', name: 'Magic Kingdom Day', time: '9:00 AM', location: 'Magic Kingdom', details: '', createPoll: false },
+        ]
+      : tripId === '3'
+      ? [
+          { id: '1', date: 'May 17', name: 'Arrive in Toronto', time: '1:00 PM', location: 'Pearson Airport', details: '', createPoll: false },
+          { id: '2', date: 'May 18', name: 'CN Tower Visit', time: '11:00 AM', location: 'CN Tower', details: '', createPoll: false },
+        ]
+      : [],
+  );
   const [personalEvents, setPersonalEvents] = useState<ItineraryEvent[]>([]);
 
   const [showModal, setShowModal] = useState(false);
@@ -165,31 +191,80 @@ export default function ItineraryPage() {
             There are currently no itinerary details
           </p>
         ) : (
-          <ul className='space-y-2'>
-            {events.map((event) => (
-              <li
-                key={event.id}
-                className='flex items-center justify-between rounded-lg border border-gray-100 px-4 py-3 text-sm text-slate-700'
-              >
-                <div>
-                  <p className='font-medium'>{event.name}</p>
-                  <p className='text-xs text-slate-400'>
-                    {[event.date, event.time, event.location]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                </div>
-                <button
-                  type='button'
-                  onClick={() =>
-                    setEvents((prev) => prev.filter((e) => e.id !== event.id))
-                  }
-                  className='text-xs text-slate-400 hover:text-rose-500 transition'
+          <ul className='space-y-3'>
+            {events.map((event) => {
+              const dayNum = trip.dates.indexOf(event.date) + 1;
+              return (
+                <li
+                  key={event.id}
+                  className='flex rounded-xl border border-gray-200 overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'
                 >
-                  Remove
-                </button>
-              </li>
-            ))}
+                  {/* Left stub */}
+                  <div
+                    className='relative flex w-14 shrink-0 items-center justify-center bg-gray-100'
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(circle at -5px 50%, transparent 9px, #f3f4f6 9px)',
+                    }}
+                  >
+                    <span className='-rotate-90 whitespace-nowrap text-xs font-semibold text-slate-400'>
+                      {dayNum > 0 ? `Day ${dayNum}` : event.date}
+                    </span>
+                    <div className='absolute right-0 top-0 h-full border-r-2 border-dashed border-gray-300' />
+                  </div>
+
+                  {/* Content */}
+                  <div className='flex flex-1 flex-col justify-center gap-2 px-4 py-9.75'>
+                    <div className='grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-4'>
+                      <span className='text-sm font-medium text-slate-700'>
+                        {event.name}
+                      </span>
+                      <span className='flex items-center gap-1 text-sm text-slate-500'>
+                        <ClockIcon className='h-4 w-4 shrink-0' />
+                        {event.time || '—'}
+                      </span>
+                      <span className='flex items-center gap-1 text-sm text-slate-500'>
+                        <MapPinIcon className='h-4 w-4 shrink-0' />
+                        {event.location || '—'}
+                      </span>
+                      <div className='flex items-center gap-2'>
+                        <button
+                          type='button'
+                          onClick={() => {
+                            setForm({
+                              date: event.date,
+                              name: event.name,
+                              time: event.time,
+                              location: event.location,
+                              details: event.details,
+                              createPoll: event.createPoll ? 'Yes' : 'No',
+                            });
+                            setEvents((prev) =>
+                              prev.filter((e) => e.id !== event.id),
+                            );
+                            setShowModal(true);
+                          }}
+                          className='text-slate-400 hover:text-slate-600 transition'
+                        >
+                          <PencilIcon className='h-4 w-4' />
+                        </button>
+                        <button
+                          type='button'
+                          onClick={() =>
+                            setEvents((prev) =>
+                              prev.filter((e) => e.id !== event.id),
+                            )
+                          }
+                          className='text-slate-400 hover:text-rose-500 transition'
+                        >
+                          <TrashIcon className='h-4 w-4' />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
