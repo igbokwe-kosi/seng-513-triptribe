@@ -111,6 +111,13 @@ export default function ItineraryPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [pollOpen, setPollOpen] = useState(false);
 
+  const [editingEvent, setEditingEvent] = useState<{
+    event: ItineraryEvent;
+    dayNum: number;
+  } | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', time: '' });
+  const [eventPendingDelete, setEventPendingDelete] = useState<ItineraryEvent | null>(null);
+
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
   const events = activeTab === 'Group' ? groupEvents : personalEvents;
@@ -138,6 +145,24 @@ export default function ItineraryPage() {
     setForm(EMPTY_FORM);
     setPollOpen(false);
     setShowModal(false);
+  }
+
+  function confirmDelete() {
+    if (!eventPendingDelete) return;
+    setEvents((prev) => prev.filter((e) => e.id !== eventPendingDelete.id));
+    setEventPendingDelete(null);
+  }
+
+  function confirmEdit() {
+    if (!editingEvent || !editForm.name.trim()) return;
+    setEvents((prev) =>
+      prev.map((e) =>
+        e.id === editingEvent.event.id
+          ? { ...e, name: editForm.name, time: editForm.time }
+          : e,
+      ),
+    );
+    setEditingEvent(null);
   }
 
   return (
@@ -231,18 +256,8 @@ export default function ItineraryPage() {
                         <button
                           type='button'
                           onClick={() => {
-                            setForm({
-                              date: event.date,
-                              name: event.name,
-                              time: event.time,
-                              location: event.location,
-                              details: event.details,
-                              createPoll: event.createPoll ? 'Yes' : 'No',
-                            });
-                            setEvents((prev) =>
-                              prev.filter((e) => e.id !== event.id),
-                            );
-                            setShowModal(true);
+                            setEditingEvent({ event, dayNum });
+                            setEditForm({ name: event.name, time: event.time });
                           }}
                           className='text-slate-400 hover:text-slate-600 transition'
                         >
@@ -250,11 +265,7 @@ export default function ItineraryPage() {
                         </button>
                         <button
                           type='button'
-                          onClick={() =>
-                            setEvents((prev) =>
-                              prev.filter((e) => e.id !== event.id),
-                            )
-                          }
+                          onClick={() => setEventPendingDelete(event)}
                           className='text-slate-400 hover:text-rose-500 transition'
                         >
                           <TrashIcon className='h-4 w-4' />
@@ -268,6 +279,111 @@ export default function ItineraryPage() {
           </ul>
         )}
       </div>
+
+      {/* Delete Confirmation */}
+      {eventPendingDelete ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Are you sure you want to remove {eventPendingDelete.name}?
+              </h3>
+              <button
+                type='button'
+                onClick={() => setEventPendingDelete(null)}
+                aria-label='Close'
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
+              >
+                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>
+              If you remove this activity you cannot undo changes.
+            </p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setEventPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDelete}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Edit Activity Modal */}
+      {editingEvent ? (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl'>
+            <div className='flex items-center justify-between mb-2'>
+              <h3 className='text-xl font-bold text-slate-900'>Edit Activity</h3>
+              <button
+                type='button'
+                onClick={() => setEditingEvent(null)}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
+              >
+                <XMarkIcon className='h-5 w-5' />
+              </button>
+            </div>
+            <p className='text-sm text-slate-700 mb-5'>
+              Day {editingEvent.dayNum} - {editingEvent.event.date}
+            </p>
+
+            <div className='space-y-4'>
+              <div>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>
+                  Event Name
+                </label>
+                <input
+                  type='text'
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  placeholder='Enter event name'
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>
+                  Time
+                </label>
+                <input
+                  type='text'
+                  value={editForm.time}
+                  onChange={(e) => setEditForm({ ...editForm, time: e.target.value })}
+                  placeholder='Enter Time'
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                />
+              </div>
+            </div>
+
+            <div className='mt-6 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setEditingEvent(null)}
+                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmEdit}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* New Activity Modal */}
       {showModal ? (
