@@ -200,9 +200,16 @@ export default function SearchPageClient() {
                         <h2 className="text-2xl font-bold text-slate-900">{country.name}</h2>
 
                         {/* Emergency Info */}
-                        <details className="border p-4 rounded-xl" open>
-                            <summary className="font-semibold cursor-pointer">⚠ Emergency & Safety Info</summary>
-                            <div className="mt-2 text-sm text-slate-700">
+                        <details
+                            className="border p-4 rounded-xl"
+
+                            // only have this open when searching a country
+                            open={query !== '' && selectedCategories.length === 0}
+                        >
+                            <summary className="font-semibold cursor-pointer">
+                                ⚠ Emergency & Safety Info
+                            </summary>
+                            <div className="mt-2 text-sm">
                                 <p><strong>Contacts:</strong> {country.safety.sources}</p>
                                 <p><strong>Risk Areas:</strong> {country.safety.locations}</p>
                                 <p><strong>Precautions:</strong> {country.safety.precautions}</p>
