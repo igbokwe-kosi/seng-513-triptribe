@@ -22,7 +22,7 @@ export default function SearchPageClient() {
             const result = await res.json();
             setData(result);
         } catch {
-            setError('Country not found');
+            setError('Location not found');
             setData(null);
         } finally {
             setLoading(false);
