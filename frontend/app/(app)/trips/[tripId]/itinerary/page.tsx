@@ -78,6 +78,9 @@ const EMPTY_FORM = {
   location: '',
   details: '',
   createPoll: 'No' as 'Yes' | 'No',
+  pollQuestion: '',
+  pollType: 'Yes/No' as 'Yes/No' | '2 Options' | '4 Options',
+  pollOptions: ['', '', '', ''] as string[],
 };
 
 export default function ItineraryPage() {
@@ -88,35 +91,101 @@ export default function ItineraryPage() {
   const [groupEvents, setGroupEvents] = useState<ItineraryEvent[]>(
     tripId === '1'
       ? [
-          { id: '1', date: 'March 5', name: 'Airport Pickup', time: '10:00 AM', location: 'Cancun Airport', details: '', createPoll: false },
-          { id: '2', date: 'March 6', name: 'Swimming with the Dolphins', time: '3:00 PM', location: 'Cancun Resort', details: '', createPoll: false },
-          { id: '3', date: 'March 8', name: 'Dinner at Nobu', time: '7:00 PM', location: 'Cancun Nobu', details: 'Reservation under John', createPoll: false },
-          { id: '4', date: 'March 10', name: 'Snorkeling Tour', time: '9:00 AM', location: 'Coral Reef Beach', details: '', createPoll: true },
+          {
+            id: '1',
+            date: 'March 5',
+            name: 'Airport Pickup',
+            time: '10:00 AM',
+            location: 'Cancun Airport',
+            details: '',
+            createPoll: false,
+          },
+          {
+            id: '2',
+            date: 'March 6',
+            name: 'Swimming with the Dolphins',
+            time: '3:00 PM',
+            location: 'Cancun Resort',
+            details: '',
+            createPoll: false,
+          },
+          {
+            id: '3',
+            date: 'March 8',
+            name: 'Dinner at Nobu',
+            time: '7:00 PM',
+            location: 'Cancun Nobu',
+            details: 'Reservation under John',
+            createPoll: false,
+          },
+          {
+            id: '4',
+            date: 'March 10',
+            name: 'Snorkeling Tour',
+            time: '9:00 AM',
+            location: 'Coral Reef Beach',
+            details: '',
+            createPoll: true,
+          },
         ]
       : tripId === '2'
-      ? [
-          { id: '1', date: 'July 1', name: 'Check-in at Disney Resort', time: '2:00 PM', location: 'Walt Disney World', details: '', createPoll: false },
-          { id: '2', date: 'July 3', name: 'Magic Kingdom Day', time: '9:00 AM', location: 'Magic Kingdom', details: '', createPoll: false },
-        ]
-      : tripId === '3'
-      ? [
-          { id: '1', date: 'May 17', name: 'Arrive in Toronto', time: '1:00 PM', location: 'Pearson Airport', details: '', createPoll: false },
-          { id: '2', date: 'May 18', name: 'CN Tower Visit', time: '11:00 AM', location: 'CN Tower', details: '', createPoll: false },
-        ]
-      : [],
+        ? [
+            {
+              id: '1',
+              date: 'July 1',
+              name: 'Check-in at Disney Resort',
+              time: '2:00 PM',
+              location: 'Walt Disney World',
+              details: '',
+              createPoll: false,
+            },
+            {
+              id: '2',
+              date: 'July 3',
+              name: 'Magic Kingdom Day',
+              time: '9:00 AM',
+              location: 'Magic Kingdom',
+              details: '',
+              createPoll: false,
+            },
+          ]
+        : tripId === '3'
+          ? [
+              {
+                id: '1',
+                date: 'May 17',
+                name: 'Arrive in Toronto',
+                time: '1:00 PM',
+                location: 'Pearson Airport',
+                details: '',
+                createPoll: false,
+              },
+              {
+                id: '2',
+                date: 'May 18',
+                name: 'CN Tower Visit',
+                time: '11:00 AM',
+                location: 'CN Tower',
+                details: '',
+                createPoll: false,
+              },
+            ]
+          : [],
   );
   const [personalEvents, setPersonalEvents] = useState<ItineraryEvent[]>([]);
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [pollOpen, setPollOpen] = useState(false);
+  const [pollTypeOpen, setPollTypeOpen] = useState(false);
 
   const [editingEvent, setEditingEvent] = useState<{
     event: ItineraryEvent;
     dayNum: number;
   } | null>(null);
   const [editForm, setEditForm] = useState({ name: '', time: '' });
-  const [eventPendingDelete, setEventPendingDelete] = useState<ItineraryEvent | null>(null);
+  const [eventPendingDelete, setEventPendingDelete] =
+    useState<ItineraryEvent | null>(null);
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
@@ -282,8 +351,8 @@ export default function ItineraryPage() {
 
       {/* Delete Confirmation */}
       {eventPendingDelete ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
-          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEventPendingDelete(null)}>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-start justify-between gap-4'>
               <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
                 Are you sure you want to remove {eventPendingDelete.name}?
@@ -322,10 +391,12 @@ export default function ItineraryPage() {
 
       {/* Edit Activity Modal */}
       {editingEvent ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
-          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl'>
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEditingEvent(null)}>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-center justify-between mb-2'>
-              <h3 className='text-xl font-bold text-slate-900'>Edit Activity</h3>
+              <h3 className='text-xl font-bold text-slate-900'>
+                Edit Activity
+              </h3>
               <button
                 type='button'
                 onClick={() => setEditingEvent(null)}
@@ -346,7 +417,9 @@ export default function ItineraryPage() {
                 <input
                   type='text'
                   value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, name: e.target.value })
+                  }
                   placeholder='Enter event name'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
@@ -358,7 +431,9 @@ export default function ItineraryPage() {
                 <input
                   type='text'
                   value={editForm.time}
-                  onChange={(e) => setEditForm({ ...editForm, time: e.target.value })}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, time: e.target.value })
+                  }
                   placeholder='Enter Time'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
@@ -387,8 +462,8 @@ export default function ItineraryPage() {
 
       {/* New Activity Modal */}
       {showModal ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
-          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl'>
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={handleClose}>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[70vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-xl font-bold text-slate-900'>New Activity</h3>
@@ -525,6 +600,98 @@ export default function ItineraryPage() {
                   )}
                 </div>
               </div>
+
+              {/* Poll fields — only when createPoll is Yes */}
+              {form.createPoll === 'Yes' && (
+                <>
+                  {/* Poll Question */}
+                  <div>
+                    <label className='block text-sm font-medium text-slate-800 mb-1'>
+                      Poll Question
+                    </label>
+                    <input
+                      type='text'
+                      value={form.pollQuestion}
+                      onChange={(e) =>
+                        setForm({ ...form, pollQuestion: e.target.value })
+                      }
+                      placeholder='Enter Question'
+                      className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                    />
+                  </div>
+
+                  {/* Poll Type */}
+                  <div>
+                    <label className='block text-sm font-medium text-slate-800 mb-1'>
+                      Poll Type
+                    </label>
+                    <div className='relative'>
+                      <button
+                        type='button'
+                        onClick={() => setPollTypeOpen((v) => !v)}
+                        className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                      >
+                        {form.pollType}
+                        <ChevronDownIcon
+                          className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                      {pollTypeOpen && (
+                        <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
+                          {(['Yes/No', '2 Options', '4 Options'] as const).map(
+                            (opt) => (
+                              <button
+                                key={opt}
+                                type='button'
+                                onClick={() => {
+                                  setForm({
+                                    ...form,
+                                    pollType: opt,
+                                    pollOptions: ['', '', '', ''],
+                                  });
+                                  setPollTypeOpen(false);
+                                }}
+                                className={`w-full text-left px-4 py-2.5 text-sm transition ${
+                                  form.pollType === opt
+                                    ? 'bg-[#00c8b3] text-white'
+                                    : 'text-slate-700 hover:bg-gray-50'
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ),
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Option inputs */}
+                  {(form.pollType === '2 Options'
+                    ? [0, 1]
+                    : form.pollType === '4 Options'
+                      ? [0, 1, 2, 3]
+                      : []
+                  ).map((i) => (
+                    <div key={i}>
+                      <label className='block text-sm font-medium text-slate-800 mb-1'>
+                        Option {i + 1}
+                      </label>
+                      <input
+                        type='text'
+                        value={form.pollOptions[i]}
+                        onChange={(e) => {
+                          const updated = [...form.pollOptions];
+                          updated[i] = e.target.value;
+                          setForm({ ...form, pollOptions: updated });
+                        }}
+                        placeholder='Enter Option'
+                        className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                      />
+                    </div>
+                  ))}
+                </>
+              )}
             </div>
 
             {/* Actions */}
