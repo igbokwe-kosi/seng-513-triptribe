@@ -114,11 +114,18 @@ export default function PollingPage() {
   const [pollTypeOpen, setPollTypeOpen] = useState(false);
   const [itineraryOpen, setItineraryOpen] = useState(false);
   const [eventDateOpen, setEventDateOpen] = useState(false);
+  const [pollPendingDelete, setPollPendingDelete] = useState<Poll | null>(null);
 
   if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
 
   const isLeader =
     trip.members.find((m) => m.id === CURRENT_USER_ID)?.role === 'Leader';
+
+  function confirmDelete() {
+    if (!pollPendingDelete) return;
+    setPolls((prev) => prev.filter((p) => p.id !== pollPendingDelete.id));
+    setPollPendingDelete(null);
+  }
 
   function handleSubmitNewPoll() {
     if (!newPoll.question.trim()) return;
@@ -233,6 +240,7 @@ export default function PollingPage() {
                     <StatusBadge status={poll.status} />
                     <button
                       type='button'
+                      onClick={() => setPollPendingDelete(poll)}
                       className='text-slate-400 hover:text-rose-500 transition'
                     >
                       <TrashIcon className='h-4 w-4' />
@@ -331,6 +339,51 @@ export default function PollingPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation */}
+      {pollPendingDelete ? (
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setPollPendingDelete(null)}
+        >
+          <div
+            className='w-full max-w-sm rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-6 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='flex items-start justify-between gap-4 mb-3'>
+              <h3 className='text-lg font-bold text-slate-900'>
+                Are you sure you want to delete?
+              </h3>
+              <button
+                type='button'
+                onClick={() => setPollPendingDelete(null)}
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
+              >
+                <XMarkIcon className='h-4 w-4' />
+              </button>
+            </div>
+            <p className='text-sm text-slate-700 mb-5'>
+              If you delete you cannot undo changes.
+            </p>
+            <div className='flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setPollPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDelete}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* New Poll Modal */}
       {showNewPoll ? (
