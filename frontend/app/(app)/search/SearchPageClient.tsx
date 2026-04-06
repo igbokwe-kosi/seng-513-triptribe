@@ -47,11 +47,15 @@ export default function SearchPageClient() {
             // If query exists, fetch the country
             if (query) {
                 const country = await fetchCountryByName(query);
-                if (!country) throw new Error('Country not found');
+                if (!country) {
+                    setError ('Location not found');
+                    setData([]);
+                    setLoading(false);
+                    return;
+                }
                 countries = [country];
             } else {
                 // If no query, get all countries that contain locations matching categories
-                // We'll fetch them dynamically from your locations
                 const uniqueCountryNames = Array.from(
                     new Set(
                         locations
@@ -87,7 +91,7 @@ export default function SearchPageClient() {
             // Only include countries with at least 1 matching location
             setData(enrichedCountries.filter((c) => c.locations.length > 0));
         } catch {
-            setError('No countries or locations found');
+            setError('No locations found');
             setData([]);
         } finally {
             setLoading(false);
@@ -121,7 +125,7 @@ export default function SearchPageClient() {
                     const country = await fetchCountryByName(query);
                     if (!country) {
                         setData([]);
-                        setError('Country not found');
+                        setError('Location not found');
                         setLoading(false);
                         return;
                     }
@@ -168,7 +172,7 @@ export default function SearchPageClient() {
 
                 setData(filteredCountries);
             } catch {
-                setError('No countries or locations found');
+                setError('No locations found');
                 setData([]);
             } finally {
                 setLoading(false);
@@ -184,7 +188,7 @@ export default function SearchPageClient() {
                     <h1 className="text-6xl font-bold tracking-[-0.1em] text-slate-900">
                         Research
                     </h1>
-                    <p>Unsure where to go? Research popular destinations to visit.</p>
+                    <p>Unsure where to go? Search popular tourist destinations to visit and learn more.</p>
                 </div>
 
                 {/* RIGHT */}
@@ -270,7 +274,7 @@ export default function SearchPageClient() {
 
                         {/* Locations */}
                         <details className="border p-4 rounded-xl mt-4">
-                            <summary className="font-semibold cursor-pointer">Locations</summary>
+                            <summary className="font-semibold cursor-pointer">Tourist Destinations</summary>
                             <div className="mt-2 space-y-4">
                                 {country.locations.map((loc: any, i: number) => (
                                     <div key={i} className="border p-3 rounded-xl">
