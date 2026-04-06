@@ -1,10 +1,11 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership
 from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer
 from django.contrib.auth.models import User as AuthUser
-
+from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown
+from django.utils import timezone as tz
+from django.utils.dateparse import parse_datetime
 
 @api_view(['GET', 'POST'])
 def get_trips(request):
@@ -509,3 +510,113 @@ def trip_member_remove(request, trip_id, user_id):
     membership.delete()
 
     return Response({"message": "Member removed from trip."})
+
+@api_view(['GET', 'POST'])
+def countdowns(request):
+    if request.method == 'GET':
+        user_countdowns = Countdown.objects.filter(user=request.user).order_by('target_date')
+        result = []
+        for c in user_countdowns:
+            days_until = (c.target_date - tz.now()).days
+            result.append({
+                "id": c.id,
+                "title": c.title,
+                "description": c.description,
+                "target_date": c.target_date,
+                "days_until": max(0, days_until),
+                "trip": c.trip.id if c.trip else None,
+                "trip_name": c.trip.name if c.trip else None,
+                "created_at": c.created_at,
+            })
+        return Response(result)
+
+    if request.method == 'POST':
+        title = request.data.get('title')
+        description = request.data.get('description', '')
+        target_date = request.data.get('target_date')
+        trip_id = request.data.get('trip', None)
+
+        if not title or not target_date:
+            return Response({"error": "title and target_date are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        parsed_date = parse_datetime(target_date)
+        if not parsed_date:
+            return Response({"error": "Invalid target_date format. Use ISO 8601 e.g. 2026-08-01T10:00:00Z"}, status=status.HTTP_400_BAD_REQUEST)
+
+        trip = None
+        if trip_id:
+            try:
+                trip = Trip.objects.get(id=trip_id)
+                if trip.group and request.user not in trip.group.members.all():
+                    return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+            except Trip.DoesNotExist:
+                return Response({"error": "Trip not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        countdown = Countdown.objects.create(
+            user=request.user,
+            title=title,
+            description=description,
+            target_date=parsed_date,
+            trip=trip,
+        )
+
+        days_until = (countdown.target_date - tz.now()).days
+        return Response({
+            "id": countdown.id,
+            "title": countdown.title,
+            "description": countdown.description,
+            "target_date": countdown.target_date,
+            "days_until": max(0, days_until),
+            "trip": countdown.trip.id if countdown.trip else None,
+            "trip_name": countdown.trip.name if countdown.trip else None,
+            "created_at": countdown.created_at,
+        }, status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def countdown_detail(request, countdown_id):
+    try:
+        countdown = Countdown.objects.get(id=countdown_id, user=request.user)
+    except Countdown.DoesNotExist:
+        return Response({"error": "Countdown not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        days_until = (countdown.target_date - tz.now()).days
+        return Response({
+            "id": countdown.id,
+            "title": countdown.title,
+            "description": countdown.description,
+            "target_date": countdown.target_date,
+            "days_until": max(0, days_until),
+            "trip": countdown.trip.id if countdown.trip else None,
+            "trip_name": countdown.trip.name if countdown.trip else None,
+            "created_at": countdown.created_at,
+        })
+
+    if request.method == 'PUT':
+        countdown.title = request.data.get('title', countdown.title)
+        countdown.description = request.data.get('description', countdown.description)
+        
+        new_target_date = request.data.get('target_date')
+        if new_target_date:
+            parsed_date = parse_datetime(new_target_date)
+            if not parsed_date:
+                return Response({"error": "Invalid target_date format. Use ISO 8601 e.g. 2026-08-01T10:00:00Z"}, status=status.HTTP_400_BAD_REQUEST)
+            countdown.target_date = parsed_date
+
+        countdown.save()
+
+        days_until = (countdown.target_date - tz.now()).days
+        return Response({
+            "id": countdown.id,
+            "title": countdown.title,
+            "description": countdown.description,
+            "target_date": countdown.target_date,
+            "days_until": max(0, days_until),
+            "trip": countdown.trip.id if countdown.trip else None,
+            "trip_name": countdown.trip.name if countdown.trip else None,
+        })
+
+    if request.method == 'DELETE':
+        countdown.delete()
+        return Response({"message": "Countdown deleted."}, status=status.HTTP_200_OK)
