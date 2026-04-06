@@ -3,60 +3,66 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-const MOCK_TRIPS: Record<
-  string,
-  {
-    title: string;
-    startDate: string;
-    endDate: string;
-    location: string;
-    image: string;
-    travelers: string[];
-  }
-> = {
-  '1': {
-    title: 'Spring Break Beach Vacation Planning',
-    startDate: 'March 5',
-    endDate: 'March 12',
-    location: 'Cancun, Mexico',
-    image: '/trips/trip-image--1.png',
-    travelers: ['John', 'Jane', 'Bob', 'Alice'],
-  },
-  '2': {
-    title: 'Summer Family Trip',
-    startDate: 'July 1',
-    endDate: 'July 10',
-    location: 'Orlando, Florida',
-    image: '/trips/trip-image--2.png',
-    travelers: ['John', 'Jane'],
-  },
-  '3': {
-    title: 'Toronto Long Weekend',
-    startDate: 'May 17',
-    endDate: 'May 20',
-    location: 'Toronto, Canada',
-    image: '/trips/trip-image--3.png',
-    travelers: ['John', 'Bob'],
-  },
+type Trip = {
+  id: number;
+  name: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  photo: string;
+  background: string;
+};
+
+type Member = {
+  user_id: number;
+  username: string;
+  name: string;
+  profile_picture: string;
+  role: string;
 };
 
 export default function TripDetailPage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const trip = MOCK_TRIPS[tripId];
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  if (!trip) {
-    return <p className='text-slate-600'>Trip not found.</p>;
-  }
+  useEffect(() => {
+    const token = localStorage.getItem('access_token');
+    const headers = { Authorization: `Bearer ${token}` };
+
+    Promise.all([
+      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+    ])
+      .then(async ([tripRes, membersRes]) => {
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const tripData = await tripRes.json();
+        const membersData = membersRes.ok ? await membersRes.json() : [];
+        setTrip(tripData);
+        setMembers(membersData);
+      })
+      .catch(() => setError('Could not load trip.'))
+      .finally(() => setLoading(false));
+  }, [tripId]);
+
+  if (loading) return <p className='text-slate-600'>Loading...</p>;
+  if (error || !trip) return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
+
+  const startDate = new Date(trip.start_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const endDate = new Date(trip.end_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
   return (
     <div>
       {/* Header */}
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-3 tracking-[-8%]'>
-        {trip.title}
+        {trip.name}
       </h1>
       <p className='text-sm font-semibold text-slate-800'>
-        {trip.startDate} - {trip.endDate}
+        {startDate} - {endDate}
       </p>
       <p className='text-sm font-semibold text-slate-800 mb-4'>
         {trip.location}
@@ -76,16 +82,22 @@ export default function TripDetailPage() {
         {/* Trip photo card */}
         <div className='w-full sm:w-123 shrink-0 bg-white border border-gray-200 overflow-hidden px-3 pt-5'>
           <div className='relative w-full h-48 sm:h-56 overflow-hidden'>
-            <Image
-              src={trip.image}
-              alt={trip.title}
-              fill
-              className='object-cover'
-            />
+            {trip.photo ? (
+              <Image
+                src={trip.photo}
+                alt={trip.name}
+                fill
+                className='object-cover'
+              />
+            ) : (
+              <div className='w-full h-full bg-slate-100 flex items-center justify-center'>
+                <p className='text-sm text-slate-400'>No photo</p>
+              </div>
+            )}
           </div>
           <div className='py-4 px-3'>
             <p className='text-base font-semibold text-center text-gray-800 font-serif'>
-              {trip.title.replace(' Planning', '')}
+              {trip.name}
             </p>
           </div>
         </div>
@@ -97,9 +109,9 @@ export default function TripDetailPage() {
           </h2>
           <p className='text-sm font-semibold text-slate-800 mb-2'>Travelers</p>
           <ul className='space-y-0.5'>
-            {trip.travelers.map((name) => (
-              <li key={name} className='text-sm text-slate-700'>
-                {name}
+            {members.map((m) => (
+              <li key={m.user_id} className='text-sm text-slate-700'>
+                {m.name || m.username}
               </li>
             ))}
           </ul>
