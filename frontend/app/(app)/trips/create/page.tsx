@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ArrowUpCircleIcon,
   ChevronDownIcon,
@@ -21,6 +22,13 @@ const BACKGROUNDS = [
   'None',
 ];
 
+const BACKGROUND_KEY: Record<string, string> = {
+  'City Escape': 'city_escape',
+  'Tropical Getaway': 'tropical_getaway',
+  'Nature & Adventure': 'nature_adventure',
+  'None': 'none',
+};
+
 const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-md text-slate-900 outline-none placeholder:text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-200';
 const inputErrorClass =
@@ -28,6 +36,7 @@ const inputErrorClass =
 const labelClass = 'block text-xs font-medium text-slate-700 mb-1';
 
 export default function CreateTripPage() {
+  const router = useRouter();
   const [tripName, setTripName] = useState('');
   const [location, setLocation] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -48,6 +57,8 @@ export default function CreateTripPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [background, setBackground] = useState('City Escape');
   const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const friendsRef = useRef<HTMLDivElement>(null);
@@ -103,18 +114,49 @@ export default function CreateTripPage() {
     }
   };
 
-  const handleSubmit = () => {
-    console.log({
-      tripName,
-      location,
-      startDate,
-      endDate,
-      role,
-      selectedFriends,
-      inviteEmail,
-      photoFile,
-      background,
-    });
+  const handleSubmit = async () => {
+    const nameErr = !tripName.trim();
+    const locErr = !location.trim();
+    const startErr = !startDate;
+    const endErr = !endDate;
+    setTripNameError(nameErr);
+    setLocationError(locErr);
+    setStartDateError(startErr);
+    setEndDateError(endErr);
+    if (nameErr || locErr || startErr || endErr) return;
+
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const res = await fetch('http://localhost:8000/api/trips/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({
+          name: tripName.trim(),
+          location: location.trim(),
+          start_date: `${startDate}T00:00:00Z`,
+          end_date: `${endDate}T23:59:59Z`,
+          background: BACKGROUND_KEY[background] ?? 'none',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(
+          typeof data === 'object'
+            ? Object.values(data).flat().join(' ')
+            : 'Failed to create trip.',
+        );
+        return;
+      }
+      router.push(`/trips/${data.id}`);
+    } catch {
+      setSubmitError('Could not connect to server.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
