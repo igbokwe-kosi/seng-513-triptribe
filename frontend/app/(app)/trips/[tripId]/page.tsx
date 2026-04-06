@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
 const MOCK_TRIPS: Record<
@@ -112,26 +113,31 @@ export default function TripDetailPage() {
             title: 'Members',
             description: 'View and Edit Trip Members',
             image: '/trips/trip-image--members.svg',
+            href: `/trips/${tripId}/members`,
           },
           {
             title: 'Flights and Accommodations',
             description: 'View and Edit Flight and Accommodations Planning',
             image: '/trips/trip-image--flights.svg',
+            href: `/trips/${tripId}/flights-and-accommodations`,
           },
           {
             title: 'Itinerary',
             description: 'View and Edit Timeline of Trip',
             image: '/trips/trip-image--itinerary.svg',
+            href: `/trips/${tripId}/itinerary`,
           },
           {
             title: 'Polling',
             description: 'Vote on Current Polls and View Past Polls',
             image: '/trips/trip-image--polling.svg',
+            href: `/trips/${tripId}/polling`,
           },
         ].map((section) => (
-          <div
+          <Link
             key={section.title}
-            className='bg-[#e8f0f2] rounded-2xl pt-4 px-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow'
+            href={section.href}
+            className='bg-[#e8f0f2] rounded-2xl pt-4 px-4 flex flex-col justify-between hover:shadow-md transition-shadow'
           >
             <div>
               <h3 className='text-base font-bold text-slate-900'>
@@ -149,7 +155,7 @@ export default function TripDetailPage() {
                 className=''
               />
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -162,12 +168,12 @@ export default function TripDetailPage() {
           <p className='text-sm text-slate-500 mb-6'>
             View current pins and pin new attractions, restaurants and more
           </p>
-          <button
-            type='button'
-            className='rounded-xl bg-[#00c8b3] px-4 py-3 text-md tracking-[-0.5%] font-bold text-black transition hover:bg-[#33d3c2]'
+          <Link
+            href={`/trips/${tripId}/map`}
+            className='rounded-xl bg-[#00c8b3] px-4 py-3 text-md tracking-[-0.5%] font-bold text-black transition hover:bg-[#33d3c2] inline-block'
           >
             View Map
-          </button>
+          </Link>
         </div>
         <div className='bg-[#E5F4FF] px-16 sm:px-80 py-16 sm:py-48 self-stretch sm:self-auto flex items-center justify-center'>
           <Image

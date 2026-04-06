@@ -1,7 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from trips.models import Trip
+from trips.models import Trip, TripMembership
 from .models import Poll, Vote
 from .serializers import PollSerializer, VoteSerializer
 
@@ -22,6 +22,9 @@ def trip_polls(request, trip_id):
         return Response(serializer.data)
 
     if request.method == 'POST':
+        membership = TripMembership.objects.filter(trip=trip, user=request.user).first()
+        if membership and membership.role == "viewer":
+            return Response({"error": "Viewers cannot create polls."}, status=status.HTTP_403_FORBIDDEN)
         serializer = PollSerializer(data=request.data, context={"trip": trip})
         if serializer.is_valid():
             serializer.save(trip=trip)
@@ -45,6 +48,9 @@ def poll_votes(request, poll_id):
         return Response(serializer.data)
 
     if request.method == 'POST':
+        membership = TripMembership.objects.filter(trip=poll.trip, user=request.user).first()
+        if membership and membership.role == "viewer":
+            return Response({"error": "Viewers cannot vote."}, status=status.HTTP_403_FORBIDDEN)
         user_id = request.data.get("user")
         if Vote.objects.filter(poll=poll, user_id=user_id).exists():
             return Response(

@@ -1,6 +1,8 @@
 from django.db import models
 from groups.models import Group
 import uuid
+from django.contrib.auth.models import User
+
 
 class Trip(models.Model):
     BACKGROUND_CHOICES = [
@@ -96,3 +98,32 @@ class Location(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class TripMembership(models.Model):
+    ROLE_CHOICES = [
+        ("leader", "Leader"),
+        ("member", "Member"),
+        ("viewer", "Viewer"),
+    ]
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="trip_memberships")
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="member")
+
+    class Meta:
+        unique_together = ('trip', 'user')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.trip.name} ({self.role})"
+
+
+class Countdown(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="countdowns")
+    title = models.CharField(max_length=100)
+    description = models.TextField(blank=True, default='')
+    target_date = models.DateTimeField()
+    trip = models.ForeignKey(Trip, on_delete=models.SET_NULL, null=True, blank=True, related_name="countdowns")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} - {self.user.username}"
