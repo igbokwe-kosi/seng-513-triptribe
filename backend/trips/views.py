@@ -424,3 +424,88 @@ def join_trip(request):
         "invite_code": trip.invite_code,
         "role": "member",
     })
+
+@api_view(['GET'])
+def trip_members(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    memberships = TripMembership.objects.filter(trip=trip)
+    result = [{
+        "user_id": m.user.id,
+        "username": m.user.username,
+        "name": m.user.profile.name,
+        "profile_picture": m.user.profile.profile_picture,
+        "role": m.role,
+    } for m in memberships]
+
+    return Response(result)
+
+
+@api_view(['PUT'])
+def trip_member_role(request, trip_id, user_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        requester = TripMembership.objects.get(trip=trip, user=request.user)
+        if requester.role != "leader":
+            return Response({"error": "Only the leader can change roles."}, status=status.HTTP_403_FORBIDDEN)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    try:
+        membership = TripMembership.objects.get(trip=trip, user_id=user_id)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "User not found in this trip."}, status=status.HTTP_404_NOT_FOUND)
+
+    if membership.role == "leader":
+        return Response({"error": "Cannot change the leader's role."}, status=status.HTTP_400_BAD_REQUEST)
+
+    new_role = request.data.get("role")
+    if new_role not in ["member", "viewer"]:
+        return Response({"error": "Role must be 'member' or 'viewer'."}, status=status.HTTP_400_BAD_REQUEST)
+
+    membership.role = new_role
+    membership.save()
+
+    return Response({
+        "user_id": membership.user.id,
+        "username": membership.user.username,
+        "role": membership.role,
+    })
+
+
+@api_view(['DELETE'])
+def trip_member_remove(request, trip_id, user_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        requester = TripMembership.objects.get(trip=trip, user=request.user)
+        if requester.role != "leader":
+            return Response({"error": "Only the leader can remove members."}, status=status.HTTP_403_FORBIDDEN)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    try:
+        membership = TripMembership.objects.get(trip=trip, user_id=user_id)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "User not found in this trip."}, status=status.HTTP_404_NOT_FOUND)
+
+    if membership.role == "leader":
+        return Response({"error": "Cannot remove the leader."}, status=status.HTTP_400_BAD_REQUEST)
+
+    trip.group.members.remove(membership.user)
+    membership.delete()
+
+    return Response({"message": "Member removed from trip."})
