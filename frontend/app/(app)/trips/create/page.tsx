@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { uploadFile } from '@/lib/uploadFile';
 import {
   ArrowUpCircleIcon,
   ChevronDownIcon,
@@ -26,7 +27,7 @@ const BACKGROUND_KEY: Record<string, string> = {
   'City Escape': 'city_escape',
   'Tropical Getaway': 'tropical_getaway',
   'Nature & Adventure': 'nature_adventure',
-  'None': 'none',
+  None: 'none',
 };
 
 const inputClass =
@@ -115,6 +116,7 @@ export default function CreateTripPage() {
   };
 
   const handleSubmit = async () => {
+    console.log('submit clicked');
     const nameErr = !tripName.trim();
     const locErr = !location.trim();
     const startErr = !startDate;
@@ -127,7 +129,13 @@ export default function CreateTripPage() {
 
     setSubmitting(true);
     setSubmitError('');
+
     try {
+      let photoUrl = '';
+      if (photoFile) {
+        photoUrl = await uploadFile('trip-photos', photoFile);
+      }
+
       const res = await fetch('http://localhost:8000/api/trips/', {
         method: 'POST',
         headers: {
@@ -140,6 +148,7 @@ export default function CreateTripPage() {
           start_date: `${startDate}T00:00:00Z`,
           end_date: `${endDate}T23:59:59Z`,
           background: BACKGROUND_KEY[background] ?? 'none',
+          photo: photoUrl,
         }),
       });
       const data = await res.json();
