@@ -39,27 +39,55 @@ export default function SearchPageClient() {
     };
 
     const handleSearch = async () => {
-        if (!query) return;
-        setSelectedCategories([]);
         setLoading(true);
         setError('');
-
         try {
-            const country = await fetchCountryByName(query);
-            if (!country) {
-                setError('Location not found');
-                setData([]);
-                return;
+            let countries: any[] = [];
+
+            // If query exists, fetch the country
+            if (query) {
+                const country = await fetchCountryByName(query);
+                if (!country) throw new Error('Country not found');
+                countries = [country];
+            } else {
+                // If no query, get all countries that contain locations matching categories
+                // We'll fetch them dynamically from your locations
+                const uniqueCountryNames = Array.from(
+                    new Set(
+                        locations
+                            .filter((loc) =>
+                                selectedCategories.length
+                                    ? selectedCategories.every((cat) => loc.categories.includes(cat))
+                                    : true
+                            )
+                            .map((loc) => loc.name)
+                    )
+                );
+
+                for (const name of uniqueCountryNames) {
+                    const country = await fetchCountryByName(name);
+                    if (country) countries.push(country);
+                }
             }
 
-            const enrichedLocations = country.locations.map((loc: any) => ({
-                ...loc,
-                categories: locations.find((l) => l.name === loc.name)?.categories || [],
-            }));
+            // Enrich locations with categories and filter by selected categories
+            const enrichedCountries = countries.map((country) => {
+                const enrichedLocations = country.locations
+                    .map((loc: any) => ({
+                        ...loc,
+                        categories: locations.find((l) => l.name === loc.name)?.categories || [],
+                    }))
+                    .filter((loc: any) =>
+                        selectedCategories.every((cat) => loc.categories.includes(cat))
+                    );
 
-            setData([{ ...country, locations: enrichedLocations }]);
+                return { ...country, locations: enrichedLocations };
+            });
+
+            // Only include countries with at least 1 matching location
+            setData(enrichedCountries.filter((c) => c.locations.length > 0));
         } catch {
-            setError('Location not found');
+            setError('No countries or locations found');
             setData([]);
         } finally {
             setLoading(false);
@@ -72,12 +100,12 @@ export default function SearchPageClient() {
                 ? prev.filter((c) => c !== category)
                 : [...prev, category]
         );
-        setQuery('');
+        // setQuery('');
     };
 
     useEffect(() => {
         (async () => {
-            if (selectedCategories.length === 0) {
+            if (!query && selectedCategories.length === 0) {
                 setData([]);
                 return;
             }
@@ -86,43 +114,67 @@ export default function SearchPageClient() {
             setError('');
 
             try {
-                const matchingLocations = locations.filter((loc) =>
-                    selectedCategories.every((cat) => loc.categories.includes(cat))
-                );
+                let countries: any[] = [];
 
-                const countryMap: Record<string, any> = {};
-
-                for (const loc of matchingLocations) {
-                    const country = await fetchCountryByName(loc.name);
-                    if (!country) continue;
-
-                    const filteredLocations = country.locations
-                        .map((l: any) => ({
-                            ...l,
-                            categories: locations.find((loc2) => loc2.name === l.name)?.categories || [],
-                        }))
-                        .filter((l: any) =>
-                            selectedCategories.every((cat) => l.categories.includes(cat))
-                        );
-
-                    if (filteredLocations.length === 0) continue;
-
-                    if (!countryMap[country.name]) {
-                        countryMap[country.name] = { ...country, locations: filteredLocations };
-                    } else {
-                        countryMap[country.name].locations.push(...filteredLocations);
+                if (query) {
+                    // If query exists, fetch only that country
+                    const country = await fetchCountryByName(query);
+                    if (!country) {
+                        setData([]);
+                        setError('Country not found');
+                        setLoading(false);
+                        return;
                     }
+
+                    countries = [country];
+                } else if (selectedCategories.length > 0) {
+                    // If no query, fetch countries that have locations matching categories
+                    const matchingLocations = locations.filter((loc) =>
+                        selectedCategories.every((cat) => loc.categories.includes(cat))
+                    );
+
+                    const countryMap: Record<string, any> = {};
+
+                    for (const loc of matchingLocations) {
+                        const country = await fetchCountryByName(loc.name);
+                        if (!country) continue;
+                        if (!countryMap[country.name]) countryMap[country.name] = country;
+                    }
+
+                    countries = Object.values(countryMap);
                 }
 
-                setData(Object.values(countryMap));
+                // Enrich locations with categories and filter locations
+                const enrichedCountries = countries.map((country) => {
+                    const enrichedLocations = country.locations
+                        .map((loc: any) => ({
+                            ...loc,
+                            categories: locations.find((l) => l.name === loc.name)?.categories || [],
+                        }))
+                        // Only include locations that match ALL selected categories
+                        .filter((loc: any) =>
+                            selectedCategories.every((cat) => loc.categories.includes(cat))
+                        );
+
+                    return { ...country, locations: enrichedLocations };
+                });
+
+                // Only include countries with at least one matching location
+                const filteredCountries = enrichedCountries.filter((c) => c.locations.length > 0);
+
+                if (filteredCountries.length === 0) {
+                    setError('No locations found');
+                }
+
+                setData(filteredCountries);
             } catch {
-                setError('No locations found for selected categories');
+                setError('No countries or locations found');
                 setData([]);
             } finally {
                 setLoading(false);
             }
         })();
-    }, [selectedCategories]);
+    }, [query, selectedCategories]);
 
     return (
         <section className="mx-auto w-full max-w-400 pb-28 font-[Ibarra_Real_Nova,serif]">
