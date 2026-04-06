@@ -25,6 +25,7 @@ export default function SettingsPage() {
       try {
         const res = await fetch('http://localhost:8000/api/auth/profile/', {
           headers: {
+            'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           },
       });
@@ -71,7 +72,7 @@ export default function SettingsPage() {
   const handleSaveChanges = async () => {
     if (!profileData) return;
     try {
-      const res = await fetch('http://localhost:8000/api/auth/profile/', {
+      const res = await fetch('http://localhost:8000/api/auth/profile/update/', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -85,12 +86,16 @@ export default function SettingsPage() {
         }),
       });
   
-      if (!res.ok) throw new Error('Failed to save profile');
+      const json = await res.json()
+      if(!res.ok) {
+        console.error('Backend error.', json);
+        alert(json.error || 'Failed to save profile');
+        return;
+      }
   
-      const updatedData = await res.json();
       setProfileData({
         ...profileData,
-        ...updatedData,
+        ...json,
       });
   
       alert('Profile updated successfully!');
