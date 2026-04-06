@@ -167,6 +167,17 @@ def change_password(request):
     if not user.check_password(old_password):
         return Response({"error": "Old password is incorrect."}, status=status.HTTP_400_BAD_REQUEST)
 
+    if len(new_password) < 8:
+        return Response({"error": "Password must be at least 8 characters long."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isupper() for c in new_password):
+        return Response({"error": "Password must contain at least one uppercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.islower() for c in new_password):
+        return Response({"error": "Password must contain at least one lowercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isdigit() for c in new_password):
+        return Response({"error": "Password must contain at least one number."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c in '!@#$%^&*()_+-=[]{}|;:,.<>?' for c in new_password):
+        return Response({"error": "Password must contain at least one special character."}, status=status.HTTP_400_BAD_REQUEST)
+
     user.set_password(new_password)
     user.save()
     return Response({"message": "Password changed successfully."})
