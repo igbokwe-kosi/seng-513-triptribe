@@ -168,12 +168,12 @@ export default function TripDetailPage() {
           <p className='text-sm text-slate-500 mb-6'>
             View current pins and pin new attractions, restaurants and more
           </p>
-          <button
-            type='button'
-            className='rounded-xl bg-[#00c8b3] px-4 py-3 text-md tracking-[-0.5%] font-bold text-black transition hover:bg-[#33d3c2]'
+          <Link
+            href={`/trips/${tripId}/map`}
+            className='rounded-xl bg-[#00c8b3] px-4 py-3 text-md tracking-[-0.5%] font-bold text-black transition hover:bg-[#33d3c2] inline-block'
           >
             View Map
-          </button>
+          </Link>
         </div>
         <div className='bg-[#E5F4FF] px-16 sm:px-80 py-16 sm:py-48 self-stretch sm:self-auto flex items-center justify-center'>
           <Image
