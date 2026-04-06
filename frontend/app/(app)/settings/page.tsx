@@ -1,25 +1,27 @@
 "use client";
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect} from 'react';
 import Head from 'next/head';
-import { profile } from 'console';
 
 type ProfileData = {
   name: string;
   email: string;
   username: string;
-  location: string;
+  location?: string;
   profileImageUrl?: string;
 };
 
-//export const metadata: Metadata = {
-//  title: 'Settings | TripTribe',
-//};
-
 export default function SettingsPage() {
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    old_password: '',
+    new_password: '',
+    confirm_password: '',
+  });
+  const [passwordError, setPasswordError] = useState('');
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -28,11 +30,11 @@ export default function SettingsPage() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           },
-      });
-      
+        });
+
         if (!res.ok) throw new Error('Failed to fetch profile');
         const data = await res.json();
-  
+
         setProfileData({
           name: data.name,
           email: data.email,
@@ -44,13 +46,13 @@ export default function SettingsPage() {
         console.error(err);
       }
     };
-  
+
     fetchProfile();
   }, []);
 
   if (!profileData) return <p>Loading profile...</p>
 
-  const initials = profileData.name
+  const initials = (profileData.name || '')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -85,23 +87,59 @@ export default function SettingsPage() {
           location: profileData.location,
         }),
       });
-  
+
       const json = await res.json()
       if(!res.ok) {
         console.error('Backend error.', json);
         alert(json.error || 'Failed to save profile');
         return;
       }
-  
+
       setProfileData({
-        ...profileData,
-        ...json,
+        name: json.name,
+        email: json.email,
+        username: json.username,
+        location: json.location,
+        profileImageUrl: json.profile_picture,
       });
-  
+
       alert('Profile updated successfully!');
     } catch (err) {
       console.error(err);
       alert('Error saving profile. Try again.');
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setPasswordError('');
+    if (passwordData.new_password !== passwordData.confirm_password) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/change-password/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({
+          old_password: passwordData.old_password,
+          new_password: passwordData.new_password,
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        setPasswordError(json.error || 'Failed to change password.');
+        return;
+      }
+
+      alert('Password changed successfully!');
+      setShowPasswordModal(false);
+      setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
+    } catch (err) {
+      setPasswordError('Error changing password. Try again.');
     }
   };
 
@@ -172,10 +210,11 @@ export default function SettingsPage() {
               >
                 Save Changes
               </button>
-              
+
               <button
                 type='button'
                 className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                onClick={() => setShowPasswordModal(true)}
               >
                 Change Password
               </button>
@@ -190,6 +229,72 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
+
+      {showPasswordModal && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-2xl p-8 w-full max-w-md'>
+            <h2 className='text-xl font-semibold mb-6'>Change Password</h2>
+
+            {passwordError && (
+              <p className='text-red-500 text-sm mb-4'>{passwordError}</p>
+            )}
+
+            <div className='flex flex-col gap-4'>
+              <div>
+                <label className='block text-sm font-medium text-slate-700 mb-1'>Current Password</label>
+                <input
+                  type='password'
+                  value={passwordData.old_password}
+                  onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
+                  className='w-full border rounded-xl px-3 py-2 text-sm'
+                  placeholder='Enter current password'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-medium text-slate-700 mb-1'>New Password</label>
+                <input
+                  type='password'
+                  value={passwordData.new_password}
+                  onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
+                  className='w-full border rounded-xl px-3 py-2 text-sm'
+                  placeholder='Enter new password'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-medium text-slate-700 mb-1'>Confirm New Password</label>
+                <input
+                  type='password'
+                  value={passwordData.confirm_password}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
+                  className='w-full border rounded-xl px-3 py-2 text-sm'
+                  placeholder='Confirm new password'
+                />
+              </div>
+            </div>
+
+            <div className='flex gap-3 mt-6'>
+              <button
+                type='button'
+                onClick={handleChangePassword}
+                className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+              >
+                Save
+              </button>
+              <button
+                type='button'
+                onClick={() => {
+                  setShowPasswordModal(false);
+                  setPasswordError('');
+                  setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
+                }}
+                className='rounded-2xl bg-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-300'
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
