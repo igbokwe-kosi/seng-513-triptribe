@@ -80,9 +80,9 @@ export default function MapClient({ center, initialPins }: MapClientProps) {
   }
 
   return (
-    <div className='flex flex-col sm:flex-row gap-0 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden'>
+    <div className='flex flex-col sm:flex-row gap-0 p-6 bg-[#F5FEFD] rounded-2xl shadow-sm border border-gray-100 overflow-hidden'>
       {/* Map */}
-      <div className='flex-1 min-h-[420px] sm:min-h-[540px]'>
+      <div className='flex-1 min-h-[420px] sm:min-h-[540px] rounded-xl overflow-hidden'>
         <MapContainer
           center={center}
           zoom={13}
@@ -117,12 +117,12 @@ export default function MapClient({ center, initialPins }: MapClientProps) {
 
       {/* Search panel */}
       <div className='w-full sm:w-64 shrink-0 border-t sm:border-t-0 sm:border-l border-gray-100 p-5 flex flex-col gap-3'>
-        <p className='text-sm font-semibold text-slate-700'>
+        <p className='text-sm text-slate-900'>
           Add new pins by searching below
         </p>
 
         {/* Search input */}
-        <div className='flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2'>
+        <div className='flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2'>
           <input
             type='text'
             value={query}
