@@ -14,7 +14,7 @@ def health(request):
 def dashboard(request):
     user = request.user
 
-    from trips.models import Trip
+    from trips.models import Trip, Countdown
     from trips.serializers import TripSerializer
     upcoming_trips = Trip.objects.filter(
         group__members=user,
@@ -57,8 +57,20 @@ def dashboard(request):
     except Exception as e:
         print("Friend requests error:", e)
 
+    user_countdowns = Countdown.objects.filter(user=user).order_by('target_date')
+    countdowns_data = [{
+        "id": c.id,
+        "title": c.title,
+        "description": c.description,
+        "target_date": c.target_date,
+        "days_until": max(0, (c.target_date - timezone.now()).days),
+        "trip": c.trip.id if c.trip else None,
+        "trip_name": c.trip.name if c.trip else None,
+    } for c in user_countdowns]
+
     return Response({
         "upcoming_trips": trips_with_countdown,
         "unanswered_polls": unanswered_polls,
         "friend_requests": friend_requests,
+        "countdowns": countdowns_data,
     })
