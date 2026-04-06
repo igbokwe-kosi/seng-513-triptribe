@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect} from 'react';
 import Head from 'next/head';
+import { profile } from 'console';
 
 type ProfileData = {
   name: string;
@@ -62,6 +63,43 @@ export default function SettingsPage() {
     { label: 'Location', value: profileData.location },
   ];
 
+  const handleFieldChange = (field: keyof ProfileData, value: string) => {
+    if (!profileData) return;
+    setProfileData({ ...profileData, [field]: value });
+  }
+
+  const handleSaveChanges = async () => {
+    if (!profileData) return;
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/profile/', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({
+          name: profileData.name,
+          email: profileData.email,
+          username: profileData.username,
+          location: profileData.location,
+        }),
+      });
+  
+      if (!res.ok) throw new Error('Failed to save profile');
+  
+      const updatedData = await res.json();
+      setProfileData({
+        ...profileData,
+        ...updatedData,
+      });
+  
+      alert('Profile updated successfully!');
+    } catch (err) {
+      console.error(err);
+      alert('Error saving profile. Try again.');
+    }
+  };
+
   return (
     <>
       <Head>
@@ -114,7 +152,9 @@ export default function SettingsPage() {
                   className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'
                 >
                   <span className='text-md font-medium'>{field.label}</span>
-                  <span className='text-md'>{field.value}</span>
+                  <input type="text" value={profileData[field.label.toLowerCase() as keyof ProfileData] || ''}
+                  onChange={(e) => handleFieldChange(field.label.toLowerCase() as keyof ProfileData, e.target.value)}
+                  className="border rounded px-2 py-1 text-md w-56 sm:w72" />
                 </div>
               ))}
             </div>
@@ -123,10 +163,11 @@ export default function SettingsPage() {
               <button
                 type='button'
                 className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                onClick={handleSaveChanges}
               >
                 Save Changes
               </button>
-
+              
               <button
                 type='button'
                 className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
