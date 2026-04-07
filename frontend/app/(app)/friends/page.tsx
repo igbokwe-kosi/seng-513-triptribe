@@ -43,6 +43,12 @@ export default function FriendsPage() {
   );
   const [groups, setGroups] = useState<any[]>([]);
 
+  useEffect(() => {
+  fetch("http://localhost:8000/api/groups/?user_id=1")
+    .then(res => res.json())
+    .then(data => setGroups(data));
+}, []);
+
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
   };
