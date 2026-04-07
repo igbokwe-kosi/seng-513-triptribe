@@ -62,6 +62,39 @@ export default function EditTripPage() {
     fetchTrip();
   }, [tripId]);
 
+  const [submitError, setSubmitError] = useState('');
+
+  const handleSubmit = async () => {
+    setSubmitError('');
+    try {
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({
+          name: form.name,
+          location: form.location,
+          start_date: form.start_date,
+          end_date: form.end_date,
+          background: form.background,
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        setSubmitError(JSON.stringify(json));
+        return;
+      }
+
+      router.push(`/trips/${tripId}`);
+    } catch (err) {
+      console.error(err);
+      setSubmitError('Something went wrong. Please try again.');
+    }
+  };
+
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
@@ -191,6 +224,10 @@ export default function EditTripPage() {
           </select>
         </div>
 
+        {submitError && (
+          <p className='text-red-500 text-sm'>{submitError}</p>
+        )}
+
         {/* Actions */}
         <div className='flex items-center justify-between pt-2'>
           <button
@@ -202,8 +239,8 @@ export default function EditTripPage() {
           </button>
           <button
             type='button'
-            disabled
-            className='rounded-xl bg-[#00c8b3] px-6 py-2.5 text-sm font-semibold text-slate-900 opacity-40 cursor-not-allowed'
+            onClick={handleSubmit}
+            className='rounded-xl bg-[#00c8b3] px-6 py-2.5 text-sm font-semibold text-slate-900 hover:bg-[#33d3c2] transition'
           >
             Submit
           </button>
