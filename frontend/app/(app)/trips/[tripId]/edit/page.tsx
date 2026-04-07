@@ -68,6 +68,23 @@ export default function EditTripPage() {
 
   const [submitError, setSubmitError] = useState('');
 
+  const handleDelete = async () => {
+    if (!confirm('Are you sure you want to delete this trip? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      });
+      if (!res.ok) throw new Error('Failed to delete trip');
+      router.push('/trips');
+    } catch (err) {
+      console.error(err);
+      setSubmitError('Failed to delete trip. Please try again.');
+    }
+  };
+
   const handleSubmit = async () => {
     setSubmitError('');
     try {
@@ -262,8 +279,8 @@ export default function EditTripPage() {
 
         <button
           type='button'
-          disabled
-          className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 opacity-40 cursor-not-allowed'
+          onClick={handleDelete}
+          className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
         >
           Delete Trip
         </button>
