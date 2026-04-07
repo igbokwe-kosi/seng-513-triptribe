@@ -19,6 +19,7 @@ type Friend = {
 export default function FriendsPage() {
   const [friendList, setFriendList] = useState<Friend[]>([]);
   const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null);
+  const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
 
   useEffect(() => {
     async function loadFriends() {
@@ -48,6 +49,29 @@ export default function FriendsPage() {
     }
     loadFriends();
   }, []);
+
+  useEffect(() => {
+    async function loadFriendRequests() {
+      try {
+        const res = await fetch("http://localhost:8000/api/users/friends/pending/", {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          }
+        });
+        const data = await res.json()
+        const requests = Array.isArray(data) ? data.map((r: any) => ({
+          id: r.id,
+          name: r.id,
+          username: r.from_username,
+          initial: r.from_name?.[0] ?? '',
+        })) : [];
+        setFriendRequests(requests)
+      } catch (err) {
+        setFriendRequests([]);
+      }
+    }
+  })
 
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
