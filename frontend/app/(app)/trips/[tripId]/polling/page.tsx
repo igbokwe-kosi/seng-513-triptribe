@@ -1,214 +1,203 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { ChevronDownIcon, TrashIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
-// Simulated logged-in user
-const CURRENT_USER_ID = '1'; // johndoey — Leader for all mock trips
-
-type Role = 'Leader' | 'Member' | 'Viewer';
-type PollStatus = 'Pending' | 'Approved' | 'Rejected';
-type PollType = 'Yes/No' | '2 Options' | '4 Options';
-
-const EMPTY_NEW_POLL = {
-  pollType: 'Yes/No' as PollType,
-  question: '',
-  details: '',
-  pollOptions: ['', '', '', ''] as string[],
-  isItineraryEvent: 'No' as 'Yes' | 'No',
-  eventDate: '',
-  eventName: '',
-  eventTime: '',
-  eventLocation: '',
-  additionalDetails: '',
-};
+type PollStatus = 'open' | 'approved' | 'vetoed';
 
 type Poll = {
-  id: string;
-  title: string;
-  description: string;
+  id: number;
+  name: string;
+  desc: string;
   date: string;
-  time: string;
+  start_time: string | null;
+  end_time: string | null;
   status: PollStatus;
-  yesVotes: number;
-  noVotes: number;
-  unanswered: number;
-  userVote: 'yes' | 'no' | null;
+  yes_count: number;
+  no_count: number;
+  creator: number;
 };
 
-const MOCK_TRIPS: Record<
-  string,
-  {
-    title: string;
-    dates: string[];
-    members: { id: string; role: Role }[];
+const EMPTY_NEW_POLL = {
+  name: '',
+  desc: '',
+  date: '',
+  start_time: '',
+  end_time: '',
+};
+
+function getCurrentUserId(): number | null {
+  try {
+    const token = localStorage.getItem('access_token');
+    if (!token) return null;
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.user_id ?? null;
+  } catch {
+    return null;
   }
-> = {
-  '1': {
-    title: 'Spring Break Beach Vacation Planning',
-    dates: ['March 5', 'March 6', 'March 7', 'March 8', 'March 9', 'March 10', 'March 11', 'March 12'],
-    members: [
-      { id: '1', role: 'Leader' },
-      { id: '2', role: 'Member' },
-      { id: '3', role: 'Member' },
-      { id: '4', role: 'Member' },
-    ],
-  },
-  '2': {
-    title: 'Summer Family Trip',
-    dates: ['July 1', 'July 2', 'July 3', 'July 4', 'July 5'],
-    members: [
-      { id: '1', role: 'Leader' },
-      { id: '2', role: 'Member' },
-    ],
-  },
-  '3': {
-    title: 'Toronto Long Weekend',
-    dates: ['May 17', 'May 18', 'May 19', 'May 20'],
-    members: [
-      { id: '1', role: 'Leader' },
-      { id: '3', role: 'Member' },
-    ],
-  },
-};
+}
 
-const MOCK_POLLS: Record<string, Poll[]> = {
-  '1': [
-    {
-      id: '1',
-      title: 'Visit the Tower',
-      description: 'Amazing views of the city! We should go during sunset for the best experience.',
-      date: '3/9/2026',
-      time: '17:00',
-      status: 'Pending',
-      yesVotes: 3,
-      noVotes: 0,
-      unanswered: 2,
-      userVote: null,
-    },
-    {
-      id: '2',
-      title: 'Day Trip to Mountain',
-      description: 'Take a day trip to see Mountain',
-      date: '3/10/2026',
-      time: '08:00',
-      status: 'Approved',
-      yesVotes: 2,
-      noVotes: 1,
-      unanswered: 0,
-      userVote: 'yes',
-    },
-  ],
-  '2': [],
-  '3': [],
-};
+function generateTripDates(start: string, end: string): string[] {
+  const dates: string[] = [];
+  const current = new Date(start);
+  const last = new Date(end);
+  while (current <= last) {
+    dates.push(current.toISOString().split('T')[0]);
+    current.setDate(current.getDate() + 1);
+  }
+  return dates;
+}
 
 export default function PollingPage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const trip = MOCK_TRIPS[tripId];
+  const [tripName, setTripName] = useState('');
+  const [tripDates, setTripDates] = useState<string[]>([]);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
+  const [memberCount, setMemberCount] = useState(0);
+  const [isLeader, setIsLeader] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [polls, setPolls] = useState<Poll[]>(MOCK_POLLS[tripId] ?? []);
   const [showNewPoll, setShowNewPoll] = useState(false);
   const [newPoll, setNewPoll] = useState(EMPTY_NEW_POLL);
-  const [pollTypeOpen, setPollTypeOpen] = useState(false);
-  const [itineraryOpen, setItineraryOpen] = useState(false);
-  const [eventDateOpen, setEventDateOpen] = useState(false);
-  const [pollPendingDelete, setPollPendingDelete] = useState<Poll | null>(null);
+  const [dateOpen, setDateOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
+  useEffect(() => {
+    const token = localStorage.getItem('access_token');
+    const headers = { Authorization: `Bearer ${token}` };
+    const uid = getCurrentUserId();
+    setCurrentUserId(uid);
 
-  const isLeader =
-    trip.members.find((m) => m.id === CURRENT_USER_ID)?.role === 'Leader';
+    Promise.all([
+      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+    ])
+      .then(async ([tripRes, pollsRes, membersRes]) => {
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const tripData = await tripRes.json();
+        const pollsData: Poll[] = pollsRes.ok ? await pollsRes.json() : [];
+        const membersData = membersRes.ok ? await membersRes.json() : [];
 
-  function confirmDelete() {
-    if (!pollPendingDelete) return;
-    setPolls((prev) => prev.filter((p) => p.id !== pollPendingDelete.id));
-    setPollPendingDelete(null);
+        setTripName(tripData.name);
+        setTripDates(generateTripDates(tripData.start_date, tripData.end_date));
+        setPolls(pollsData);
+        setMemberCount(membersData.length);
+
+        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === uid);
+        setIsLeader(me?.role === 'leader');
+
+        // fetch votes for each poll to determine current user's vote
+        const voteMap: Record<number, boolean> = {};
+        await Promise.all(
+          pollsData.map(async (poll) => {
+            const vRes = await fetch(`http://localhost:8000/api/polls/${poll.id}/votes/`, { headers });
+            if (vRes.ok) {
+              const votes = await vRes.json();
+              const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === uid);
+              if (myVote !== undefined) voteMap[poll.id] = myVote.choice;
+            }
+          })
+        );
+        setUserVotes(voteMap);
+      })
+      .catch(() => setError('Could not load polls.'))
+      .finally(() => setLoading(false));
+  }, [tripId]);
+
+  async function handleVote(pollId: number, choice: boolean) {
+    const token = localStorage.getItem('access_token');
+    const res = await fetch(`http://localhost:8000/api/polls/${pollId}/votes/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ user: currentUserId, choice }),
+    });
+    if (res.ok) {
+      setUserVotes((prev) => ({ ...prev, [pollId]: choice }));
+      setPolls((prev) =>
+        prev.map((p) =>
+          p.id === pollId
+            ? { ...p, yes_count: choice ? p.yes_count + 1 : p.yes_count, no_count: !choice ? p.no_count + 1 : p.no_count }
+            : p
+        )
+      );
+    }
   }
 
-  function handleSubmitNewPoll() {
-    if (!newPoll.question.trim()) return;
-    setPolls((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        title: newPoll.question,
-        description: newPoll.details,
-        date: newPoll.eventDate || '',
-        time: newPoll.eventTime || '',
-        status: 'Pending',
-        yesVotes: 0,
-        noVotes: 0,
-        unanswered: trip.members.length,
-        userVote: null,
-      },
-    ]);
-    setNewPoll(EMPTY_NEW_POLL);
-    setPollTypeOpen(false);
-    setItineraryOpen(false);
-    setEventDateOpen(false);
-    setShowNewPoll(false);
+  async function handleDecide(pollId: number, decision: 'approved' | 'vetoed') {
+    const token = localStorage.getItem('access_token');
+    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ decision }),
+    });
+    if (res.ok) {
+      setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
+    }
+  }
+
+  async function handleSubmitNewPoll() {
+    if (!newPoll.name.trim() || !newPoll.date) return;
+    setSubmitting(true);
+    const token = localStorage.getItem('access_token');
+    const body: Record<string, string | number | null> = {
+      name: newPoll.name.trim(),
+      desc: newPoll.desc.trim(),
+      date: newPoll.date,
+      creator: currentUserId,
+      start_time: newPoll.start_time || null,
+      end_time: newPoll.end_time || null,
+    };
+    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      const created: Poll = await res.json();
+      setPolls((prev) => [...prev, created]);
+      setNewPoll(EMPTY_NEW_POLL);
+      setShowNewPoll(false);
+    }
+    setSubmitting(false);
   }
 
   function handleCloseNewPoll() {
     setNewPoll(EMPTY_NEW_POLL);
-    setPollTypeOpen(false);
-    setItineraryOpen(false);
-    setEventDateOpen(false);
+    setDateOpen(false);
     setShowNewPoll(false);
   }
 
-  function handleStatusChange(pollId: string, status: 'Approved' | 'Rejected') {
-    setPolls((prev) =>
-      prev.map((p) => (p.id === pollId ? { ...p, status } : p)),
-    );
-  }
-
-  function handleVote(pollId: string, vote: 'yes' | 'no') {
-    setPolls((prev) =>
-      prev.map((p) => {
-        if (p.id !== pollId || p.userVote !== null) return p;
-        return {
-          ...p,
-          userVote: vote,
-          yesVotes: vote === 'yes' ? p.yesVotes + 1 : p.yesVotes,
-          noVotes: vote === 'no' ? p.noVotes + 1 : p.noVotes,
-          unanswered: Math.max(0, p.unanswered - 1),
-        };
-      }),
-    );
-  }
+  if (loading) return <p className='text-slate-600'>Loading...</p>;
+  if (error) return <p className='text-slate-600'>{error}</p>;
 
   return (
     <div className='text-black'>
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.title}
+        {tripName}
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Polling</h2>
 
-      {/* Leader Moderation Panel */}
+      {/* Leader panel */}
       {isLeader && (
         <div className='flex items-start gap-3 rounded-xl border border-[#b2dbd7] bg-[#f0fafa] px-5 py-4 mb-6'>
           <span className='text-yellow-500 text-lg leading-none mt-0.5'>👑</span>
           <div>
-            <p className='text-sm font-semibold text-[#2a9d8f]'>
-              Leader Moderation Panel
-            </p>
+            <p className='text-sm font-semibold text-[#2a9d8f]'>Leader Moderation Panel</p>
             <p className='text-sm text-[#2a9d8f] mt-0.5'>
-              You have final authority to approve or reject proposals. Use
-              tie-break voting when votes are tied.
+              You have final authority to approve or veto proposals.
             </p>
           </div>
         </div>
       )}
 
-      {/* Main card */}
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
         <div className='flex items-center justify-between mb-6'>
-          <p className='text-base font-semibold text-slate-800'>
-            Create a New Poll
-          </p>
+          <p className='text-base font-semibold text-slate-800'>Create a New Poll</p>
           <button
             type='button'
             onClick={() => setShowNewPoll(true)}
@@ -219,282 +208,136 @@ export default function PollingPage() {
           </button>
         </div>
 
-        {/* Poll list */}
         {polls.length === 0 ? (
-          <p className='text-sm text-slate-500'>
-            There are currently no polls.
-          </p>
+          <p className='text-sm text-slate-500'>There are currently no polls.</p>
         ) : (
           <div className='space-y-4'>
-            {polls.map((poll) => (
-              <div
-                key={poll.id}
-                className='rounded-xl border border-gray-200 p-5'
-              >
-                {/* Title row */}
-                <div className='flex items-start justify-between gap-4 mb-1'>
-                  <h3 className='text-base font-bold text-slate-900'>
-                    {poll.title}
-                  </h3>
-                  <div className='flex items-center gap-2 shrink-0'>
+            {polls.map((poll) => {
+              const unanswered = Math.max(0, memberCount - poll.yes_count - poll.no_count);
+              const myVote = userVotes[poll.id];
+              const hasVoted = poll.id in userVotes;
+
+              return (
+                <div key={poll.id} className='rounded-xl border border-gray-200 p-5'>
+                  <div className='flex items-start justify-between gap-4 mb-1'>
+                    <h3 className='text-base font-bold text-slate-900'>{poll.name}</h3>
                     <StatusBadge status={poll.status} />
-                    <button
-                      type='button'
-                      onClick={() => setPollPendingDelete(poll)}
-                      className='text-slate-400 hover:text-rose-500 transition'
-                    >
-                      <TrashIcon className='h-4 w-4' />
-                    </button>
                   </div>
-                </div>
 
-                {/* Description */}
-                <p className='text-sm text-slate-500 mb-3'>
-                  {poll.description}
-                </p>
+                  <p className='text-sm text-slate-500 mb-3'>{poll.desc}</p>
 
-                {/* Date + Time */}
-                <div className='flex items-center gap-4 text-sm text-slate-500 mb-4'>
-                  <span className='flex items-center gap-1'>
-                    <CalendarIcon className='h-4 w-4' />
-                    {poll.date}
-                  </span>
-                  <span className='flex items-center gap-1'>
-                    <ClockIcon className='h-4 w-4' />
-                    {poll.time}
-                  </span>
-                </div>
-
-                {/* Votes */}
-                <div className='border-t border-gray-100 pt-4'>
-                  <div className='flex items-center gap-4 text-sm font-medium'>
-                    <span className='flex items-center gap-1.5 text-slate-700'>
-                      <ThumbUpIcon className='h-5 w-5 text-[#00c8b3]' />
-                      {poll.yesVotes}
+                  <div className='flex items-center gap-4 text-sm text-slate-500 mb-4'>
+                    <span className='flex items-center gap-1'>
+                      <CalendarIcon className='h-4 w-4' />
+                      {poll.date}
                     </span>
-                    <span className='flex items-center gap-1.5 text-slate-700'>
-                      <ThumbDownIcon className='h-5 w-5 text-rose-400' />
-                      {poll.noVotes}
-                    </span>
-                    {poll.unanswered > 0 && (
-                      <span className='text-slate-500'>
-                        Unanswered{' '}
-                        <span className='font-semibold text-slate-700'>
-                          {poll.unanswered}
-                        </span>
+                    {poll.start_time && (
+                      <span className='flex items-center gap-1'>
+                        <ClockIcon className='h-4 w-4' />
+                        {poll.start_time}
                       </span>
                     )}
                   </div>
 
-                  {/* Voting buttons — Pending polls not yet voted on */}
-                  {poll.status === 'Pending' && poll.userVote === null && (
-                    <div className='flex items-center gap-3 mt-4'>
-                      <button
-                        type='button'
-                        onClick={() => handleVote(poll.id, 'yes')}
-                        className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
-                      >
-                        <CheckCircleIcon className='h-4 w-4' />
-                        Yes
-                      </button>
-                      <button
-                        type='button'
-                        onClick={() => handleVote(poll.id, 'no')}
-                        className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'
-                      >
-                        <XCircleIcon className='h-4 w-4' />
-                        No
-                      </button>
+                  <div className='border-t border-gray-100 pt-4'>
+                    <div className='flex items-center gap-4 text-sm font-medium'>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbUpIcon className='h-5 w-5 text-[#00c8b3]' />
+                        {poll.yes_count}
+                      </span>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbDownIcon className='h-5 w-5 text-rose-400' />
+                        {poll.no_count}
+                      </span>
+                      {unanswered > 0 && (
+                        <span className='text-slate-500'>
+                          Unanswered <span className='font-semibold text-slate-700'>{unanswered}</span>
+                        </span>
+                      )}
                     </div>
-                  )}
-                  {/* Leader controls — Pending polls only */}
-                  {isLeader && poll.status === 'Pending' && (
-                    <div className='mt-4'>
-                      <p className='text-xs font-semibold text-slate-600 mb-2'>
-                        Leader Controls
-                      </p>
-                      <div className='flex items-center gap-3'>
-                        <button
-                          type='button'
-                          onClick={() => handleStatusChange(poll.id, 'Approved')}
-                          className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
-                        >
-                          <CheckCircleIcon className='h-4 w-4' />
-                          Approve
+
+                    {/* Voting buttons */}
+                    {poll.status === 'open' && !hasVoted && (
+                      <div className='flex items-center gap-3 mt-4'>
+                        <button type='button' onClick={() => handleVote(poll.id, true)}
+                          className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
+                          <CheckCircleIcon className='h-4 w-4' /> Yes
                         </button>
-                        <button
-                          type='button'
-                          onClick={() => handleStatusChange(poll.id, 'Rejected')}
-                          className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'
-                        >
-                          <XCircleIcon className='h-4 w-4' />
-                          Reject
+                        <button type='button' onClick={() => handleVote(poll.id, false)}
+                          className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
+                          <XCircleIcon className='h-4 w-4' /> No
                         </button>
                       </div>
-                    </div>
-                  )}
+                    )}
+                    {poll.status === 'open' && hasVoted && (
+                      <p className='mt-3 text-sm text-slate-500'>
+                        You voted <span className='font-semibold'>{myVote ? 'Yes' : 'No'}</span>
+                      </p>
+                    )}
+
+                    {/* Leader controls */}
+                    {isLeader && poll.status === 'open' && (
+                      <div className='mt-4'>
+                        <p className='text-xs font-semibold text-slate-600 mb-2'>Leader Controls</p>
+                        <div className='flex items-center gap-3'>
+                          <button type='button' onClick={() => handleDecide(poll.id, 'approved')}
+                            className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
+                            <CheckCircleIcon className='h-4 w-4' /> Approve
+                          </button>
+                          <button type='button' onClick={() => handleDecide(poll.id, 'vetoed')}
+                            className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
+                            <XCircleIcon className='h-4 w-4' /> Veto
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Delete Confirmation */}
-      {pollPendingDelete ? (
-        <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
-          onClick={() => setPollPendingDelete(null)}
-        >
-          <div
-            className='w-full max-w-sm rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-6 shadow-xl'
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className='flex items-start justify-between gap-4 mb-3'>
-              <h3 className='text-lg font-bold text-slate-900'>
-                Are you sure you want to delete?
-              </h3>
-              <button
-                type='button'
-                onClick={() => setPollPendingDelete(null)}
-                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
-              >
-                <XMarkIcon className='h-4 w-4' />
-              </button>
-            </div>
-            <p className='text-sm text-slate-700 mb-5'>
-              If you delete you cannot undo changes.
-            </p>
-            <div className='flex items-center justify-end gap-2'>
-              <button
-                type='button'
-                onClick={() => setPollPendingDelete(null)}
-                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
-              >
-                Cancel
-              </button>
-              <button
-                type='button'
-                onClick={confirmDelete}
-                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
-              >
-                Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       {/* New Poll Modal */}
-      {showNewPoll ? (
-        <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
-          onClick={handleCloseNewPoll}
-        >
-          <div
-            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto'
-            onClick={(e) => e.stopPropagation()}
-          >
+      {showNewPoll && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={handleCloseNewPoll}>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-xl font-bold text-slate-900'>New Poll</h3>
-              <button
-                type='button'
-                onClick={handleCloseNewPoll}
-                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
-              >
+              <button type='button' onClick={handleCloseNewPoll}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'>
                 <XMarkIcon className='h-5 w-5' />
               </button>
             </div>
 
             <div className='space-y-4'>
-              {/* Poll Type */}
-              <Field label='Poll Type'>
-                <div className='relative'>
-                  <button
-                    type='button'
-                    onClick={() => setPollTypeOpen((v) => !v)}
-                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                  >
-                    {newPoll.pollType}
-                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  {pollTypeOpen && (
-                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                      {(['Yes/No', '2 Options', '4 Options'] as PollType[]).map((opt) => (
-                        <button
-                          key={opt}
-                          type='button'
-                          onClick={() => { setNewPoll({ ...newPoll, pollType: opt, pollOptions: ['', '', '', ''] }); setPollTypeOpen(false); }}
-                          className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.pollType === opt ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Field>
-
-              {/* Poll Question */}
               <Field label='Poll Question'>
-                <input
-                  type='text'
-                  value={newPoll.question}
-                  onChange={(e) => setNewPoll({ ...newPoll, question: e.target.value })}
-                  placeholder='Enter Poll Question'
-                  className={inputCls}
-                />
+                <input type='text' value={newPoll.name}
+                  onChange={(e) => setNewPoll({ ...newPoll, name: e.target.value })}
+                  placeholder='Enter Poll Question' className={inputCls} />
               </Field>
 
-              {/* Poll Details */}
               <Field label='Poll Details'>
-                <input
-                  type='text'
-                  value={newPoll.details}
-                  onChange={(e) => setNewPoll({ ...newPoll, details: e.target.value })}
-                  placeholder='Enter Event Details'
-                  className={inputCls}
-                />
+                <input type='text' value={newPoll.desc}
+                  onChange={(e) => setNewPoll({ ...newPoll, desc: e.target.value })}
+                  placeholder='Enter Details' className={inputCls} />
               </Field>
 
-              {/* Options for 2 Options / 4 Options poll types */}
-              {(newPoll.pollType === '2 Options' ? [0, 1] : newPoll.pollType === '4 Options' ? [0, 1, 2, 3] : []).map((i) => (
-                <Field key={i} label={`Option ${i + 1}`}>
-                  <input
-                    type='text'
-                    value={newPoll.pollOptions[i]}
-                    onChange={(e) => {
-                      const updated = [...newPoll.pollOptions];
-                      updated[i] = e.target.value;
-                      setNewPoll({ ...newPoll, pollOptions: updated });
-                    }}
-                    placeholder={`Enter Option ${i + 1}`}
-                    className={inputCls}
-                  />
-                </Field>
-              ))}
-
-              {/* Related to itinerary? */}
-              <Field label='Is the Poll related to an itinerary event?'>
+              <Field label='Event Date'>
                 <div className='relative'>
-                  <button
-                    type='button'
-                    onClick={() => setItineraryOpen((v) => !v)}
-                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                  >
-                    {newPoll.isItineraryEvent}
-                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${itineraryOpen ? 'rotate-180' : ''}`} />
+                  <button type='button' onClick={() => setDateOpen((v) => !v)}
+                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'>
+                    {newPoll.date || 'Select a date'}
+                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${dateOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {itineraryOpen && (
-                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                      {(['No', 'Yes'] as const).map((opt) => (
-                        <button
-                          key={opt}
-                          type='button'
-                          onClick={() => { setNewPoll({ ...newPoll, isItineraryEvent: opt }); setItineraryOpen(false); }}
-                          className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.isItineraryEvent === opt ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
-                        >
-                          {opt}
+                  {dateOpen && (
+                    <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10 max-h-40 overflow-y-auto'>
+                      {tripDates.map((d) => (
+                        <button key={d} type='button'
+                          onClick={() => { setNewPoll({ ...newPoll, date: d }); setDateOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.date === d ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}>
+                          {d}
                         </button>
                       ))}
                     </div>
@@ -502,68 +345,32 @@ export default function PollingPage() {
                 </div>
               </Field>
 
-              {/* Itinerary fields */}
-              {newPoll.isItineraryEvent === 'Yes' && (
-                <>
-                  <div>
-                    <p className='text-sm font-semibold text-slate-800 mb-0.5'>Itinerary Details</p>
-                    <p className='text-xs text-slate-600'>Event will be automatically added to itinerary if all members agree.</p>
-                  </div>
+              <Field label='Start Time (optional)'>
+                <input type='time' value={newPoll.start_time}
+                  onChange={(e) => setNewPoll({ ...newPoll, start_time: e.target.value })}
+                  className={inputCls} />
+              </Field>
 
-                  <Field label='Choose Event Date'>
-                    <div className='relative'>
-                      <button
-                        type='button'
-                        onClick={() => setEventDateOpen((v) => !v)}
-                        className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                      >
-                        {newPoll.eventDate || 'Select a date'}
-                        <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${eventDateOpen ? 'rotate-180' : ''}`} />
-                      </button>
-                      {eventDateOpen && (
-                        <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10 max-h-40 overflow-y-auto'>
-                          {trip.dates.map((d) => (
-                            <button
-                              key={d}
-                              type='button'
-                              onClick={() => { setNewPoll({ ...newPoll, eventDate: d }); setEventDateOpen(false); }}
-                              className={`w-full text-left px-4 py-2.5 text-sm transition ${newPoll.eventDate === d ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}
-                            >
-                              {d}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </Field>
-
-                  <Field label='Event Name'>
-                    <input type='text' value={newPoll.eventName} onChange={(e) => setNewPoll({ ...newPoll, eventName: e.target.value })} placeholder='Enter Event Name' className={inputCls} />
-                  </Field>
-                  <Field label='Time'>
-                    <input type='text' value={newPoll.eventTime} onChange={(e) => setNewPoll({ ...newPoll, eventTime: e.target.value })} placeholder='Enter Time' className={inputCls} />
-                  </Field>
-                  <Field label='Event Location'>
-                    <input type='text' value={newPoll.eventLocation} onChange={(e) => setNewPoll({ ...newPoll, eventLocation: e.target.value })} placeholder='Enter Location' className={inputCls} />
-                  </Field>
-                  <Field label='Additional Details'>
-                    <input type='text' value={newPoll.additionalDetails} onChange={(e) => setNewPoll({ ...newPoll, additionalDetails: e.target.value })} placeholder='Enter Event Details' className={inputCls} />
-                  </Field>
-                </>
-              )}
+              <Field label='End Time (optional)'>
+                <input type='time' value={newPoll.end_time}
+                  onChange={(e) => setNewPoll({ ...newPoll, end_time: e.target.value })}
+                  className={inputCls} />
+              </Field>
             </div>
 
             <div className='mt-6 flex items-center justify-end gap-2'>
-              <button type='button' onClick={handleCloseNewPoll} className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'>
+              <button type='button' onClick={handleCloseNewPoll}
+                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'>
                 Cancel
               </button>
-              <button type='button' onClick={handleSubmitNewPoll} className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'>
-                Submit
+              <button type='button' onClick={handleSubmitNewPoll} disabled={submitting}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2] disabled:opacity-50'>
+                {submitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -581,13 +388,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function StatusBadge({ status }: { status: PollStatus }) {
   const styles: Record<PollStatus, string> = {
-    Pending: 'border-yellow-300 text-yellow-600',
-    Approved: 'border-green-300 text-green-600',
-    Rejected: 'border-rose-300 text-rose-500',
+    open: 'border-yellow-300 text-yellow-600',
+    approved: 'border-green-300 text-green-600',
+    vetoed: 'border-rose-300 text-rose-500',
   };
+  const labels: Record<PollStatus, string> = { open: 'Open', approved: 'Approved', vetoed: 'Vetoed' };
   return (
     <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles[status]}`}>
-      {status}
+      {labels[status]}
     </span>
   );
 }
