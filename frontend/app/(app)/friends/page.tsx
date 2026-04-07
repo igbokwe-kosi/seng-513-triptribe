@@ -41,6 +41,7 @@ export default function FriendsPage() {
   const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
     null,
   );
+  const [groups, setGroups] = useState<any[]>([]);
 
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
