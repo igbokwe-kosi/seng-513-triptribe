@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
 
 const BACKGROUNDS = [
@@ -17,7 +17,10 @@ const labelClass = 'block text-xs font-medium text-slate-600 mb-1';
 
 export default function EditTripPage() {
   const router = useRouter();
+  const { tripId } = useParams<{ tripId: string }>();
 
+  const [loading, setLoading] = useState(true);
+  const [tripName, setTripName] = useState('');
   const [form, setForm] = useState({
     name: '',
     location: '',
@@ -28,6 +31,36 @@ export default function EditTripPage() {
 
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    const fetchTrip = async () => {
+      try {
+        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        });
+        if (!res.ok) throw new Error('Failed to fetch trip');
+        const data = await res.json();
+
+        setTripName(data.name);
+        setForm({
+          name: data.name,
+          location: data.location,
+          start_date: data.start_date ? data.start_date.slice(0, 10) : '',
+          end_date: data.end_date ? data.end_date.slice(0, 10) : '',
+          background: data.background ?? 'none',
+        });
+        if (data.photo) setPhotoPreview(data.photo);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrip();
+  }, [tripId]);
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -43,12 +76,14 @@ export default function EditTripPage() {
     if (file) setPhotoPreview(URL.createObjectURL(file));
   };
 
+  if (loading) return <p className='p-8 text-slate-500'>Loading trip...</p>;
+
   return (
     <main className='max-w-2xl mx-auto py-10 px-4'>
       <h1 className='font-[Ibarra_Real_Nova,serif] text-4xl font-bold text-slate-900 mb-1'>
         Edit Trip
       </h1>
-      <p className='text-slate-500 text-sm mb-8'>Trip name will appear here</p>
+      <p className='text-slate-500 text-sm mb-8'>{tripName}</p>
 
       <div className='bg-[#f0faf9] rounded-2xl shadow-md p-8 space-y-5'>
 
