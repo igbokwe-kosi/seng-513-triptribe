@@ -70,12 +70,12 @@ export default function TripDetailPage() {
       <p className='text-sm text-slate-600 mb-6'>
         Explore your current plans and make any changes.
       </p>
-      <button
-        type='button'
-        className='rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] mb-10'
+      <Link
+        href={`/trips/${tripId}/edit`}
+        className='inline-block rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] mb-10'
       >
         Edit Trip Details
-      </button>
+      </Link>
 
       {/* Photo + Plan Overview */}
       <div className='flex flex-col sm:flex-row gap-6 sm:gap-10 items-start'>
