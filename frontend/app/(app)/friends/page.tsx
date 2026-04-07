@@ -20,6 +20,7 @@ export default function FriendsPage() {
   const [friendList, setFriendList] = useState<Friend[]>([]);
   const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null);
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     async function loadFriends() {
@@ -62,7 +63,7 @@ export default function FriendsPage() {
         const data = await res.json()
         const requests = Array.isArray(data) ? data.map((r: any) => ({
           id: r.id,
-          name: r.id,
+          name: r.from_name,
           username: r.from_username,
           initial: r.from_name?.[0] ?? '',
         })) : [];
@@ -71,7 +72,48 @@ export default function FriendsPage() {
         setFriendRequests([]);
       }
     }
-  })
+    loadFriendRequests();
+  });
+
+  const sendFriendRequest = async () => {
+    try {
+      const searchRes = await fetch(
+        `http://localhost:8000/api/users/search/?q=${searchQuery}`,{
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        }
+      );
+      const users = await searchRes.json();
+      if (!Array.isArray(users) || users.length === 0) {
+        alert('User not found');
+        return;
+      }
+      const userId = users[0].id;
+      const res = await fetch(
+        'http://localhost:8000/api/users/friends/send/',
+        {
+          method:'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+          body: JSON.stringify({ user_id: userId}),
+        }
+      );
+      const data = await res.json()
+
+      if (!res.ok) {
+        alert(data.error || 'Failed to send requests');
+        return;
+      }
+      alert('Friend request send!');
+      setSearchQuery('');
+    } catch (err) {
+      console.log("")
+    }
+  }
 
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
@@ -173,11 +215,14 @@ export default function FriendsPage() {
           <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
             <input
               type='text'
-              placeholder='Search by username or email address'
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder='Send by username or email address'
               className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]/40'
             />
             <button
               type='button'
+              onClick={sendFriendRequest}
               className='inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
             >
               Send Invite
