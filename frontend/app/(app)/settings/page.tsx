@@ -179,7 +179,20 @@ export default function SettingsPage() {
     setPhotoUploading(true);
     setPhotoError('');
     try {
-      await uploadFile('profile-pictures', photoFile);
+      const publicUrl = await uploadFile('profile-pictures', photoFile);
+
+      const res = await fetch('http://localhost:8000/api/auth/profile/update/', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({ profile_picture: publicUrl }),
+      });
+
+      if (!res.ok) throw new Error('Failed to save profile picture');
+
+      setProfileData((prev) => prev ? { ...prev, profileImageUrl: publicUrl } : prev);
       closePhotoModal();
     } catch (err) {
       console.error(err);
