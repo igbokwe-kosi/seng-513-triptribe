@@ -1,8 +1,9 @@
 "use client";
 import Image from 'next/image';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
-import { useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/navigation';
 
 type ProfileData = {
   name: string;
@@ -13,8 +14,12 @@ type ProfileData = {
 };
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
   const [passwordData, setPasswordData] = useState({
     old_password: '',
     new_password: '',
@@ -89,7 +94,7 @@ export default function SettingsPage() {
       });
 
       const json = await res.json()
-      if(!res.ok) {
+      if (!res.ok) {
         console.error('Backend error.', json);
         alert(json.error || 'Failed to save profile');
         return;
@@ -140,6 +145,46 @@ export default function SettingsPage() {
       setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
     } catch (err) {
       setPasswordError('Error changing password. Try again.');
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteError('Please enter your password.');
+      return;
+    }
+    try {
+      const verifyRes = await fetch('http://localhost:8000/api/auth/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: profileData!.username,
+          password: deletePassword,
+        }),
+      });
+
+      if (!verifyRes.ok) {
+        setDeleteError('Incorrect password.');
+        return;
+      }
+
+      const res = await fetch('http://localhost:8000/api/auth/delete-account/', {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      });
+
+      if (!res.ok) {
+        setDeleteError('Failed to delete account. Try again.');
+        return;
+      }
+
+      localStorage.clear();
+      router.push('/login');
+    } catch (err) {
+      console.error(err);
+      setDeleteError('Error deleting account. Try again.');
     }
   };
 
@@ -222,6 +267,7 @@ export default function SettingsPage() {
               <button
                 type='button'
                 className='rounded-2xl bg-red-600 px-3 py-1 text-sm font-semibold text-black transition hover:bg-red-500'
+                onClick={() => setShowDeleteModal(true)}
               >
                 Delete Account
               </button>
@@ -230,6 +276,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
+      {}
       {showPasswordModal && (
         <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
           <div className='bg-white rounded-2xl p-8 w-full max-w-md'>
@@ -286,6 +333,49 @@ export default function SettingsPage() {
                   setShowPasswordModal(false);
                   setPasswordError('');
                   setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
+                }}
+                className='rounded-2xl bg-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-300'
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {}
+      {showDeleteModal && (
+        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-2xl p-8 w-full max-w-md'>
+            <h2 className='text-xl font-semibold mb-4'>Delete Account</h2>
+            <p className='text-slate-600 text-sm mb-4'>Are you sure you want to delete your account? This cannot be undone. Please enter your password to confirm.</p>
+
+            {deleteError && (
+              <p className='text-red-500 text-sm mb-4'>{deleteError}</p>
+            )}
+
+            <input
+              type='password'
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              className='w-full border rounded-xl px-3 py-2 text-sm mb-6'
+              placeholder='Enter your password to confirm'
+            />
+
+            <div className='flex gap-3'>
+              <button
+                type='button'
+                onClick={handleDeleteAccount}
+                className='rounded-2xl bg-red-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500'
+              >
+                Yes, Delete
+              </button>
+              <button
+                type='button'
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeletePassword('');
+                  setDeleteError('');
                 }}
                 className='rounded-2xl bg-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-300'
               >
