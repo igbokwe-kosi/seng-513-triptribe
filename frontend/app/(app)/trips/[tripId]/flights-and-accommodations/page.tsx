@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import {
   ChevronDownIcon,
@@ -11,10 +11,12 @@ import {
   XMarkIcon,
 } from '@heroicons/react/20/solid';
 
+type EntryKind = 'flight' | 'accommodation' | 'rental';
 type EntryType = 'Flight' | 'Hotels and Accommodation' | 'Car Rental';
 
-type Entry = {
-  id: string;
+type UnifiedEntry = {
+  id: number;
+  kind: EntryKind;
   name: string;
   details: string;
   time: string;
@@ -22,213 +24,235 @@ type Entry = {
   location: string;
 };
 
-const MOCK_TRIPS: Record<string, { title: string }> = {
-  '1': { title: 'Spring Break Beach Vacation Planning' },
-  '2': { title: 'Summer Family Trip' },
-  '3': { title: 'Toronto Long Weekend' },
-};
+// Raw backend shapes
+type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean };
+type Accommodation = { id: number; name: string; address: string; check_in: string; check_out: string };
+type Rental = { id: number; type: string; company: string; pickup_date: string; return_date: string; pickup_location: string };
 
-const MOCK_ENTRIES: Record<string, Entry[]> = {
-  '1': [
-    {
-      id: '1',
-      name: 'Departing Flight',
-      details: 'Flight Code: AC:567',
-      time: '10:00 AM',
-      date: 'March 5, 2026',
-      location: 'Toronto Airport',
-    },
-    {
-      id: '2',
-      name: 'Return Flight',
-      details: 'Flight Code AC:667',
-      time: '2:00 PM',
-      date: 'March 12, 2026',
-      location: 'Cancun Airport',
-    },
-    {
-      id: '3',
-      name: 'Marriott Hotel',
-      details: '2 rooms booked',
-      time: '2:00 PM',
-      date: 'March 5 - 12, 2026',
-      location: 'Cancun, Mexico',
-    },
-    {
-      id: '4',
-      name: 'Car Rental',
-      details: '2026 Jeep 5 Seater',
-      time: '2:00 PM',
-      date: 'March 5 - 12, 2026',
-      location: 'Cancun Airport Budget',
-    },
-  ],
-  '2': [],
-  '3': [],
-};
+function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): UnifiedEntry {
+  if (kind === 'flight') {
+    const f = raw as Flight;
+    const dt = new Date(f.date);
+    return {
+      id: f.id, kind,
+      name: `${f.departing ? 'Departing' : 'Return'} — ${f.carrier}`,
+      details: `Flight #${f.flight_number}`,
+      time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      date: dt.toLocaleDateString(),
+      location: '',
+    };
+  }
+  if (kind === 'accommodation') {
+    const a = raw as Accommodation;
+    return {
+      id: a.id, kind,
+      name: a.name,
+      details: a.address,
+      time: new Date(a.check_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      date: `${new Date(a.check_in).toLocaleDateString()} – ${new Date(a.check_out).toLocaleDateString()}`,
+      location: a.address,
+    };
+  }
+  const r = raw as Rental;
+  return {
+    id: r.id, kind,
+    name: r.type,
+    details: r.company,
+    time: new Date(r.pickup_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: `${new Date(r.pickup_date).toLocaleDateString()} – ${new Date(r.return_date).toLocaleDateString()}`,
+    location: r.pickup_location,
+  };
+}
 
-const EMPTY_FLIGHT = {
-  flightName: '',
-  flightCode: '',
-  date: '',
-  departureTime: '',
-  airport: '',
-  additionalDetails: '',
-};
-
-const EMPTY_ACCOMMODATION = {
-  name: '',
-  location: '',
-  startDate: '',
-  endDate: '',
-  checkInTime: '',
-  checkOutTime: '',
-  additionalDetails: '',
-};
-
-const EMPTY_CAR = {
-  carType: '',
-  startDate: '',
-  endDate: '',
-  pickUpTime: '',
-  pickUpLocation: '',
-  additionalDetails: '',
-};
+const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true };
+const EMPTY_ACCOMMODATION = { name: '', address: '', check_in: '', check_out: '' };
+const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', pickup_location: '' };
 
 export default function FlightsAndAccommodationsPage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const trip = MOCK_TRIPS[tripId];
+  const [tripName, setTripName] = useState('');
+  const [entries, setEntries] = useState<UnifiedEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [entries, setEntries] = useState<Entry[]>(MOCK_ENTRIES[tripId] ?? []);
   const [showModal, setShowModal] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
   const [entryType, setEntryType] = useState<EntryType>('Flight');
-
   const [flightForm, setFlightForm] = useState(EMPTY_FLIGHT);
   const [accommodationForm, setAccommodationForm] = useState(EMPTY_ACCOMMODATION);
-  const [carForm, setCarForm] = useState(EMPTY_CAR);
+  const [rentalForm, setRentalForm] = useState(EMPTY_RENTAL);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
-  const [editForm, setEditForm] = useState({ name: '', details: '', time: '', date: '', location: '' });
-  const [entryPendingDelete, setEntryPendingDelete] = useState<Entry | null>(null);
+  const [editingEntry, setEditingEntry] = useState<UnifiedEntry | null>(null);
+  const [editFlightForm, setEditFlightForm] = useState(EMPTY_FLIGHT);
+  const [editAccommodationForm, setEditAccommodationForm] = useState(EMPTY_ACCOMMODATION);
+  const [editRentalForm, setEditRentalForm] = useState(EMPTY_RENTAL);
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState('');
 
-  if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
+  const [entryPendingDelete, setEntryPendingDelete] = useState<UnifiedEntry | null>(null);
 
-  function handleSubmit() {
-    let entry: Omit<Entry, 'id'> | null = null;
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const headers = { Authorization: `Bearer ${token}` };
 
-    if (entryType === 'Flight') {
-      if (!flightForm.flightName.trim()) return;
-      entry = {
-        name: flightForm.flightName,
-        details: flightForm.flightCode,
-        time: flightForm.departureTime,
-        date: flightForm.date,
-        location: flightForm.airport,
-      };
-    } else if (entryType === 'Hotels and Accommodation') {
-      if (!accommodationForm.name.trim()) return;
-      const dateRange =
-        accommodationForm.startDate && accommodationForm.endDate
-          ? `${accommodationForm.startDate} - ${accommodationForm.endDate}`
-          : accommodationForm.startDate || accommodationForm.endDate;
-      entry = {
-        name: accommodationForm.name,
-        details: accommodationForm.additionalDetails,
-        time: accommodationForm.checkInTime,
-        date: dateRange,
-        location: accommodationForm.location,
-      };
-    } else {
-      if (!carForm.carType.trim()) return;
-      const dateRange =
-        carForm.startDate && carForm.endDate
-          ? `${carForm.startDate} - ${carForm.endDate}`
-          : carForm.startDate || carForm.endDate;
-      entry = {
-        name: 'Car Rental',
-        details: carForm.carType,
-        time: carForm.pickUpTime,
-        date: dateRange,
-        location: carForm.pickUpLocation,
-      };
-    }
+  useEffect(() => {
+    Promise.all([
+      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/flights/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+    ])
+      .then(async ([tripRes, flightsRes, accRes, rentalsRes]) => {
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const tripData = await tripRes.json();
+        const flights: Flight[] = flightsRes.ok ? await flightsRes.json() : [];
+        const accommodations: Accommodation[] = accRes.ok ? await accRes.json() : [];
+        const rentals: Rental[] = rentalsRes.ok ? await rentalsRes.json() : [];
 
-    if (!entry) return;
-    setEntries((prev) => [...prev, { id: crypto.randomUUID(), ...entry! }]);
-    handleClose();
-  }
+        setTripName(tripData.name);
+        setEntries([
+          ...flights.map((f) => toEntry('flight', f)),
+          ...accommodations.map((a) => toEntry('accommodation', a)),
+          ...rentals.map((r) => toEntry('rental', r)),
+        ]);
+      })
+      .catch(() => setError('Could not load data.'))
+      .finally(() => setLoading(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tripId]);
 
   function handleClose() {
     setFlightForm(EMPTY_FLIGHT);
     setAccommodationForm(EMPTY_ACCOMMODATION);
-    setCarForm(EMPTY_CAR);
+    setRentalForm(EMPTY_RENTAL);
     setEntryType('Flight');
     setTypeOpen(false);
     setShowModal(false);
+    setSubmitError('');
   }
 
-  function confirmDelete() {
+  async function handleSubmit() {
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      let url = '';
+      let body: Record<string, unknown> = {};
+      let kind: EntryKind = 'flight';
+
+      if (entryType === 'Flight') {
+        if (!flightForm.carrier.trim() || !flightForm.flight_number.trim() || !flightForm.date) return;
+        url = `http://localhost:8000/api/trips/${tripId}/flights/`;
+        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing };
+        kind = 'flight';
+      } else if (entryType === 'Hotels and Accommodation') {
+        if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
+        url = `http://localhost:8000/api/trips/${tripId}/accommodations/`;
+        body = { name: accommodationForm.name, address: accommodationForm.address, check_in: accommodationForm.check_in, check_out: accommodationForm.check_out };
+        kind = 'accommodation';
+      } else {
+        if (!rentalForm.type.trim() || !rentalForm.pickup_date || !rentalForm.return_date) return;
+        url = `http://localhost:8000/api/trips/${tripId}/rentals/`;
+        body = { type: rentalForm.type, company: rentalForm.company, pickup_date: rentalForm.pickup_date, return_date: rentalForm.return_date, pickup_location: rentalForm.pickup_location };
+        kind = 'rental';
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add entry.');
+        return;
+      }
+      setEntries((prev) => [...prev, toEntry(kind, data)]);
+      handleClose();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function openEdit(entry: UnifiedEntry) {
+    setEditingEntry(entry);
+    setEditError('');
+  }
+
+  async function confirmEdit() {
+    if (!editingEntry) return;
+    setEditSubmitting(true);
+    setEditError('');
+    try {
+      let url = '';
+      let body: Record<string, unknown> = {};
+
+      if (editingEntry.kind === 'flight') {
+        url = `http://localhost:8000/api/trips/${tripId}/flights/${editingEntry.id}/`;
+        body = { carrier: editFlightForm.carrier, flight_number: editFlightForm.flight_number, date: editFlightForm.date, departing: editFlightForm.departing };
+      } else if (editingEntry.kind === 'accommodation') {
+        url = `http://localhost:8000/api/trips/${tripId}/accommodations/${editingEntry.id}/`;
+        body = { name: editAccommodationForm.name, address: editAccommodationForm.address, check_in: editAccommodationForm.check_in, check_out: editAccommodationForm.check_out };
+      } else {
+        url = `http://localhost:8000/api/trips/${tripId}/rentals/${editingEntry.id}/`;
+        body = { type: editRentalForm.type, company: editRentalForm.company, pickup_date: editRentalForm.pickup_date, return_date: editRentalForm.return_date, pickup_location: editRentalForm.pickup_location };
+      }
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.');
+        return;
+      }
+      setEntries((prev) => prev.map((e) => e.id === editingEntry.id && e.kind === editingEntry.kind ? toEntry(editingEntry.kind, data) : e));
+      setEditingEntry(null);
+    } finally {
+      setEditSubmitting(false);
+    }
+  }
+
+  async function confirmDelete() {
     if (!entryPendingDelete) return;
-    setEntries((prev) => prev.filter((e) => e.id !== entryPendingDelete.id));
+    const { id, kind } = entryPendingDelete;
+    const urlMap: Record<EntryKind, string> = {
+      flight: `http://localhost:8000/api/trips/${tripId}/flights/${id}/`,
+      accommodation: `http://localhost:8000/api/trips/${tripId}/accommodations/${id}/`,
+      rental: `http://localhost:8000/api/trips/${tripId}/rentals/${id}/`,
+    };
+    const res = await fetch(urlMap[kind], { method: 'DELETE', headers });
+    if (res.ok) {
+      setEntries((prev) => prev.filter((e) => !(e.id === id && e.kind === kind)));
+    }
     setEntryPendingDelete(null);
   }
 
-  function openEdit(entry: Entry) {
-    setEditingEntry(entry);
-    setEditForm({
-      name: entry.name,
-      details: entry.details,
-      time: entry.time,
-      date: entry.date,
-      location: entry.location,
-    });
-  }
-
-  function confirmEdit() {
-    if (!editingEntry || !editForm.name.trim()) return;
-    setEntries((prev) =>
-      prev.map((e) => (e.id === editingEntry.id ? { ...e, ...editForm } : e)),
-    );
-    setEditingEntry(null);
-  }
+  if (loading) return <p className='text-slate-600'>Loading...</p>;
+  if (error) return <p className='text-slate-600'>{error}</p>;
 
   return (
     <div className='text-black'>
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.title}
-      </h1>
-      <h2 className='text-lg font-bold text-slate-800 mb-8'>
-        Flights and Accommodations
-      </h2>
+      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>{tripName}</h1>
+      <h2 className='text-lg font-bold text-slate-800 mb-8'>Flights and Accommodations</h2>
 
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-        {/* Add row */}
         <div className='flex items-center gap-3 border-b border-gray-100 pb-4 mb-2'>
-          <span className='flex-1 text-sm text-slate-400'>
-            Add Entry of Flight and Accommodations Details
-          </span>
-          <button
-            type='button'
-            onClick={() => setShowModal(true)}
-            className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'
-          >
+          <span className='flex-1 text-sm text-slate-400'>Add Entry of Flight and Accommodations Details</span>
+          <button type='button' onClick={() => setShowModal(true)}
+            className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'>
             Add
           </button>
         </div>
 
-        {/* List or empty state */}
         {entries.length === 0 ? (
-          <p className='text-sm text-slate-500 pt-4'>
-            There are currently no flight and accommodations details.
-          </p>
+          <p className='text-sm text-slate-500 pt-4'>There are currently no flight and accommodations details.</p>
         ) : (
           <ul className='divide-y divide-gray-100'>
             {entries.map((entry) => (
-              <li
-                key={entry.id}
-                className='grid grid-cols-[1fr_1fr_auto_1fr_1fr_auto] items-center gap-6 py-4'
-              >
+              <li key={`${entry.kind}-${entry.id}`} className='grid grid-cols-[1fr_1fr_auto_1fr_1fr_auto] items-center gap-6 py-4'>
                 <span className='text-sm text-slate-700'>{entry.name}</span>
                 <span className='text-sm text-slate-500'>{entry.details}</span>
                 <span className='flex items-center gap-1 text-sm text-slate-500'>
@@ -238,21 +262,15 @@ export default function FlightsAndAccommodationsPage() {
                 <span className='text-sm text-slate-500'>{entry.date}</span>
                 <span className='flex items-center gap-1 text-sm text-slate-500'>
                   <MapPinIcon className='h-4 w-4 shrink-0 text-slate-400' />
-                  {entry.location}
+                  {entry.location || '—'}
                 </span>
                 <div className='flex items-center gap-2'>
-                  <button
-                    type='button'
-                    onClick={() => openEdit(entry)}
-                    className='text-slate-400 hover:text-slate-600 transition'
-                  >
+                  <button type='button' onClick={() => openEdit(entry)}
+                    className='text-slate-400 hover:text-slate-600 transition'>
                     <PencilIcon className='h-4 w-4' />
                   </button>
-                  <button
-                    type='button'
-                    onClick={() => setEntryPendingDelete(entry)}
-                    className='text-slate-400 hover:text-rose-500 transition'
-                  >
+                  <button type='button' onClick={() => setEntryPendingDelete(entry)}
+                    className='text-slate-400 hover:text-rose-500 transition'>
                     <TrashIcon className='h-4 w-4' />
                   </button>
                 </div>
@@ -263,469 +281,208 @@ export default function FlightsAndAccommodationsPage() {
       </div>
 
       {/* Delete Confirmation */}
-      {entryPendingDelete ? (
-        <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
-          onClick={() => setEntryPendingDelete(null)}
-        >
-          <div
-            className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
-            onClick={(e) => e.stopPropagation()}
-          >
+      {entryPendingDelete && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEntryPendingDelete(null)}>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-start justify-between gap-4'>
               <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
                 Are you sure you want to remove {entryPendingDelete.name}?
               </h3>
-              <button
-                type='button'
-                onClick={() => setEntryPendingDelete(null)}
-                aria-label='Close'
-                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
-              >
-                <XMarkIcon className='h-4 w-4' aria-hidden='true' />
+              <button type='button' onClick={() => setEntryPendingDelete(null)}
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'>
+                <XMarkIcon className='h-4 w-4' />
               </button>
             </div>
-            <p className='mt-4 text-sm text-slate-700'>
-              If you remove this entry you cannot undo changes.
-            </p>
+            <p className='mt-4 text-sm text-slate-700'>If you remove this entry you cannot undo changes.</p>
             <div className='mt-5 flex items-center justify-end gap-2'>
-              <button
-                type='button'
-                onClick={() => setEntryPendingDelete(null)}
-                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
-              >
+              <button type='button' onClick={() => setEntryPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'>
                 Cancel
               </button>
-              <button
-                type='button'
-                onClick={confirmDelete}
-                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
-              >
+              <button type='button' onClick={confirmDelete}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'>
                 Submit
               </button>
             </div>
           </div>
         </div>
-      ) : null}
+      )}
 
       {/* Edit Modal */}
-      {editingEntry ? (
-        <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
-          onClick={() => setEditingEntry(null)}
-        >
-          <div
-            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl'
-            onClick={(e) => e.stopPropagation()}
-          >
+      {editingEntry && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEditingEntry(null)}>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-xl font-bold text-slate-900'>Edit Entry</h3>
-              <button
-                type='button'
-                onClick={() => setEditingEntry(null)}
-                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
-              >
+              <button type='button' onClick={() => setEditingEntry(null)}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'>
                 <XMarkIcon className='h-5 w-5' />
               </button>
             </div>
 
+            {editError && <p className='text-xs text-red-600 mb-3'>{editError}</p>}
+
             <div className='space-y-4'>
-              <Field label='Name'>
-                <input
-                  type='text'
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  placeholder='Enter name'
-                  className={inputCls}
-                />
-              </Field>
-              <Field label='Details'>
-                <input
-                  type='text'
-                  value={editForm.details}
-                  onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
-                  placeholder='Enter details'
-                  className={inputCls}
-                />
-              </Field>
-              <Field label='Time'>
-                <input
-                  type='text'
-                  value={editForm.time}
-                  onChange={(e) => setEditForm({ ...editForm, time: e.target.value })}
-                  placeholder='Enter time'
-                  className={inputCls}
-                />
-              </Field>
-              <Field label='Date'>
-                <input
-                  type='text'
-                  value={editForm.date}
-                  onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
-                  placeholder='Enter date'
-                  className={inputCls}
-                />
-              </Field>
-              <Field label='Location'>
-                <input
-                  type='text'
-                  value={editForm.location}
-                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                  placeholder='Enter location'
-                  className={inputCls}
-                />
-              </Field>
+              {editingEntry.kind === 'flight' && (
+                <FlightFields form={editFlightForm} onChange={setEditFlightForm} />
+              )}
+              {editingEntry.kind === 'accommodation' && (
+                <AccommodationFields form={editAccommodationForm} onChange={setEditAccommodationForm} />
+              )}
+              {editingEntry.kind === 'rental' && (
+                <RentalFields form={editRentalForm} onChange={setEditRentalForm} />
+              )}
             </div>
 
             <div className='mt-6 flex items-center justify-end gap-2'>
-              <button
-                type='button'
-                onClick={() => setEditingEntry(null)}
-                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'
-              >
+              <button type='button' onClick={() => setEditingEntry(null)}
+                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'>
                 Cancel
               </button>
-              <button
-                type='button'
-                onClick={confirmEdit}
-                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
-              >
-                Submit
+              <button type='button' onClick={confirmEdit} disabled={editSubmitting}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2] disabled:opacity-50'>
+                {editSubmitting ? 'Saving...' : 'Submit'}
               </button>
             </div>
           </div>
         </div>
-      ) : null}
+      )}
 
       {/* Add Modal */}
-      {showModal ? (
-        <div
-          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
-          onClick={handleClose}
-        >
-          <div
-            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto'
-            onClick={(e) => e.stopPropagation()}
-          >
+      {showModal && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={handleClose}>
+          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
             <div className='flex items-center justify-between mb-5'>
-              <h3 className='text-xl font-bold text-slate-900'>
-                New Event Entry
-              </h3>
-              <button
-                type='button'
-                onClick={handleClose}
-                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'
-              >
+              <h3 className='text-xl font-bold text-slate-900'>New Event Entry</h3>
+              <button type='button' onClick={handleClose}
+                className='inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/10'>
                 <XMarkIcon className='h-5 w-5' />
               </button>
             </div>
+
+            {submitError && <p className='text-xs text-red-600 mb-3'>{submitError}</p>}
 
             <div className='space-y-4'>
               {/* Type dropdown */}
               <Field label='Flight and Accommodation Type'>
                 <div className='relative'>
-                  <button
-                    type='button'
-                    onClick={() => setTypeOpen((v) => !v)}
-                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                  >
+                  <button type='button' onClick={() => setTypeOpen((v) => !v)}
+                    className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'>
                     {entryType}
-                    <ChevronDownIcon
-                      className={`h-4 w-4 text-slate-500 transition-transform ${typeOpen ? 'rotate-180' : ''}`}
-                    />
+                    <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${typeOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {typeOpen && (
                     <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                      {(['Flight', 'Hotels and Accommodation', 'Car Rental'] as EntryType[]).map(
-                        (opt) => (
-                          <button
-                            key={opt}
-                            type='button'
-                            onClick={() => {
-                              setEntryType(opt);
-                              setTypeOpen(false);
-                            }}
-                            className={`w-full text-left px-4 py-2.5 text-sm transition ${
-                              entryType === opt
-                                ? 'bg-[#00c8b3] text-white'
-                                : 'text-slate-700 hover:bg-gray-50'
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ),
-                      )}
+                      {(['Flight', 'Hotels and Accommodation', 'Car Rental'] as EntryType[]).map((opt) => (
+                        <button key={opt} type='button'
+                          onClick={() => { setEntryType(opt); setTypeOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm transition ${entryType === opt ? 'bg-[#00c8b3] text-white' : 'text-slate-700 hover:bg-gray-50'}`}>
+                          {opt}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
               </Field>
 
-              {/* Flight fields */}
-              {entryType === 'Flight' && (
-                <>
-                  <Field label='Flight Name'>
-                    <input
-                      type='text'
-                      value={flightForm.flightName}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, flightName: e.target.value })
-                      }
-                      placeholder='e.g. Departing Flight'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Flight Code'>
-                    <input
-                      type='text'
-                      value={flightForm.flightCode}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, flightCode: e.target.value })
-                      }
-                      placeholder='e.g. AC:567'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Flight Date'>
-                    <input
-                      type='text'
-                      value={flightForm.date}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, date: e.target.value })
-                      }
-                      placeholder='Enter Date'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Departure Time'>
-                    <input
-                      type='text'
-                      value={flightForm.departureTime}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, departureTime: e.target.value })
-                      }
-                      placeholder='Enter Time'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Airport'>
-                    <input
-                      type='text'
-                      value={flightForm.airport}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, airport: e.target.value })
-                      }
-                      placeholder='Enter Airport'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Additional Details'>
-                    <input
-                      type='text'
-                      value={flightForm.additionalDetails}
-                      onChange={(e) =>
-                        setFlightForm({ ...flightForm, additionalDetails: e.target.value })
-                      }
-                      placeholder='Enter Event Details'
-                      className={inputCls}
-                    />
-                  </Field>
-                </>
-              )}
-
-              {/* Accommodation fields */}
-              {entryType === 'Hotels and Accommodation' && (
-                <>
-                  <Field label='Accommodation Name'>
-                    <input
-                      type='text'
-                      value={accommodationForm.name}
-                      onChange={(e) =>
-                        setAccommodationForm({ ...accommodationForm, name: e.target.value })
-                      }
-                      placeholder='Enter Accommodation Name'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Accommodation Location'>
-                    <input
-                      type='text'
-                      value={accommodationForm.location}
-                      onChange={(e) =>
-                        setAccommodationForm({ ...accommodationForm, location: e.target.value })
-                      }
-                      placeholder='Enter Location'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Accommodation Date'>
-                    <div className='space-y-2'>
-                      <input
-                        type='text'
-                        value={accommodationForm.startDate}
-                        onChange={(e) =>
-                          setAccommodationForm({ ...accommodationForm, startDate: e.target.value })
-                        }
-                        placeholder='Enter Event Start Date'
-                        className={inputCls}
-                      />
-                      <input
-                        type='text'
-                        value={accommodationForm.endDate}
-                        onChange={(e) =>
-                          setAccommodationForm({ ...accommodationForm, endDate: e.target.value })
-                        }
-                        placeholder='Enter Event End Date'
-                        className={inputCls}
-                      />
-                    </div>
-                  </Field>
-                  <Field label='Accommodation Time'>
-                    <div className='space-y-2'>
-                      <input
-                        type='text'
-                        value={accommodationForm.checkInTime}
-                        onChange={(e) =>
-                          setAccommodationForm({ ...accommodationForm, checkInTime: e.target.value })
-                        }
-                        placeholder='Enter Check-in Time'
-                        className={inputCls}
-                      />
-                      <input
-                        type='text'
-                        value={accommodationForm.checkOutTime}
-                        onChange={(e) =>
-                          setAccommodationForm({ ...accommodationForm, checkOutTime: e.target.value })
-                        }
-                        placeholder='Enter Check-out Time'
-                        className={inputCls}
-                      />
-                    </div>
-                  </Field>
-                  <Field label='Additional Details'>
-                    <input
-                      type='text'
-                      value={accommodationForm.additionalDetails}
-                      onChange={(e) =>
-                        setAccommodationForm({ ...accommodationForm, additionalDetails: e.target.value })
-                      }
-                      placeholder='Enter Event Details'
-                      className={inputCls}
-                    />
-                  </Field>
-                </>
-              )}
-
-              {/* Car rental fields */}
-              {entryType === 'Car Rental' && (
-                <>
-                  <Field label='Vehicle Details'>
-                    <input
-                      type='text'
-                      value={carForm.carType}
-                      onChange={(e) =>
-                        setCarForm({ ...carForm, carType: e.target.value })
-                      }
-                      placeholder='e.g. 2026 Jeep 5 Seater'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Rental Date'>
-                    <div className='space-y-2'>
-                      <input
-                        type='text'
-                        value={carForm.startDate}
-                        onChange={(e) =>
-                          setCarForm({ ...carForm, startDate: e.target.value })
-                        }
-                        placeholder='Enter Start Date'
-                        className={inputCls}
-                      />
-                      <input
-                        type='text'
-                        value={carForm.endDate}
-                        onChange={(e) =>
-                          setCarForm({ ...carForm, endDate: e.target.value })
-                        }
-                        placeholder='Enter End Date'
-                        className={inputCls}
-                      />
-                    </div>
-                  </Field>
-                  <Field label='Pick-up Time'>
-                    <input
-                      type='text'
-                      value={carForm.pickUpTime}
-                      onChange={(e) =>
-                        setCarForm({ ...carForm, pickUpTime: e.target.value })
-                      }
-                      placeholder='Enter Pick-up Time'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Pick-up Location'>
-                    <input
-                      type='text'
-                      value={carForm.pickUpLocation}
-                      onChange={(e) =>
-                        setCarForm({ ...carForm, pickUpLocation: e.target.value })
-                      }
-                      placeholder='Enter Pick-up Location'
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label='Additional Details'>
-                    <input
-                      type='text'
-                      value={carForm.additionalDetails}
-                      onChange={(e) =>
-                        setCarForm({ ...carForm, additionalDetails: e.target.value })
-                      }
-                      placeholder='Enter Event Details'
-                      className={inputCls}
-                    />
-                  </Field>
-                </>
-              )}
+              {entryType === 'Flight' && <FlightFields form={flightForm} onChange={setFlightForm} />}
+              {entryType === 'Hotels and Accommodation' && <AccommodationFields form={accommodationForm} onChange={setAccommodationForm} />}
+              {entryType === 'Car Rental' && <RentalFields form={rentalForm} onChange={setRentalForm} />}
             </div>
 
             <div className='mt-6 flex items-center justify-end gap-2'>
-              <button
-                type='button'
-                onClick={handleClose}
-                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'
-              >
+              <button type='button' onClick={handleClose}
+                className='rounded-lg bg-[#a07878] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#8f6868]'>
                 Cancel
               </button>
-              <button
-                type='button'
-                onClick={handleSubmit}
-                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
-              >
-                Submit
+              <button type='button' onClick={handleSubmit} disabled={submitting}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2] disabled:opacity-50'>
+                {submitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
 
-const inputCls =
-  'w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]';
+// Sub-forms
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange: (f: typeof EMPTY_FLIGHT) => void }) {
+  return (
+    <>
+      <Field label='Airline / Carrier'>
+        <input type='text' value={form.carrier} onChange={(e) => onChange({ ...form, carrier: e.target.value })} placeholder='e.g. Air Canada' className={inputCls} />
+      </Field>
+      <Field label='Flight Number (max 6 chars)'>
+        <input type='text' value={form.flight_number} maxLength={6} onChange={(e) => onChange({ ...form, flight_number: e.target.value })} placeholder='e.g. AC567' className={inputCls} />
+      </Field>
+      <Field label='Date & Time'>
+        <input type='datetime-local' value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} className={inputCls} />
+      </Field>
+      <Field label='Direction'>
+        <div className='flex gap-4'>
+          {[{ label: 'Departing', value: true }, { label: 'Return', value: false }].map((opt) => (
+            <label key={opt.label} className='flex items-center gap-2 text-sm text-slate-700 cursor-pointer'>
+              <input type='radio' name='departing' checked={form.departing === opt.value}
+                onChange={() => onChange({ ...form, departing: opt.value })} className='accent-[#00c8b3]' />
+              {opt.label}
+            </label>
+          ))}
+        </div>
+      </Field>
+    </>
+  );
+}
+
+function AccommodationFields({ form, onChange }: { form: typeof EMPTY_ACCOMMODATION; onChange: (f: typeof EMPTY_ACCOMMODATION) => void }) {
+  return (
+    <>
+      <Field label='Accommodation Name'>
+        <input type='text' value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })} placeholder='e.g. Marriott Hotel' className={inputCls} />
+      </Field>
+      <Field label='Address'>
+        <input type='text' value={form.address} onChange={(e) => onChange({ ...form, address: e.target.value })} placeholder='Enter address' className={inputCls} />
+      </Field>
+      <Field label='Check-in'>
+        <input type='datetime-local' value={form.check_in} onChange={(e) => onChange({ ...form, check_in: e.target.value })} className={inputCls} />
+      </Field>
+      <Field label='Check-out'>
+        <input type='datetime-local' value={form.check_out} onChange={(e) => onChange({ ...form, check_out: e.target.value })} className={inputCls} />
+      </Field>
+    </>
+  );
+}
+
+function RentalFields({ form, onChange }: { form: typeof EMPTY_RENTAL; onChange: (f: typeof EMPTY_RENTAL) => void }) {
+  return (
+    <>
+      <Field label='Vehicle Type'>
+        <input type='text' value={form.type} onChange={(e) => onChange({ ...form, type: e.target.value })} placeholder='e.g. 2026 Jeep 5 Seater' className={inputCls} />
+      </Field>
+      <Field label='Company'>
+        <input type='text' value={form.company} onChange={(e) => onChange({ ...form, company: e.target.value })} placeholder='e.g. Budget' className={inputCls} />
+      </Field>
+      <Field label='Pick-up Date & Time'>
+        <input type='datetime-local' value={form.pickup_date} onChange={(e) => onChange({ ...form, pickup_date: e.target.value })} className={inputCls} />
+      </Field>
+      <Field label='Return Date & Time'>
+        <input type='datetime-local' value={form.return_date} onChange={(e) => onChange({ ...form, return_date: e.target.value })} className={inputCls} />
+      </Field>
+      <Field label='Pick-up Location'>
+        <input type='text' value={form.pickup_location} onChange={(e) => onChange({ ...form, pickup_location: e.target.value })} placeholder='Enter pick-up location' className={inputCls} />
+      </Field>
+    </>
+  );
+}
+
+const inputCls = 'w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]';
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className='block text-sm font-medium text-slate-800 mb-1'>
-        {label}
-      </label>
+      <label className='block text-sm font-medium text-slate-800 mb-1'>{label}</label>
       {children}
     </div>
   );
