@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import {
   XMarkIcon,
@@ -11,64 +11,29 @@ import {
   TrashIcon,
 } from '@heroicons/react/20/solid';
 
-type Tab = 'Group' | 'Personal';
-
 type ItineraryEvent = {
-  id: string;
-  date: string;
+  id: number;
+  date: string; // YYYY-MM-DD
   name: string;
   time: string;
   location: string;
   details: string;
-  createPoll: boolean;
 };
 
-type TripData = {
-  title: string;
-  startDate: string;
-  endDate: string;
-  dates: string[];
+type Trip = {
+  id: number;
+  name: string;
+  start_date: string;
+  end_date: string;
 };
 
-const MOCK_TRIPS: Record<string, TripData> = {
-  '1': {
-    title: 'Spring Break Beach Vacation Planning',
-    startDate: 'March 5 2026',
-    endDate: 'March 12 2026',
-    dates: [
-      'March 5',
-      'March 6',
-      'March 7',
-      'March 8',
-      'March 9',
-      'March 10',
-      'March 11',
-      'March 12',
-    ],
-  },
-  '2': {
-    title: 'Summer Family Trip',
-    startDate: 'July 1 2026',
-    endDate: 'July 10 2026',
-    dates: [
-      'July 1',
-      'July 2',
-      'July 3',
-      'July 4',
-      'July 5',
-      'July 6',
-      'July 7',
-      'July 8',
-      'July 9',
-      'July 10',
-    ],
-  },
-  '3': {
-    title: 'Toronto Long Weekend',
-    startDate: 'May 17 2026',
-    endDate: 'May 20 2026',
-    dates: ['May 17', 'May 18', 'May 19', 'May 20'],
-  },
+type Activity = {
+  id: number;
+  name: string;
+  desc: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
 };
 
 const EMPTY_FORM = {
@@ -77,209 +42,243 @@ const EMPTY_FORM = {
   time: '',
   location: '',
   details: '',
-  createPoll: 'No' as 'Yes' | 'No',
-  pollQuestion: '',
-  pollType: 'Yes/No' as 'Yes/No' | '2 Options' | '4 Options',
-  pollOptions: ['', '', '', ''] as string[],
 };
+
+function generateTripDates(start: string, end: string): string[] {
+  const dates: string[] = [];
+  const current = new Date(start);
+  const last = new Date(end);
+  while (current <= last) {
+    dates.push(current.toISOString().split('T')[0]);
+    current.setDate(current.getDate() + 1);
+  }
+  return dates;
+}
+
+function parseDesc(desc: string): { location: string; details: string } {
+  const trimmed = (desc ?? '').trim();
+  if (!trimmed) return { location: '', details: '' };
+
+  const [firstLine, ...rest] = trimmed.split('\n');
+  if (firstLine?.startsWith('Location: ')) {
+    return {
+      location: firstLine.replace('Location: ', '').trim(),
+      details: rest.join('\n').trim(),
+    };
+  }
+  return { location: '', details: trimmed };
+}
+
+function buildDesc(location: string, details: string): string {
+  const loc = location.trim();
+  const det = details.trim();
+  if (loc && det) return `Location: ${loc}\n${det}`;
+  if (loc) return `Location: ${loc}`;
+  return det;
+}
+
+function toEvent(raw: Activity): ItineraryEvent {
+  const { location, details } = parseDesc(raw.desc);
+  return {
+    id: raw.id,
+    date: raw.date?.slice(0, 10) ?? '',
+    name: raw.name,
+    time: (raw.start_time ?? '').slice(0, 5),
+    location,
+    details,
+  };
+}
 
 export default function ItineraryPage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const trip = MOCK_TRIPS[tripId];
-
-  const [activeTab, setActiveTab] = useState<Tab>('Group');
-  const [groupEvents, setGroupEvents] = useState<ItineraryEvent[]>(
-    tripId === '1'
-      ? [
-          {
-            id: '1',
-            date: 'March 5',
-            name: 'Airport Pickup',
-            time: '10:00 AM',
-            location: 'Cancun Airport',
-            details: '',
-            createPoll: false,
-          },
-          {
-            id: '2',
-            date: 'March 6',
-            name: 'Swimming with the Dolphins',
-            time: '3:00 PM',
-            location: 'Cancun Resort',
-            details: '',
-            createPoll: false,
-          },
-          {
-            id: '3',
-            date: 'March 8',
-            name: 'Dinner at Nobu',
-            time: '7:00 PM',
-            location: 'Cancun Nobu',
-            details: 'Reservation under John',
-            createPoll: false,
-          },
-          {
-            id: '4',
-            date: 'March 10',
-            name: 'Snorkeling Tour',
-            time: '9:00 AM',
-            location: 'Coral Reef Beach',
-            details: '',
-            createPoll: true,
-          },
-        ]
-      : tripId === '2'
-        ? [
-            {
-              id: '1',
-              date: 'July 1',
-              name: 'Check-in at Disney Resort',
-              time: '2:00 PM',
-              location: 'Walt Disney World',
-              details: '',
-              createPoll: false,
-            },
-            {
-              id: '2',
-              date: 'July 3',
-              name: 'Magic Kingdom Day',
-              time: '9:00 AM',
-              location: 'Magic Kingdom',
-              details: '',
-              createPoll: false,
-            },
-          ]
-        : tripId === '3'
-          ? [
-              {
-                id: '1',
-                date: 'May 17',
-                name: 'Arrive in Toronto',
-                time: '1:00 PM',
-                location: 'Pearson Airport',
-                details: '',
-                createPoll: false,
-              },
-              {
-                id: '2',
-                date: 'May 18',
-                name: 'CN Tower Visit',
-                time: '11:00 AM',
-                location: 'CN Tower',
-                details: '',
-                createPoll: false,
-              },
-            ]
-          : [],
-  );
-  const [personalEvents, setPersonalEvents] = useState<ItineraryEvent[]>(
-    tripId === '1'
-      ? [
-          { id: 'p1', date: 'March 6', name: 'Morning Jog on the Beach', time: '7:00 AM', location: 'Cancun Beach', details: '', createPoll: false },
-          { id: 'p2', date: 'March 9', name: 'Spa Day', time: '11:00 AM', location: 'Resort Spa', details: 'Book in advance', createPoll: false },
-        ]
-      : tripId === '2'
-        ? [
-            { id: 'p1', date: 'July 2', name: 'Solo Park Exploration', time: '10:00 AM', location: 'EPCOT', details: '', createPoll: false },
-          ]
-        : tripId === '3'
-          ? [
-              { id: 'p1', date: 'May 19', name: 'Kensington Market Walk', time: '2:00 PM', location: 'Kensington Market', details: '', createPoll: false },
-            ]
-          : [],
-  );
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [tripDates, setTripDates] = useState<string[]>([]);
+  const [events, setEvents] = useState<ItineraryEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [pollOpen, setPollOpen] = useState(false);
-  const [pollTypeOpen, setPollTypeOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const [editingEvent, setEditingEvent] = useState<{
     event: ItineraryEvent;
     dayNum: number;
   } | null>(null);
   const [editForm, setEditForm] = useState({ name: '', time: '' });
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState('');
   const [eventPendingDelete, setEventPendingDelete] =
     useState<ItineraryEvent | null>(null);
 
-  if (!trip) return <p className='text-slate-600'>Trip not found.</p>;
+  const token =
+    typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const headers = { Authorization: `Bearer ${token}` };
 
-  const events = activeTab === 'Group' ? groupEvents : personalEvents;
-  const setEvents = activeTab === 'Group' ? setGroupEvents : setPersonalEvents;
+  useEffect(() => {
+    Promise.all([
+      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/activities/`, {
+        headers,
+      }),
+    ])
+      .then(async ([tripRes, actRes]) => {
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const tripData: Trip = await tripRes.json();
+        const activities: Activity[] = actRes.ok ? await actRes.json() : [];
 
-  function handleSubmit() {
-    if (!form.name.trim()) return;
-    setEvents((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        date: form.date,
-        name: form.name,
-        time: form.time,
-        location: form.location,
-        details: form.details,
-        createPoll: form.createPoll === 'Yes',
-      },
-    ]);
-    setForm(EMPTY_FORM);
-    setShowModal(false);
+        setTrip(tripData);
+        setTripDates(generateTripDates(tripData.start_date, tripData.end_date));
+
+        const mapped = activities.map(toEvent);
+        mapped.sort((a, b) => {
+          const keyA = `${a.date}T${a.time || '00:00'}`;
+          const keyB = `${b.date}T${b.time || '00:00'}`;
+          return keyA.localeCompare(keyB);
+        });
+        setEvents(mapped);
+      })
+      .catch(() => setError('Could not load itinerary.'))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tripId]);
+
+  async function handleSubmit() {
+    if (!form.date || !form.name.trim()) return;
+    const desc = buildDesc(form.location, form.details);
+    if (!desc) return;
+
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const res = await fetch(
+        `http://localhost:8000/api/trips/${tripId}/activities/`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            desc,
+            date: `${form.date}T00:00:00`,
+            start_time: form.time || null,
+            end_time: null,
+          }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(
+          typeof data === 'object'
+            ? Object.values(data).flat().join(' ')
+            : 'Failed to add activity.',
+        );
+        return;
+      }
+      setEvents((prev) => {
+        const next = [...prev, toEvent(data as Activity)];
+        next.sort((a, b) => {
+          const keyA = `${a.date}T${a.time || '00:00'}`;
+          const keyB = `${b.date}T${b.time || '00:00'}`;
+          return keyA.localeCompare(keyB);
+        });
+        return next;
+      });
+      handleClose();
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleClose() {
     setForm(EMPTY_FORM);
-    setPollOpen(false);
     setShowModal(false);
+    setSubmitError('');
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!eventPendingDelete) return;
-    setEvents((prev) => prev.filter((e) => e.id !== eventPendingDelete.id));
+    const res = await fetch(
+      `http://localhost:8000/api/trips/${tripId}/activities/${eventPendingDelete.id}/`,
+      { method: 'DELETE', headers },
+    );
+    if (res.ok) {
+      setEvents((prev) => prev.filter((e) => e.id !== eventPendingDelete.id));
+    }
     setEventPendingDelete(null);
   }
 
-  function confirmEdit() {
+  async function confirmEdit() {
     if (!editingEvent || !editForm.name.trim()) return;
-    setEvents((prev) =>
-      prev.map((e) =>
-        e.id === editingEvent.event.id
-          ? { ...e, name: editForm.name, time: editForm.time }
-          : e,
-      ),
-    );
-    setEditingEvent(null);
+    setEditSubmitting(true);
+    setEditError('');
+    try {
+      const existing = editingEvent.event;
+      const desc = buildDesc(existing.location, existing.details);
+      const res = await fetch(
+        `http://localhost:8000/api/trips/${tripId}/activities/${existing.id}/`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: editForm.name.trim(),
+            desc,
+            date: `${existing.date}T00:00:00`,
+            start_time: editForm.time || null,
+            end_time: null,
+          }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(
+          typeof data === 'object'
+            ? Object.values(data).flat().join(' ')
+            : 'Failed to update.',
+        );
+        return;
+      }
+      setEvents((prev) =>
+        prev.map((e) => (e.id === existing.id ? toEvent(data as Activity) : e)),
+      );
+      setEditingEvent(null);
+    } finally {
+      setEditSubmitting(false);
+    }
   }
+
+  if (loading) return <p className='text-slate-600'>Loading...</p>;
+  if (error || !trip)
+    return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
+
+  const startDate = new Date(trip.start_date).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+  });
+  const endDate = new Date(trip.end_date).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+  });
 
   return (
     <div className='text-black'>
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.title}
+        {trip.name}
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-1'>
         Itinerary Details
       </h2>
       <p className='text-sm text-slate-500 mb-8'>
-        {trip.startDate} - {trip.endDate}
+        {startDate} - {endDate}
       </p>
 
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-        {/* Tabs */}
-        <div className='flex gap-6 border-b border-gray-200 mb-6'>
-          {(['Group', 'Personal'] as Tab[]).map((tab) => (
-            <button
-              key={tab}
-              type='button'
-              onClick={() => setActiveTab(tab)}
-              className={`pb-2 text-sm font-medium transition border-b-2 -mb-px ${
-                activeTab === tab
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
         {/* Create new event row */}
         <div className='flex items-center gap-3 mb-6'>
           <span className='flex-1 text-sm text-slate-400 border border-gray-200 rounded-lg px-3 py-2'>
@@ -302,7 +301,7 @@ export default function ItineraryPage() {
         ) : (
           <ul className='space-y-3'>
             {events.map((event) => {
-              const dayNum = trip.dates.indexOf(event.date) + 1;
+              const dayNum = tripDates.indexOf(event.date) + 1;
               return (
                 <li
                   key={event.id}
@@ -342,6 +341,7 @@ export default function ItineraryPage() {
                           onClick={() => {
                             setEditingEvent({ event, dayNum });
                             setEditForm({ name: event.name, time: event.time });
+                            setEditError('');
                           }}
                           className='text-slate-400 hover:text-slate-600 transition'
                         >
@@ -366,8 +366,14 @@ export default function ItineraryPage() {
 
       {/* Delete Confirmation */}
       {eventPendingDelete ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEventPendingDelete(null)}>
-          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl' onClick={(e) => e.stopPropagation()}>
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setEventPendingDelete(null)}
+        >
+          <div
+            className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className='flex items-start justify-between gap-4'>
               <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
                 Are you sure you want to remove {eventPendingDelete.name}?
@@ -406,8 +412,14 @@ export default function ItineraryPage() {
 
       {/* Edit Activity Modal */}
       {editingEvent ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={() => setEditingEvent(null)}>
-          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setEditingEvent(null)}
+        >
+          <div
+            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[90vh] overflow-y-auto'
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className='flex items-center justify-between mb-2'>
               <h3 className='text-xl font-bold text-slate-900'>
                 Edit Activity
@@ -423,6 +435,10 @@ export default function ItineraryPage() {
             <p className='text-sm text-slate-700 mb-5'>
               Day {editingEvent.dayNum} - {editingEvent.event.date}
             </p>
+
+            {editError && (
+              <p className='text-xs text-red-600 mb-3'>{editError}</p>
+            )}
 
             <div className='space-y-4'>
               <div>
@@ -444,7 +460,7 @@ export default function ItineraryPage() {
                   Time
                 </label>
                 <input
-                  type='text'
+                  type='time'
                   value={editForm.time}
                   onChange={(e) =>
                     setEditForm({ ...editForm, time: e.target.value })
@@ -466,9 +482,10 @@ export default function ItineraryPage() {
               <button
                 type='button'
                 onClick={confirmEdit}
+                disabled={editSubmitting}
                 className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
               >
-                Submit
+                {editSubmitting ? 'Saving...' : 'Submit'}
               </button>
             </div>
           </div>
@@ -477,8 +494,14 @@ export default function ItineraryPage() {
 
       {/* New Activity Modal */}
       {showModal ? (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={handleClose}>
-          <div className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[70vh] overflow-y-auto' onClick={(e) => e.stopPropagation()}>
+        <div
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={handleClose}
+        >
+          <div
+            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[70vh] overflow-y-auto'
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Header */}
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-xl font-bold text-slate-900'>New Activity</h3>
@@ -506,7 +529,7 @@ export default function ItineraryPage() {
                     <option value='' disabled>
                       Select a date
                     </option>
-                    {trip.dates.map((d) => (
+                    {tripDates.map((d) => (
                       <option key={d} value={d}>
                         {d}
                       </option>
@@ -536,7 +559,7 @@ export default function ItineraryPage() {
                   Time
                 </label>
                 <input
-                  type='text'
+                  type='time'
                   value={form.time}
                   onChange={(e) => setForm({ ...form, time: e.target.value })}
                   placeholder='Enter Time'
@@ -563,7 +586,7 @@ export default function ItineraryPage() {
               {/* Additional Details */}
               <div>
                 <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Additions Details
+                  Additional Details
                 </label>
                 <input
                   type='text'
@@ -575,128 +598,11 @@ export default function ItineraryPage() {
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
-
-              {/* Create Poll + Poll fields — Group only */}
-              {activeTab === 'Group' && (
-                <>
-                  <div>
-                    <label className='block text-sm font-medium text-slate-800 mb-1'>
-                      Create Poll
-                    </label>
-                    <div className='relative'>
-                      <button
-                        type='button'
-                        onClick={() => setPollOpen((v) => !v)}
-                        className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                      >
-                        {form.createPoll}
-                        <ChevronDownIcon
-                          className={`h-4 w-4 text-slate-500 transition-transform ${pollOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                      {pollOpen && (
-                        <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                          {(['Yes', 'No'] as const).map((opt) => (
-                            <button
-                              key={opt}
-                              type='button'
-                              onClick={() => {
-                                setForm({ ...form, createPoll: opt });
-                                setPollOpen(false);
-                              }}
-                              className={`w-full text-left px-4 py-2.5 text-sm transition ${
-                                form.createPoll === opt
-                                  ? 'bg-[#00c8b3] text-white'
-                                  : 'text-slate-700 hover:bg-gray-50'
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {form.createPoll === 'Yes' && (
-                    <>
-                      <div>
-                        <label className='block text-sm font-medium text-slate-800 mb-1'>
-                          Poll Question
-                        </label>
-                        <input
-                          type='text'
-                          value={form.pollQuestion}
-                          onChange={(e) =>
-                            setForm({ ...form, pollQuestion: e.target.value })
-                          }
-                          placeholder='Enter Question'
-                          className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                        />
-                      </div>
-
-                      <div>
-                        <label className='block text-sm font-medium text-slate-800 mb-1'>
-                          Poll Type
-                        </label>
-                        <div className='relative'>
-                          <button
-                            type='button'
-                            onClick={() => setPollTypeOpen((v) => !v)}
-                            className='w-full flex items-center justify-between rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                          >
-                            {form.pollType}
-                            <ChevronDownIcon
-                              className={`h-4 w-4 text-slate-500 transition-transform ${pollTypeOpen ? 'rotate-180' : ''}`}
-                            />
-                          </button>
-                          {pollTypeOpen && (
-                            <div className='absolute left-0 right-0 mt-1 rounded-xl bg-white shadow-lg overflow-hidden z-10'>
-                              {(['Yes/No', '2 Options', '4 Options'] as const).map((opt) => (
-                                <button
-                                  key={opt}
-                                  type='button'
-                                  onClick={() => {
-                                    setForm({ ...form, pollType: opt, pollOptions: ['', '', '', ''] });
-                                    setPollTypeOpen(false);
-                                  }}
-                                  className={`w-full text-left px-4 py-2.5 text-sm transition ${
-                                    form.pollType === opt
-                                      ? 'bg-[#00c8b3] text-white'
-                                      : 'text-slate-700 hover:bg-gray-50'
-                                  }`}
-                                >
-                                  {opt}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {(form.pollType === '2 Options' ? [0, 1] : form.pollType === '4 Options' ? [0, 1, 2, 3] : []).map((i) => (
-                        <div key={i}>
-                          <label className='block text-sm font-medium text-slate-800 mb-1'>
-                            Option {i + 1}
-                          </label>
-                          <input
-                            type='text'
-                            value={form.pollOptions[i]}
-                            onChange={(e) => {
-                              const updated = [...form.pollOptions];
-                              updated[i] = e.target.value;
-                              setForm({ ...form, pollOptions: updated });
-                            }}
-                            placeholder='Enter Option'
-                            className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                          />
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </>
-              )}
             </div>
+
+            {submitError && (
+              <p className='text-xs text-red-600 mt-3'>{submitError}</p>
+            )}
 
             {/* Actions */}
             <div className='mt-6 flex items-center justify-end gap-2'>
@@ -710,9 +616,10 @@ export default function ItineraryPage() {
               <button
                 type='button'
                 onClick={handleSubmit}
-                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2]'
+                disabled={submitting}
+                className='rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-[#00b5a2] disabled:opacity-50'
               >
-                Submit
+                {submitting ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </div>
