@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   PaperAirplaneIcon,
   TrashIcon,
@@ -15,32 +15,39 @@ type Friend = {
   profilePictureUrl?: string;
 };
 
-const friends: Friend[] = [
-  { name: 'John Doe', username: 'johndoey', initial: 'J' },
-  {
-    name: 'Jane Smith',
-    username: 'janesmithy',
-    initial: 'J',
-  },
-  { name: 'Bob Johnson', username: 'bjohnson', initial: 'B' },
-  {
-    name: 'Alice Williams',
-    username: 'awilliams1',
-    initial: 'A',
-  },
-  {
-    name: 'Tracy Williams',
-    username: 'twilliams1',
-    initial: 'A',
-  },
-  { name: 'Kim Williams', username: 'kimmyw1', initial: 'A' },
-];
 
 export default function FriendsPage() {
-  const [friendList, setFriendList] = useState<Friend[]>(friends);
-  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
-    null,
-  );
+  const [friendList, setFriendList] = useState<Friend[]>([]);
+  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null);
+
+  useEffect(() => {
+    async function loadFriends() {
+      try {
+        const res = await fetch('http://localhost:8000/api/auth/profile/', {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          }
+        });
+        const data = await res.json();
+
+
+        const friends = Array.isArray(data)
+          ? data.map((f:any) => ({
+            name: f.name,
+            username: f.username,
+            initial: f.name[0] ?? '',
+            profilePictureUrl: f.profile_picture ?? undefined,
+        })) : [];
+
+        setFriendList(friends);
+      } catch (err) {
+      console.error(err);
+      setFriendList([]);
+      }
+    }
+    loadFriends();
+  }, []);
 
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
