@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { uploadFile } from '@/lib/uploadFile';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
 
 const BACKGROUNDS = [
@@ -27,8 +28,10 @@ export default function EditTripPage() {
     start_date: '',
     end_date: '',
     background: 'none',
+    photo: '',
   });
 
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -50,6 +53,7 @@ export default function EditTripPage() {
           start_date: data.start_date ? data.start_date.slice(0, 10) : '',
           end_date: data.end_date ? data.end_date.slice(0, 10) : '',
           background: data.background ?? 'none',
+          photo: data.photo ?? '',
         });
         if (data.photo) setPhotoPreview(data.photo);
       } catch (err) {
@@ -67,6 +71,11 @@ export default function EditTripPage() {
   const handleSubmit = async () => {
     setSubmitError('');
     try {
+      let photoUrl = form.photo ?? '';
+      if (photoFile) {
+        photoUrl = await uploadFile('trip-photos', photoFile);
+      }
+
       const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
         method: 'PUT',
         headers: {
@@ -79,6 +88,7 @@ export default function EditTripPage() {
           start_date: form.start_date,
           end_date: form.end_date,
           background: form.background,
+          photo: photoUrl,
         }),
       });
 
@@ -100,13 +110,17 @@ export default function EditTripPage() {
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file && file.type.startsWith('image/')) {
+      setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setPhotoPreview(URL.createObjectURL(file));
+    if (file) {
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
   };
 
   if (loading) return <p className='p-8 text-slate-500'>Loading trip...</p>;
@@ -179,7 +193,7 @@ export default function EditTripPage() {
               />
               <button
                 type='button'
-                onClick={() => setPhotoPreview(null)}
+                onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}
                 className='mt-2 text-xs text-white/80 underline hover:text-white transition'
               >
                 Remove photo
