@@ -3,7 +3,7 @@
 // Still need implementation of new backend / frontend connections!
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   PaperAirplaneIcon,
   TrashIcon,
@@ -11,81 +11,109 @@ import {
 } from '@heroicons/react/20/solid';
 
 type Friend = {
+  id: number;
   name: string;
   username: string;
   initial: string;
   profilePictureUrl?: string;
 };
 
+type FriendsApiResponse = {
+  id: number;
+  username: string;
+  name: string;
+  profile_picture?: string;
+};
+
+type PendingRequestApiResponse = {
+  id: number;
+  from_username: string;
+  from_name: string;
+};
 
 export default function FriendsPage() {
   const [friendList, setFriendList] = useState<Friend[]>([]);
-  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null);
+  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
+    null,
+  );
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    async function loadFriends() {
-      try {
-        const res = await fetch('http://localhost:8000/api/auth/profile/', {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-          }
-        });
-        const data = await res.json();
+  const apiBase = 'http://localhost:8000/api';
+  const getAuthHeaders = () => ({
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+  });
 
+  const loadFriends = useCallback(async () => {
+    try {
+      const res = await fetch(`${apiBase}/users/friends/`, {
+        headers: getAuthHeaders(),
+      });
 
-        const friends = Array.isArray(data)
-          ? data.map((f:any) => ({
+      if (!res.ok) {
+        setFriendList([]);
+        return;
+      }
+
+      const data = (await res.json()) as FriendsApiResponse[];
+      const friends = Array.isArray(data)
+        ? data.map((f) => ({
+            id: f.id,
             name: f.name,
             username: f.username,
-            initial: f.name[0] ?? '',
+            initial: f.name?.[0] ?? '',
             profilePictureUrl: f.profile_picture ?? undefined,
-        })) : [];
+          }))
+        : [];
 
-        setFriendList(friends);
-      } catch (err) {
-      console.error(err);
+      setFriendList(friends);
+    } catch {
       setFriendList([]);
-      }
     }
-    loadFriends();
+  }, []);
+
+  const loadFriendRequests = useCallback(async () => {
+    try {
+      const res = await fetch(`${apiBase}/users/friends/pending/`, {
+        headers: getAuthHeaders(),
+      });
+
+      if (!res.ok) {
+        setFriendRequests([]);
+        return;
+      }
+
+      const data = (await res.json()) as PendingRequestApiResponse[];
+      const requests = Array.isArray(data)
+        ? data.map((r) => ({
+            id: r.id,
+            name: r.from_name,
+            username: r.from_username,
+            initial: r.from_name?.[0] ?? '',
+          }))
+        : [];
+
+      setFriendRequests(requests);
+    } catch {
+      setFriendRequests([]);
+    }
   }, []);
 
   useEffect(() => {
-    async function loadFriendRequests() {
-      try {
-        const res = await fetch("http://localhost:8000/api/users/friends/pending/", {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-          }
-        });
-        const data = await res.json()
-        const requests = Array.isArray(data) ? data.map((r: any) => ({
-          id: r.id,
-          name: r.from_name,
-          username: r.from_username,
-          initial: r.from_name?.[0] ?? '',
-        })) : [];
-        setFriendRequests(requests)
-      } catch (err) {
-        setFriendRequests([]);
-      }
-    }
-    loadFriendRequests();
-  });
+    const init = async () => {
+      await Promise.all([loadFriends(), loadFriendRequests()]);
+    };
+    void init();
+  }, [loadFriendRequests, loadFriends]);
 
   const sendFriendRequest = async () => {
     try {
       const searchRes = await fetch(
-        `http://localhost:8000/api/users/search/?q=${searchQuery}`,{
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        }
+        `${apiBase}/users/search/?q=${searchQuery}`,
+        {
+          headers: getAuthHeaders(),
+        },
       );
       const users = await searchRes.json();
       if (!Array.isArray(users) || users.length === 0) {
@@ -93,29 +121,48 @@ export default function FriendsPage() {
         return;
       }
       const userId = users[0].id;
-      const res = await fetch(
-        'http://localhost:8000/api/users/friends/send/',
-        {
-          method:'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-          },
-          body: JSON.stringify({ user_id: userId}),
-        }
-      );
-      const data = await res.json()
+      const res = await fetch(`${apiBase}/users/friends/send/`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ user_id: userId }),
+      });
+      const data = await res.json();
 
       if (!res.ok) {
-        alert(data.error || 'Failed to send requests');
+        alert(data.error || 'Failed to send request');
         return;
       }
-      alert('Friend request send!');
+      alert('Friend request sent!');
       setSearchQuery('');
-    } catch (err) {
-      console.log("")
+      await loadFriendRequests();
+    } catch {
+      alert('Unable to send request right now.');
     }
-  }
+  };
+
+  const respondToRequest = async (
+    requestId: number,
+    action: 'accept' | 'decline',
+  ) => {
+    try {
+      const res = await fetch(`${apiBase}/users/friends/respond/`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ request_id: requestId, action }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Unable to respond to request.');
+        return;
+      }
+
+      await loadFriendRequests();
+      await loadFriends();
+    } catch {
+      alert('Unable to respond to request right now.');
+    }
+  };
 
   const openDeletePopup = (friend: Friend) => {
     setFriendPendingDelete(friend);
@@ -125,16 +172,34 @@ export default function FriendsPage() {
     setFriendPendingDelete(null);
   };
 
-  const confirmDeleteFriend = () => {
+  const confirmDeleteFriend = async () => {
     if (!friendPendingDelete) {
       return;
     }
 
-    setFriendList((current) =>
-      current.filter(
-        ({ username }) => username !== friendPendingDelete.username,
-      ),
-    );
+    try {
+      const res = await fetch(
+        `${apiBase}/users/friends/${friendPendingDelete.id}/`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        },
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Unable to remove friend.');
+        return;
+      }
+
+      setFriendList((current) =>
+        current.filter(({ id }) => id !== friendPendingDelete.id),
+      );
+    } catch {
+      alert('Unable to remove friend right now.');
+      return;
+    }
+
     closeDeletePopup();
   };
 
@@ -149,9 +214,46 @@ export default function FriendsPage() {
           <h2 className='text-xs font-medium text-slate-700'>
             New Friend Requests
           </h2>
-          <div className='mt-3 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
-            You do not have any requests.
-          </div>
+
+          {friendRequests.length === 0 ? (
+            <div className='mt-3 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+              You do not have any requests.
+            </div>
+          ) : (
+            <div className='mt-3 space-y-2'>
+              {friendRequests.map((request) => (
+                <div
+                  key={request.id}
+                  className='flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5'
+                >
+                  <div className='min-w-0'>
+                    <p className='truncate text-sm font-semibold text-slate-900'>
+                      {request.name}
+                    </p>
+                    <p className='truncate text-xs text-slate-500'>
+                      {request.username}
+                    </p>
+                  </div>
+                  <div className='flex items-center gap-2'>
+                    <button
+                      type='button'
+                      onClick={() => respondToRequest(request.id, 'accept')}
+                      className='rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-600'
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type='button'
+                      onClick={() => respondToRequest(request.id, 'decline')}
+                      className='rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100'
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </article>
 
         <article className='mt-4 rounded-2xl bg-[#f7f7f7] p-3 sm:p-4'>
