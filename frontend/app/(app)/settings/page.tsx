@@ -1,9 +1,10 @@
 "use client";
 import Image from 'next/image';
-import { PencilSquareIcon } from '@heroicons/react/24/outline';
-import { useState, useEffect } from 'react';
+import { PencilSquareIcon, ArrowUpCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/navigation';
+import { uploadFile } from '@/lib/uploadFile';
 
 type ProfileData = {
   name: string;
@@ -18,6 +19,13 @@ export default function SettingsPage() {
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
   const [passwordData, setPasswordData] = useState({
@@ -148,6 +156,60 @@ export default function SettingsPage() {
     }
   };
 
+  const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handlePhotoSave = async () => {
+    if (!photoFile) return;
+    setPhotoUploading(true);
+    setPhotoError('');
+    try {
+      const publicUrl = await uploadFile('profile-pictures', photoFile);
+
+      const res = await fetch('http://localhost:8000/api/auth/profile/update/', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({ profile_picture: publicUrl }),
+      });
+
+      if (!res.ok) throw new Error('Failed to save profile picture');
+
+      setProfileData((prev) => prev ? { ...prev, profileImageUrl: publicUrl } : prev);
+      closePhotoModal();
+    } catch (err) {
+      console.error(err);
+      setPhotoError('Upload failed. Please try again.');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const closePhotoModal = () => {
+    setShowPhotoModal(false);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setIsDragging(false);
+    setPhotoError('');
+  };
+
   const handleDeleteAccount = async () => {
     if (!deletePassword) {
       setDeleteError('Please enter your password.');
@@ -219,6 +281,7 @@ export default function SettingsPage() {
                 <button
                   type='button'
                   aria-label='Edit profile image'
+                  onClick={() => setShowPhotoModal(true)}
                   className='absolute -bottom-1 -right-1 rounded-full border border-slate-200 bg-white p-1 text-slate-900 shadow-sm transition hover:bg-slate-100'
                 >
                   <PencilSquareIcon className='h-4 w-4' />
@@ -276,7 +339,95 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {}
+      {/* Photo Upload Modal */}
+      {showPhotoModal && (
+        <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-2xl p-8 w-full max-w-md shadow-xl'>
+            <div className='flex items-center justify-between mb-6'>
+              <h2 className='text-xl font-semibold text-slate-900'>Change Profile Picture</h2>
+              <button
+                type='button'
+                onClick={closePhotoModal}
+                className='text-slate-400 hover:text-slate-600 transition'
+                aria-label='Close'
+              >
+                <XMarkIcon className='h-6 w-6' />
+              </button>
+            </div>
+
+            {photoPreview ? (
+              <div className='rounded-2xl border-4 border-[#00C7BE] bg-[#00C7BE] shadow-md p-3 mb-6'>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photoPreview}
+                  alt='Profile picture preview'
+                  className='w-full h-52 object-cover rounded-xl'
+                />
+              </div>
+            ) : (
+              <div
+                onDrop={handleFileDrop}
+                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                onDragLeave={() => setIsDragging(false)}
+                className={`flex flex-col items-center justify-center gap-3 rounded-2xl py-14 mb-6 shadow-md transition ${
+                  isDragging ? 'bg-[#02ADA6]' : 'bg-[#00C7BE]'
+                }`}
+              >
+                <button
+                  type='button'
+                  onClick={() => fileInputRef.current?.click()}
+                  className='flex items-center gap-2 rounded-full bg-[#02ADA6] px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#009990] transition'
+                >
+                  <ArrowUpCircleIcon className='h-5 w-5' />
+                  Select a file
+                </button>
+                <p className='text-sm text-white/70'>or</p>
+                <p className='text-sm text-white'>Drag and drop a file here</p>
+              </div>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type='file'
+              accept='image/jpeg,image/png,image/webp'
+              className='hidden'
+              onChange={handleFileChange}
+            />
+
+            {photoError && (
+              <p className='text-red-500 text-sm mb-4'>{photoError}</p>
+            )}
+
+            <div className='flex gap-3'>
+              <button
+                type='button'
+                onClick={handlePhotoSave}
+                disabled={!photoFile || photoUploading}
+                className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-[#33d3c2] disabled:opacity-40 disabled:cursor-not-allowed'
+              >
+                {photoUploading ? 'Uploading...' : 'Save Photo'}
+              </button>
+              {photoPreview && (
+                <button
+                  type='button'
+                  onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}
+                  className='rounded-2xl bg-slate-100 px-6 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200'
+                >
+                  Choose Different
+                </button>
+              )}
+              <button
+                type='button'
+                onClick={closePhotoModal}
+                className='rounded-2xl bg-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-300'
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showPasswordModal && (
         <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
           <div className='bg-white rounded-2xl p-8 w-full max-w-md'>
