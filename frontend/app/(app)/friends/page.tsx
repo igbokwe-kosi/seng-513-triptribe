@@ -1,5 +1,7 @@
 'use client';
 
+// Still need implementation of new backend / frontend connections!
+
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import {
