@@ -4,6 +4,7 @@ import { PencilSquareIcon, ArrowUpCircleIcon, XMarkIcon } from '@heroicons/react
 import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/navigation';
+import { uploadFile } from '@/lib/uploadFile';
 
 type ProfileData = {
   name: string;
@@ -22,6 +23,8 @@ export default function SettingsPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
@@ -171,11 +174,27 @@ export default function SettingsPage() {
     }
   };
 
+  const handlePhotoSave = async () => {
+    if (!photoFile) return;
+    setPhotoUploading(true);
+    setPhotoError('');
+    try {
+      await uploadFile('profile-pictures', photoFile);
+      closePhotoModal();
+    } catch (err) {
+      console.error(err);
+      setPhotoError('Upload failed. Please try again.');
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
   const closePhotoModal = () => {
     setShowPhotoModal(false);
     setPhotoFile(null);
     setPhotoPreview(null);
     setIsDragging(false);
+    setPhotoError('');
   };
 
   const handleDeleteAccount = async () => {
@@ -362,13 +381,18 @@ export default function SettingsPage() {
               onChange={handleFileChange}
             />
 
+            {photoError && (
+              <p className='text-red-500 text-sm mb-4'>{photoError}</p>
+            )}
+
             <div className='flex gap-3'>
               <button
                 type='button'
-                disabled={!photoFile}
+                onClick={handlePhotoSave}
+                disabled={!photoFile || photoUploading}
                 className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-[#33d3c2] disabled:opacity-40 disabled:cursor-not-allowed'
               >
-                Save Photo
+                {photoUploading ? 'Uploading...' : 'Save Photo'}
               </button>
               {photoPreview && (
                 <button
