@@ -1,9 +1,10 @@
 from django.urls import path
-from .views import groups, group_detail, group_members, transfer_leadership
+from .views import groups, group_detail, group_members, transfer_leadership, leave_trip
 
 urlpatterns = [
     path("groups/", groups),
     path("groups/<int:group_id>/", group_detail),
     path("groups/<int:group_id>/members/", group_members),
     path("groups/<int:group_id>/transfer-leader/", transfer_leadership),
+    path("groups/<int:group_id>/leave/", leave_trip),
 ]

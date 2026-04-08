@@ -2,9 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const socialItems = [
-  { href: '#', label: 'Instagram', icon: '/logo-instagram.svg' },
-  { href: '#', label: 'LinkedIn', icon: '/logo-linkedin.svg' },
-  { href: '#', label: 'X', icon: '/logo-x.svg' },
+  { href: 'https://www.instagram.com/triptribetravel/', label: 'Instagram', icon: '/logo-instagram.svg' },
+  { href: 'https://www.linkedin.com/in/trip-tribe-90a710401/', label: 'LinkedIn', icon: '/logo-linkedin.svg' },
+  { href: 'https://x.com/TripTribe_App', label: 'X', icon: '/logo-x.svg' },
 ];
 
 export default function BottomBar() {

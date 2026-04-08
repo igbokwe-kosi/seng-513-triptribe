@@ -1,3 +1,5 @@
+from tokenize import group
+
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -8,18 +10,21 @@ from django.contrib.auth.models import User
 @api_view(['GET', 'POST'])
 def groups(request):
     if request.method == 'GET':
-        all_groups = Group.objects.all()
+        all_groups = Group.objects.filter(members=request.user)
         serializer = GroupSerializer(all_groups, many=True)
         return Response(serializer.data)
 
     if request.method == 'POST':
         serializer = GroupSerializer(data=request.data)
+
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            group = serializer.save(leader=request.user)
+            group.members.add(request.user)
+
+            return Response(GroupSerializer(group).data, status=status.HTTP_201_CREATED)
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
+    
 @api_view(['GET', 'PUT', 'DELETE'])
 def group_detail(request, group_id):
     try:
@@ -62,6 +67,7 @@ def group_members(request, group_id):
         group.members.remove(user_id)
         return Response({"message": "Member removed"}, status=status.HTTP_200_OK)
 
+
 @api_view(['POST'])
 def transfer_leadership(request, group_id):
     try:
@@ -72,12 +78,15 @@ def transfer_leadership(request, group_id):
     new_leader_id = request.data.get("user_id")
     if not new_leader_id:
         return Response({"error": "user_id is required"}, status=status.HTTP_400_BAD_REQUEST)
-    
+
     try:
         new_leader = User.objects.get(id=new_leader_id)
     except User.DoesNotExist:
         return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
-    
+
+    if request.user != group.leader:
+        return Response({"error": "Only the group leader can transfer leadership."}, status=status.HTTP_403_FORBIDDEN)
+
     if not group.members.filter(id=new_leader_id).exists():
         return Response({"error": "User is not a member of this group"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -86,3 +95,20 @@ def transfer_leadership(request, group_id):
 
     serializer = GroupSerializer(group)
     return Response(serializer.data)
+
+
+@api_view(['POST'])
+def leave_trip(request, group_id):
+    try:
+        group = Group.objects.get(id=group_id)
+    except Group.DoesNotExist:
+        return Response({"error": "Group not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if not group.members.filter(id=request.user.id).exists():
+        return Response({"error": "You are not a member of this group."}, status=status.HTTP_403_FORBIDDEN)
+
+    if group.leader == request.user:
+        return Response({"error": "You must transfer leadership before leaving."}, status=status.HTTP_400_BAD_REQUEST)
+
+    group.members.remove(request.user)
+    return Response({"message": "You have left the group."}, status=status.HTTP_200_OK)

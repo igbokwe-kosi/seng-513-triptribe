@@ -4,6 +4,14 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.db import models
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from .models import FriendRequest
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+import json
 
 
 @api_view(['POST'])
@@ -15,14 +23,40 @@ def register(request):
     email = request.data.get('email', '')
     name = request.data.get('name', '')
 
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response({"error": "Invalid email format"}, status=400)
+
+    domain = email.split("@")[-1]
+    if "." not in domain:
+        return Response({"error": "Email must include a domain like .ca or .gov"}, status=400)
+    
     if not username or not password:
         return Response({"error": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if '@' in username:
+        return Response({"error": "Username cannot contain @."}, status=status.HTTP_400_BAD_REQUEST)
 
     if confirm_password and password != confirm_password:
         return Response({"error": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
 
     if User.objects.filter(username=username).exists():
         return Response({"error": "Username already taken."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if User.objects.filter(email=email).exists():
+        return Response({"error": "Email already in use."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(password) < 8:
+        return Response({"error": "Password must be at least 8 characters long."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isupper() for c in password):
+        return Response({"error": "Password must contain at least one uppercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.islower() for c in password):
+        return Response({"error": "Password must contain at least one lowercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isdigit() for c in password):
+        return Response({"error": "Password must contain at least one number."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c in '!@#$%^&*()_+-=[]{}|;:,.<>?' for c in password):
+        return Response({"error": "Password must contain at least one special character."}, status=status.HTTP_400_BAD_REQUEST)
 
     user = User.objects.create_user(username=username, password=password, email=email)
     if name:
@@ -44,10 +78,20 @@ def register(request):
 @permission_classes([AllowAny])
 def login(request):
     from django.contrib.auth import authenticate
-    username = request.data.get('username')
+    identifier = request.data.get('username')
     password = request.data.get('password')
 
-    user = authenticate(username=username, password=password)
+    if not identifier or not password:
+        return Response({"error": "Username/email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    # If identifier contains @, treat it as email and find the username
+    if '@' in identifier:
+        user_obj = User.objects.filter(email=identifier).first()
+        if not user_obj:
+            return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
+        identifier = user_obj.username
+
+    user = authenticate(username=identifier, password=password)
     if not user:
         return Response({"error": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -125,6 +169,17 @@ def change_password(request):
     if not user.check_password(old_password):
         return Response({"error": "Old password is incorrect."}, status=status.HTTP_400_BAD_REQUEST)
 
+    if len(new_password) < 8:
+        return Response({"error": "Password must be at least 8 characters long."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isupper() for c in new_password):
+        return Response({"error": "Password must contain at least one uppercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.islower() for c in new_password):
+        return Response({"error": "Password must contain at least one lowercase letter."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c.isdigit() for c in new_password):
+        return Response({"error": "Password must contain at least one number."}, status=status.HTTP_400_BAD_REQUEST)
+    if not any(c in '!@#$%^&*()_+-=[]{}|;:,.<>?' for c in new_password):
+        return Response({"error": "Password must contain at least one special character."}, status=status.HTTP_400_BAD_REQUEST)
+
     user.set_password(new_password)
     user.save()
     return Response({"message": "Password changed successfully."})
@@ -135,3 +190,199 @@ def delete_account(request):
     user = request.user
     user.delete()
     return Response({"message": "Account deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['GET'])
+def search_users(request):
+    query = request.query_params.get('q', '')
+
+    if not query:
+        return Response({"error": "Search query is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(query) < 2:
+        return Response({"error": "Search query must be at least 2 characters."}, status=status.HTTP_400_BAD_REQUEST)
+
+    users = User.objects.filter(
+        models.Q(username__icontains=query) | models.Q(email__icontains=query)
+    ).exclude(id=request.user.id)[:10]
+
+    return Response([{
+        "id": u.id,
+        "username": u.username,
+        "email": u.email,
+        "name": u.profile.name,
+        "profile_picture": u.profile.profile_picture,
+    } for u in users])
+
+@api_view(['POST'])
+def send_friend_request(request):
+    receiver_id = request.data.get('user_id')
+
+    if not receiver_id:
+        return Response({"error": "user_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if int(receiver_id) == request.user.id:
+        return Response({"error": "You cannot send a friend request to yourself."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        receiver = User.objects.get(id=receiver_id)
+    except User.DoesNotExist:
+        return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    # check if request already exists
+    existing = FriendRequest.objects.filter(
+        models.Q(sender=request.user, receiver=receiver) |
+        models.Q(sender=receiver, receiver=request.user)
+    ).first()
+
+    if existing:
+        if existing.status == "accepted":
+            return Response({"error": "You are already friends."}, status=status.HTTP_400_BAD_REQUEST)
+        if existing.status == "pending":
+            return Response({"error": "Friend request already sent."}, status=status.HTTP_400_BAD_REQUEST)
+
+    fr = FriendRequest.objects.create(sender=request.user, receiver=receiver)
+    return Response({
+        "id": fr.id,
+        "to": receiver.username,
+        "status": fr.status,
+    }, status=status.HTTP_201_CREATED)
+
+
+@api_view(['POST'])
+def respond_friend_request(request):
+    request_id = request.data.get('request_id')
+    action = request.data.get('action')
+
+    if not request_id or not action:
+        return Response({"error": "request_id and action are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if action not in ['accept', 'decline']:
+        return Response({"error": "action must be 'accept' or 'decline'."}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        fr = FriendRequest.objects.get(id=request_id, receiver=request.user)
+    except FriendRequest.DoesNotExist:
+        return Response({"error": "Friend request not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    if fr.status != "pending":
+        return Response({"error": "This request has already been responded to."}, status=status.HTTP_400_BAD_REQUEST)
+
+    fr.status = "accepted" if action == "accept" else "rejected"
+    fr.save()
+    return Response({"message": f"Friend request {fr.status}.", "status": fr.status})
+
+
+@api_view(['GET'])
+def list_friends(request):
+    friends = FriendRequest.objects.filter(
+        models.Q(sender=request.user) | models.Q(receiver=request.user),
+        status="accepted"
+    )
+
+    result = []
+    for fr in friends:
+        friend = fr.receiver if fr.sender == request.user else fr.sender
+        result.append({
+            "id": friend.id,
+            "username": friend.username,
+            "name": friend.profile.name,
+            "profile_picture": friend.profile.profile_picture,
+        })
+
+    return Response(result)
+
+
+@api_view(['GET'])
+def pending_requests(request):
+    requests = FriendRequest.objects.filter(
+        receiver=request.user,
+        status="pending"
+    )
+
+    result = [{
+        "id": fr.id,
+        "from_user_id": fr.sender.id,
+        "from_username": fr.sender.username,
+        "from_name": fr.sender.profile.name,
+        "created_at": fr.created_at,
+    } for fr in requests]
+
+    return Response(result)
+
+
+@api_view(['GET'])
+def sent_requests(request):
+    requests = FriendRequest.objects.filter(
+        sender=request.user,
+        status="pending"
+    )
+
+    result = [{
+        "id": fr.id,
+        "to_user_id": fr.receiver.id,
+        "to_username": fr.receiver.username,
+        "created_at": fr.created_at,
+    } for fr in requests]
+
+    return Response(result)
+
+
+@api_view(['DELETE'])
+def unfriend(request, user_id):
+    try:
+        fr = FriendRequest.objects.get(
+            models.Q(sender=request.user, receiver_id=user_id) |
+            models.Q(sender_id=user_id, receiver=request.user),
+            status="accepted"
+        )
+        fr.delete()
+        return Response({"message": "Friend removed."})
+    except FriendRequest.DoesNotExist:
+        return Response({"error": "Friend not found."}, status=status.HTTP_404_NOT_FOUND)
+    
+
+def send_generic_email(subject, message, recipient_list):
+    return send_mail(
+        subject=subject,
+        message=message,
+        from_email=None,  # uses DEFAULT_FROM_EMAIL
+        recipient_list=recipient_list,
+        fail_silently=False,
+    )
+
+
+@csrf_exempt
+def contact_email(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+
+            subject = data.get("subject")
+            message = data.get("message")
+            user_email = data.get("email")
+
+            if not subject or not message:
+                return JsonResponse({"error": "Missing fields"}, status=400)
+
+            full_message = f"""
+New Contact Form Submission
+
+From: {user_email or "Anonymous"}
+
+Message:
+{message}
+"""
+
+            send_generic_email(
+                subject=f"[TripTribe Contact] {subject}",
+                message=full_message,
+                recipient_list=["TripTribeSupport@gmail.com"],
+            )
+
+            return JsonResponse({"success": True})
+
+        except Exception as e:
+            print(e)
+            return JsonResponse({"error": "Failed to send email"}, status=500)
+
+    return JsonResponse({"error": "Invalid request"}, status=405)

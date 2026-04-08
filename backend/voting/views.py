@@ -1,7 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from trips.models import Trip
+from trips.models import Trip, TripMembership
 from .models import Poll, Vote
 from .serializers import PollSerializer, VoteSerializer
 
@@ -13,13 +13,19 @@ def trip_polls(request, trip_id):
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         polls = Poll.objects.filter(trip=trip)
         serializer = PollSerializer(polls, many=True)
         return Response(serializer.data)
 
     if request.method == 'POST':
-        serializer = PollSerializer(data=request.data, context={"trip": trip}) 
+        membership = TripMembership.objects.filter(trip=trip, user=request.user).first()
+        if membership and membership.role == "viewer":
+            return Response({"error": "Viewers cannot create polls."}, status=status.HTTP_403_FORBIDDEN)
+        serializer = PollSerializer(data=request.data, context={"trip": trip})
         if serializer.is_valid():
             serializer.save(trip=trip)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -33,25 +39,28 @@ def poll_votes(request, poll_id):
     except Poll.DoesNotExist:
         return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
 
+    if poll.trip.group and request.user not in poll.trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
     if request.method == 'GET':
         votes = Vote.objects.filter(poll=poll)
         serializer = VoteSerializer(votes, many=True)
         return Response(serializer.data)
 
     if request.method == 'POST':
+        membership = TripMembership.objects.filter(trip=poll.trip, user=request.user).first()
+        if membership and membership.role == "viewer":
+            return Response({"error": "Viewers cannot vote."}, status=status.HTTP_403_FORBIDDEN)
         user_id = request.data.get("user")
-
         if Vote.objects.filter(poll=poll, user_id=user_id).exists():
             return Response(
                 {"error": "User has already voted on this poll."},
                 status=status.HTTP_400_BAD_REQUEST
             )
-
-        serializer = VoteSerializer(data=request.data, context={"poll": poll})  
+        serializer = VoteSerializer(data=request.data, context={"poll": poll})
         if serializer.is_valid():
             serializer.save(poll=poll)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
-
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -61,6 +70,9 @@ def poll_detail(request, poll_id):
         poll = Poll.objects.get(id=poll_id)
     except Poll.DoesNotExist:
         return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if poll.trip.group and request.user not in poll.trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     serializer = PollSerializer(poll)
     return Response(serializer.data)
@@ -72,6 +84,9 @@ def poll_decide(request, trip_id, poll_id):
         trip = Trip.objects.get(id=trip_id)
     except Trip.DoesNotExist:
         return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
 
     try:
         poll = Poll.objects.get(id=poll_id, trip=trip)
@@ -91,6 +106,20 @@ def poll_decide(request, trip_id, poll_id):
     if decision == "approved":
         from trips.models import Activity
         from datetime import datetime
+
+        if poll.start_time and poll.end_time:
+            conflicting = Activity.objects.filter(
+                trip=trip,
+                date=datetime.combine(poll.date, datetime.min.time()),
+                start_time__lt=poll.end_time,
+                end_time__gt=poll.start_time,
+            )
+            if conflicting.exists():
+                return Response(
+                    {"error": "This activity overlaps with an existing activity on the same day. Veto this poll and propose a new time."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
         activity = Activity.objects.create(
             trip=trip,
             name=poll.name,

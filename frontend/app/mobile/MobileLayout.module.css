@@ -1,0 +1,33 @@
+.mobileLayout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.mobileLayout .pageContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.mobileLayout h1 {
+    font-size: 3rem;
+    font-weight: bold;
+}
+
+.mobileLayout p {
+    font-size: 1.2rem;
+}
+
+.mobileLayout a {
+    color: black;
+    text-decoration: none;
+}
+
+.mobileLayout a:hover {
+    color: #05d68f;
+    text-decoration: underline;
+}

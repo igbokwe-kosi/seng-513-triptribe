@@ -15,4 +15,3 @@ For Database
     2. Decide if we should allow null leader for group
         a. If user leader is deleted does the group remain?
     3. For trips, cascade on delete the group? Null group?
-
