@@ -21,6 +21,9 @@ type Trip = {
   location: string;
 };
 
+type Accommodation = { id: number; name: string; address: string };
+type Rental = { id: number; type: string; pickup_location: string };
+
 async function geocode(query: string): Promise<LatLng | null> {
   if (!query.trim()) return null;
   try {
@@ -43,18 +46,30 @@ export default function TripMapPage() {
   const [error, setError] = useState('');
   const [trip, setTrip] = useState<Trip | null>(null);
   const [center, setCenter] = useState<LatLng | null>(null);
+  const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
+  const [rentals, setRentals] = useState<Rental[]>([]);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
+    const headers = { Authorization: `Bearer ${token}` };
 
     async function load() {
       try {
-        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error('Trip not found');
-        const data: Trip = await res.json();
+        // Fetch trip, accommodations, and rentals in parallel
+        const [tripRes, accRes, rentalRes] = await Promise.all([
+          fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+        ]);
+
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const data: Trip = await tripRes.json();
+        const accData: Accommodation[] = accRes.ok ? await accRes.json() : [];
+        const rentalData: Rental[] = rentalRes.ok ? await rentalRes.json() : [];
+
         setTrip(data);
+        setAccommodations(accData);
+        setRentals(rentalData);
 
         // Geocode the trip's location string → real map center
         const coords = await geocode(data.location);
