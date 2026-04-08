@@ -3,6 +3,7 @@
 // Still need implementation of new backend / frontend connections!
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
   PaperAirplaneIcon,
@@ -228,6 +229,28 @@ export default function FriendsPage() {
     }
   };
 
+  const handleEditGroup = (group: any) => {
+    alert("Editing group.");
+  };
+  
+  const handleLeaveGroup = async (group: any) => {
+    try {
+      const res = await fetch(`${apiBase}/groups/${group.id}/leave/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Failed to leave group");
+        return;
+      }
+      setGroups((prev) => prev.filter((g) => g.id !== group.id));
+      alert("Left group successfully.");
+    } catch {
+      alert("Something went wrong!");
+    }
+  };
+
   useEffect(() => {
   const init = async () => {
 
@@ -391,11 +414,31 @@ export default function FriendsPage() {
           <div className="space-y-2">
             {groups.map((g, index) => (
               <div
-                key={g.id || index}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
-              >
-                {g.name}
+              key={g.id || index}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+            >
+              {/* LEFT: name */}
+              <span>{g.name}</span>
+            
+              {/* RIGHT: buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleEditGroup(g)}
+                  className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
+                >
+                  Edit
+                </button>
+            
+                <button
+                  type="button"
+                  onClick={() => handleLeaveGroup(g)}
+                  className="text-xs rounded-md bg-rose-100 px-2 py-1 text-rose-600 hover:bg-rose-200"
+                >
+                  Leave
+                </button>
               </div>
+            </div>
             ))}
           </div>
         )}
