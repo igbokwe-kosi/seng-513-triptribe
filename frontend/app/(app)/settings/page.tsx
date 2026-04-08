@@ -17,6 +17,7 @@ type ProfileData = {
 export default function SettingsPage() {
   const router = useRouter();
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
@@ -49,21 +50,31 @@ export default function SettingsPage() {
         const data = await res.json();
 
         setProfileData({
-          name: data.name,
-          email: data.email,
-          username: data.username,
-          location: data.location,
+          name: data.name || '',
+          email: data.email || '',
+          username: data.username || '',
+          location: data.location || '',
           profileImageUrl: data.profile_picture,
         });
       } catch (err) {
         console.error(err);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchProfile();
   }, []);
 
-  if (!profileData) return <p>Loading profile...</p>
+  if (loading || !profileData) {
+    return (
+      <section className="mx-auto w-full max-w-400 pb-20">
+        <h1 className="font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900">
+          Loading Profile...
+        </h1>
+      </section>
+    );
+  }
 
   const initials = (profileData.name || '')
     .split(' ')
@@ -71,13 +82,6 @@ export default function SettingsPage() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
-
-  const profileFields = [
-    { label: 'Email', value: profileData.email },
-    { label: 'Name', value: profileData.name },
-    { label: 'Username', value: profileData.username },
-    { label: 'Location', value: profileData.location },
-  ];
 
   const handleFieldChange = (field: keyof ProfileData, value: string) => {
     if (!profileData) return;
@@ -297,17 +301,17 @@ export default function SettingsPage() {
             </div>
 
             <div className='mt-6'>
-              {profileFields.map((field) => (
-                <div
-                  key={field.label}
-                  className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'
-                >
-                  <span className='text-md font-medium'>{field.label}</span>
-                  <input type="text" value={profileData[field.label.toLowerCase() as keyof ProfileData] || ''}
-                  onChange={(e) => handleFieldChange(field.label.toLowerCase() as keyof ProfileData, e.target.value)}
-                  className="border rounded px-2 py-1 text-md w-56 sm:w72" />
-                </div>
-              ))}
+            {['email', 'name', 'username', 'location'].map((key) => (
+              <div key={key} className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'>
+                <span className='text-md font-medium'>{key[0].toUpperCase() + key.slice(1)}</span>
+                <input
+                  type='text'
+                  value={profileData[key as keyof ProfileData] || ''}
+                  onChange={(e) => handleFieldChange(key as keyof ProfileData, e.target.value)}
+                  className='border rounded px-2 py-1 text-md w-56 sm:w72'
+                />
+              </div>
+            ))}
             </div>
 
             <div className='mt-8 flex flex-col items-start gap-4'>
