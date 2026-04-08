@@ -3,7 +3,7 @@
 // Still need implementation of new backend / frontend connections!
 
 import Image from 'next/image';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import {
   PaperAirplaneIcon,
@@ -39,9 +39,10 @@ export default function FriendsPage() {
   );
   const [groups, setGroups] = useState<any[]>([]);
   const [newGroupName, setNewGroupName] = useState("");
-
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const router = useRouter();
 
   const apiBase = 'http://localhost:8000/api';
   const getAuthHeaders = () => ({
@@ -265,6 +266,11 @@ export default function FriendsPage() {
   void init();
 }, [loadFriends, loadFriendRequests]);
 
+useEffect(() => {
+  const userId = Number(localStorage.getItem('user_id'));
+  setCurrentUserId(userId);
+}, []);
+
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
       <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
@@ -413,17 +419,15 @@ export default function FriendsPage() {
               key={g.id || index}
               className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
             >
-              {/* LEFT: name */}
-              <span>{g.name}</span>
-            
-              {/* RIGHT: buttons */}
+              <span>{g.name}</span>            
               <div className="flex items-center gap-2">
-                <Link
-                  href={`/friends/${g.id}`}
+                <button
+                  type="button"
+                  onClick={() => router.push(`/friends/${g.id}`)}
                   className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
                 >
                   Edit
-                </Link>
+                </button>
             
                 <button
                   type="button"
