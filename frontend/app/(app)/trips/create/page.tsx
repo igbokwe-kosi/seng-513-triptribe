@@ -49,6 +49,8 @@ export default function CreateTripPage() {
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
   const [tripNameError, setTripNameError] = useState(false);
   const [locationError, setLocationError] = useState(false);
+  const [locationInvalid, setLocationInvalid] = useState(false);
+  const [locationValidating, setLocationValidating] = useState(false);
   const [startDateError, setStartDateError] = useState(false);
   const [endDateError, setEndDateError] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
@@ -126,7 +128,7 @@ export default function CreateTripPage() {
     setLocationError(locErr);
     setStartDateError(startErr);
     setEndDateError(endErr);
-    if (nameErr || locErr || startErr || endErr) return;
+    if (nameErr || locErr || startErr || endErr || locationInvalid) return;
 
     setSubmitting(true);
     setSubmitError('');
@@ -218,19 +220,34 @@ export default function CreateTripPage() {
               onChange={(e) => {
                 setLocation(e.target.value);
                 if (locationError) setLocationError(false);
+                if (locationInvalid) setLocationInvalid(false);
               }}
-              onBlur={() => setLocationError(!location.trim())}
-              className={locationError ? inputErrorClass : inputClass}
+              onBlur={async () => {
+                if (!location.trim()) { setLocationError(true); return; }
+                setLocationValidating(true);
+                const valid = await validateAddress(location.trim());
+                setLocationValidating(false);
+                setLocationInvalid(!valid);
+              }}
+              className={locationError || locationInvalid ? inputErrorClass : inputClass}
             />
-            {locationError && (
+            {(locationError || locationInvalid) && (
               <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>
                 !
               </span>
             )}
           </div>
+          {locationValidating && (
+            <p className='mt-1 text-xs text-slate-400'>Checking location…</p>
+          )}
           {locationError && (
             <p className='mt-1 text-xs text-red-500'>
               Error please enter a trip location
+            </p>
+          )}
+          {locationInvalid && !locationError && (
+            <p className='mt-1 text-xs text-red-500'>
+              Location not found. Try a more specific name.
             </p>
           )}
         </div>
