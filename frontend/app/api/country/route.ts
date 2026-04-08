@@ -56,7 +56,7 @@ export async function GET(request: Request) {
         } else {
             // Match location by full name
             const locationEntry = locations.find(
-                (loc: any) => loc.fields.name.toLowerCase() === query
+                (loc: any) => loc.fields.name.toLowerCase().includes(query)
             );
 
             if (!locationEntry) {
