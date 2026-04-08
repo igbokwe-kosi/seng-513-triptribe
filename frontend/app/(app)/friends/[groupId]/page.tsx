@@ -25,6 +25,7 @@ export default function EditGroupPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<User[]>([]);
   const [newMemberEmail, setNewMemberEmail] = useState("");
+  const [removeMemberEmail, setRemoveMemberEmail] = useState("");
 
 
   const handleSubmit = async () => {
@@ -119,6 +120,34 @@ export default function EditGroupPage() {
     }
   };
 
+  const handleRemoveMember = async () => {
+    if (!removeMemberEmail) return alert("Please enter an email address");
+  
+    try {
+      const res = await fetch(`http://localhost:8000/api/groups/${groupId}/remove-member/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({ email: removeMemberEmail })
+      });
+  
+      if (!res.ok) {
+        const errData = await res.json();
+        alert(errData.error || "Failed to remove member");
+        return;
+      }
+  
+      const data = await res.json();
+      alert(data.message);
+      setMembers(prev => prev.filter(m => m.name !== removeMemberEmail));
+      setRemoveMemberEmail("");
+    } catch (err) {
+      alert("Something went wrong while removing the member.");
+    }
+  };
+
   useEffect (() => {
     void fetchGroup();
   }, [groupId]);
@@ -182,6 +211,26 @@ export default function EditGroupPage() {
             className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
           >
             Add Member
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">Remove Member by Email</label>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="text"
+            value={removeMemberEmail}
+            onChange={(e) => setRemoveMemberEmail(e.target.value)}
+            placeholder="Enter member's email"
+            className="w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-400/40"
+          />
+          <button
+            type="button"
+            onClick={handleRemoveMember}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-400 px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-red-500"
+          >
+            Remove Member
           </button>
         </div>
       </div>
