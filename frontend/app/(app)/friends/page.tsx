@@ -212,6 +212,7 @@ export default function FriendsPage() {
             />
             <button
               type='button'
+              onClick={handleCreateGroup}
               className='inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
             >
               Create Group
