@@ -28,12 +28,12 @@ html, body {
     max-width: 500px; /* Making it slightly wider to give it a ticket feel */
 }
 
-/* Title */
-.title {
-    font-size: 24px;
-    font-weight: 700;
+/* Page title */
+.pageTitle {
+    font-size: 28px !important;
+    font-weight: 400;
     color: #25415c;
-    margin-bottom: 4px;
+    margin-bottom: 16px;
     text-align: left;
 }
 

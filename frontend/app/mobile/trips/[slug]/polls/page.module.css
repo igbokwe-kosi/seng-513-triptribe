@@ -23,15 +23,16 @@ html, body {
     flex-direction: column;
     gap: 16px;
     width: 100%;
-    max-width: 500px;
+    max-width: 450px;
 }
 
-.title {
-    font-size: 26px;
-    font-weight: 700;
+/* Page title */
+.pageTitle {
+    font-size: 28px !important;
+    font-weight: 400;
     color: #25415c;
-    margin-bottom: 4px;
-    text-align: center;
+    margin-bottom: 16px;
+    text-align: left;
 }
 
 .subtitle {
@@ -83,7 +84,7 @@ html, body {
 
 /* Section headers above each card container */
 .pollSectionHeader {
-    font-size: 20px;
+    font-size: 22px !important;
     font-weight: 700;
     color: #25415c;
     margin-bottom: 8px; /* space between header and card container */
@@ -114,7 +115,6 @@ html, body {
 
 /* Poll option buttons */
 .pollOptionButton {
-    composes: button;
     background-color: #dff1f9;
     color: #25415c;
     width: 100%;

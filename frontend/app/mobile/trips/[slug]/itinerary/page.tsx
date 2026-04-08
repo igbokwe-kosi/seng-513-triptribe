@@ -7,6 +7,8 @@ import BackButton from "../../../../../components/mobile/BackButton";
 
 import { useParams } from "next/navigation";
 
+import Header from "@/components/mobile/mobileHeader";
+
 
 // FAKE DATA UNTIL BACKEND SUPPORT
 
@@ -74,8 +76,11 @@ export default function MobileItineraryPage() {
 
     return (
         <main className={styles.container}>
+
+            <Header />
+
             <div className={styles.cardsContainer}>
-                <h1 className={styles.title}>Itinerary</h1>
+                <h1 className={styles.pageTitle}>Itinerary</h1>
 
                 <BackButton to={`/mobile/trips/${slug}`} />
 
