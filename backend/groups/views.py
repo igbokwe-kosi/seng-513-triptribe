@@ -1,3 +1,5 @@
+from tokenize import group
+
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
@@ -14,13 +16,15 @@ def groups(request):
 
     if request.method == 'POST':
         serializer = GroupSerializer(data=request.data)
+
         if serializer.is_valid():
             group = serializer.save(leader=request.user)
             group.members.add(request.user)
+
             return Response(GroupSerializer(group).data, status=status.HTTP_201_CREATED)
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
+    
 @api_view(['GET', 'PUT', 'DELETE'])
 def group_detail(request, group_id):
     try:

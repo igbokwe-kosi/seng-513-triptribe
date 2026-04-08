@@ -37,6 +37,8 @@ export default function FriendsPage() {
     null,
   );
   const [groups, setGroups] = useState<any[]>([]);
+  const [newGroupName, setNewGroupName] = useState("");
+
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -197,11 +199,29 @@ export default function FriendsPage() {
     closeDeletePopup();
   };
 
+  const handleCreateGroup = () => {
+    fetch(`${apiBase}/groups/`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        name: newGroupName
+      })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.id) {
+          setGroups((prev) => [...prev, data]);
+          setNewGroupName("");
+        }
+      });
+  };
+
   useEffect(() => {
   const init = async () => {
 
     try {
-      const res = await fetch("http://localhost:8000/api/groups/?user_id=1");
+      const res = await fetch(`${apiBase}/groups/`, {
+        headers: getAuthHeaders(),})
       const data = await res.json();
       setGroups(Array.isArray(data) ? data : []);
     } catch {
@@ -349,28 +369,45 @@ export default function FriendsPage() {
         <article className='mt-4 rounded-2xl bg-[#f7f7f7] p-3 sm:p-4'>
           <h2 className='text-xs font-medium text-slate-700'>Groups</h2>
 
-          <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
-            {groups.length === 0 ? (
-              <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
-                You do not have any groups
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {groups.map((g) => (
-                  <div key={g.id} className="text-sm text-slate-700">
-                    {g.name}
-                  </div>
-                ))}
-              </div>
-            )}
-            <button
-              type='button'
-              className='inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
-            >
-              Create Group
-              <PaperAirplaneIcon className='h-3.5 w-3.5' aria-hidden='true' />
-            </button>
+      {/* GROUP LIST */}
+      <div className="mt-3">
+        {groups.length === 0 ? (
+          <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+            You do not have any groups
           </div>
+        ) : (
+          <div className="space-y-2">
+            {groups.map((g, index) => (
+              <div
+                key={g.id || index}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+              >
+                {g.name}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* CREATE GROUP */}
+      <div className="mt-3 flex items-center gap-2">
+        <input
+          type="text"
+          placeholder="Group name"
+          value={newGroupName}
+          onChange={(e) => setNewGroupName(e.target.value)}
+          className='flex-1 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm'
+        />
+
+        <button
+          type='button'
+          onClick={handleCreateGroup}
+          className='inline-flex items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+        >
+          Create Group
+          <PaperAirplaneIcon className='h-3.5 w-3.5' aria-hidden='true' />
+        </button>
+      </div>
         </article>
       </div>
 
