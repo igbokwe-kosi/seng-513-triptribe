@@ -26,8 +26,48 @@ export default function EditGroupPage() {
   const [members, setMembers] = useState<User[]>([]);
 
 
-  const handleSubmit = () => {
-    alert(`Submitting:\nName: ${groupName}\nLeader: ${leaderId}\nDescription: ${description}`);
+  const handleSubmit = async () => {
+    try {
+        const res = await fetch(`http://localhost:8000/api/groups/${groupId}/`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+            },
+            body: JSON.stringify({
+              name: groupName,
+              description: description
+            })
+          });
+
+          if (!res.ok) {
+            const errData = await res.json();
+            alert('Failed to update group.');
+            throw new Error(errData.error || 'Failed to update group');
+          }
+          
+
+          const leadRes = await fetch(`http://localhost:8000/api/groups/${groupId}/transfer-leader/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+            },
+            body: JSON.stringify({
+              user_id: leaderId
+            })
+          });
+
+          if (!leadRes.ok) {
+            const errData = await leadRes.json();
+            alert('Failed to transfer leadership.');
+            throw new Error(errData.error || 'Failed to transfer leadership.');
+          }
+        const leaderName = members.find(m => m.id === leaderId)?.name || "Unknown";
+        alert(`Submitting:\nName: ${groupName}\nLeader: ${leaderName}\nDescription: ${description}`);
+    } catch {
+
+    };
   };
 
   const fetchGroup = async () => {
