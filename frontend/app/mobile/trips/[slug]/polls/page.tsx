@@ -49,7 +49,7 @@ const initialPolls: Poll[] = [
 ];
 
 export default function MobilePollsPage() {
-    const [polls, setPolls] = useState<Poll[]>(initialPolls);
+    const [polls, setPolls] = useState<Poll[]>([]);
     const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
 
