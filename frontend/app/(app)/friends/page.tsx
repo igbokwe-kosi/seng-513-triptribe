@@ -199,21 +199,33 @@ export default function FriendsPage() {
     closeDeletePopup();
   };
 
-  const handleCreateGroup = () => {
-    fetch(`${apiBase}/groups/`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify({
-        name: newGroupName
-      })
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.id) {
-          setGroups((prev) => [...prev, data]);
-          setNewGroupName("");
-        }
+  const handleCreateGroup = async () => {
+    if (!newGroupName.trim()) {
+      alert("Enter a group name.");
+      return;
+    }
+    try {
+      const res = await fetch(`${apiBase}/groups/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          name: newGroupName
+        }),
       });
+  
+      const data = await res.json();
+      console.log("GROUP RESPONSE:", data); 
+  
+      if (!res.ok) {
+        alert(JSON.stringify(data)); 
+        return;
+      }
+  
+      setGroups((prev) => [...prev, data]);
+      setNewGroupName("");
+    } catch (err) {
+      console.log("ERROR:", err);
+    }
   };
 
   useEffect(() => {
