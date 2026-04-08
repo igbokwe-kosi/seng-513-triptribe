@@ -421,13 +421,15 @@ useEffect(() => {
             >
               <span>{g.name}</span>            
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => router.push(`/friends/${g.id}`)}
-                  className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
-                >
-                  Edit
-                </button>
+                {currentUserId === g.leader?.id && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/friends/${g.id}`)}
+                    className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
+                  >
+                    Edit
+                  </button>
+                )}
             
                 <button
                   type="button"
