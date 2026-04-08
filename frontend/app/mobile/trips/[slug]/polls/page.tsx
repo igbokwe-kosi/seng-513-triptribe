@@ -54,6 +54,21 @@ export default function MobilePollsPage() {
     const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
     const apiBase = "http://localhost:8000/api";
 
+    useEffect(() => {
+    fetch(`${apiBase}/polls/`, {
+        headers: getAuthHeaders(),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+        if (Array.isArray(data)) {
+            setPolls(data);
+        }
+        })
+        .catch((err) => {
+        console.log("Failed to fetch polls", err);
+        });
+    }, []);
+
     const getAuthHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("access_token")}`,
