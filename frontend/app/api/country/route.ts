@@ -2,13 +2,19 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+// Helper Function to read JSON data directly from the server's file system in the public folder
 const readJSON = (filename: string) => {
     try {
-        const filePath = path.join(process.cwd(), '../backend/trips/fixtures', filename);
+        // Accessing the public folder
+        const filePath = path.join(process.cwd(), 'public', 'country', filename);
+        // Reading the file contents
         const fileData = fs.readFileSync(filePath, 'utf-8');
+        // Parsing the JSON
         return JSON.parse(fileData);
     } catch (err) {
+        // Logging error if there's any issue
         console.error(`Error reading ${filename}:`, err);
+        // Returning empty array in case of error
         return [];
     }
 };
@@ -24,6 +30,7 @@ export async function GET(request: Request) {
 
         const query = q.toLowerCase().trim();
 
+        // Read the JSON data directly from the public folder
         const countries = readJSON('countries.json');
         const locations = readJSON('locations.json');
 
@@ -36,7 +43,6 @@ export async function GET(request: Request) {
         let suggestions: any[] = [];
 
         if (countryEntry) {
-
             // All locations in the country
             const countryCode = countryEntry.fields.code;
             matchedLocations = locations
@@ -47,7 +53,6 @@ export async function GET(request: Request) {
                     activities: loc.fields.activities,
                     reason_to_visit: loc.fields.reason_to_visit,
                 }));
-
         } else {
             // Match location by full name
             const locationEntry = locations.find(
@@ -56,7 +61,7 @@ export async function GET(request: Request) {
 
             if (!locationEntry) {
                 // Nothing matches exactly
-                return NextResponse.json({ error: 'Country or location not found' }, { status: 404 });
+                return NextResponse.json({ error: 'Location not found' }, { status: 404 });
             }
 
             // Get the country of that location
