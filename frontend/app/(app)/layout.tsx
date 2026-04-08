@@ -32,7 +32,7 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
         className='flex-1 p-10 bg-cover bg-center'
         style={
           bgImage
-            ? { backgroundImage: `url(${bgImage})` }
+            ? { backgroundImage: `linear-gradient(to bottom right, rgba(239, 247, 254, 0.75), rgba(239, 252, 245, 0.75)), url(${bgImage})` }
             : { backgroundImage: 'linear-gradient(to bottom right, #eff7fe, #effcf5)' }
         }
       >
