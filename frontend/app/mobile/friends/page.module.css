@@ -19,34 +19,6 @@ html, body {
     min-height: 100vh;
     width: 100%;
 }
-
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 400px;
-    margin-bottom: 24px;
-}
-
-.headerText {
-    text-align: left;
-}
-
-.logo {
-    object-fit: contain;
-    width: 48px;
-    height: 48px;
-}
-
-.subtitle {
-    font-size: 16px;
-    color: #7a8a99;
-    margin-bottom: 24px;
-}
-
-
-
 .cardsContainer {
     display: flex;
     flex-direction: column;
@@ -56,11 +28,11 @@ html, body {
 }
 
 /* Page title */
-.title {
-    font-size: 28px;
-    font-weight: 700;
+.pageTitle {
+    font-size: 28px !important;
+    font-weight: 400;
     color: #25415c;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 /* Cards */

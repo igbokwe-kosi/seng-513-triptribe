@@ -32,7 +32,7 @@ export default function MobileFriendsPage() {
 
 
             <div className={styles.cardsContainer}>
-                <h1 className={styles.title}>My Friends</h1>
+                <h1 className={styles.pageTitle}>My Friends</h1>
 
                 {/* New Friend Requests */}
                 <section className={styles.card}>
