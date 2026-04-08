@@ -1,9 +1,57 @@
-/* Contact page */
-export const metadata = {
-    title: "Contact Us | TripTribe",
+'use client';
+
+import { useState } from 'react';
+
+type ProfileEmail = {
+  email: string;
 };
 
 export default function ContactUsPage() {
+    const [profileEmail, setProfileEmail] = useState<ProfileEmail | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const subject = (document.getElementById("subject") as HTMLInputElement).value;
+        const message = (document.getElementById("message") as HTMLTextAreaElement).value;
+
+        // Fetch profile email first
+        try {
+            const resProfile = await fetch('http://localhost:8000/api/auth/profile/', {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                },
+            });
+
+            if (!resProfile.ok) throw new Error('Failed to fetch profile');
+            const data = await resProfile.json();
+            setProfileEmail({ email: data.email });
+
+            // Send contact message
+            const resContact = await fetch("http://localhost:8000/api/users/contact/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    subject,
+                    message,
+                    email: data.email, // use fetched email here
+                }),
+            });
+
+            if (resContact.ok) {
+                alert("Message sent!");
+            } else {
+                alert("Failed to send message.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("An error occurred while sending the message.");
+        }
+    };
+
     return (
         <main className="contactUsContainer">
             <h1 className="text-3xl font-semibold text-center mb-8">
@@ -17,7 +65,7 @@ export default function ContactUsPage() {
                     <h2 className="text-xl font-semibold mb-4">Get in touch</h2>
 
                     <p><span className="font-medium">Email:</span> TripTribeSupport@gmail.com</p>
-                    <p><span className="font-medium">Phone:</span> (+1) 403-608-8747</p>
+                    <p><span className="font-medium">Phone:</span> (+1) 825-994-7440</p>
                     <p>
                         <span className="font-medium">LinkedIn:</span>{' '}
                             <a
@@ -55,7 +103,7 @@ export default function ContactUsPage() {
 
                 {/* RIGHT SIDE */}
                 <div className="contactForm">
-                    <form className="formBox">
+                    <form className="formBox" onSubmit={handleSubmit}>
                         <div>
                             <label htmlFor="subject">Subject</label>
                             <input id="subject" type="text" required />
