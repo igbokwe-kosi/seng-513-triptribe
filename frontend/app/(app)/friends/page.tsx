@@ -42,6 +42,7 @@ export default function FriendsPage() {
     null,
   );
   const [groups, setGroups] = useState<any[]>([]);
+  const [newGroupName, setNewGroupName] = useState("");
 
   useEffect(() => {
   fetch("http://localhost:8000/api/groups/?user_id=1")
