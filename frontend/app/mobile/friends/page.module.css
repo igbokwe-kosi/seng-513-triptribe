@@ -20,6 +20,32 @@ html, body {
     width: 100%;
 }
 
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 24px;
+}
+
+.headerText {
+    text-align: left;
+}
+
+.logo {
+    object-fit: contain;
+    width: 48px;
+    height: 48px;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: #7a8a99;
+    margin-bottom: 24px;
+}
+
+
 
 .cardsContainer {
     display: flex;
@@ -35,7 +61,6 @@ html, body {
     font-weight: 700;
     color: #25415c;
     margin-bottom: 24px;
-    text-align: center;
 }
 
 /* Cards */
