@@ -3,6 +3,8 @@
 import React from "react";
 import styles from "./page.module.css";
 
+import Header from "@/components/mobile/mobileHeader";
+
 // FAKE FRIEND DATA
 // PLACEHOLDER UNTIL BACKEND
 const friends = [
@@ -26,19 +28,7 @@ export default function MobileFriendsPage() {
     return (
         <main className={styles.container}>
 
-            <header className={styles.header}>
-                <div className={styles.headerText}>
-                    <h1 className={styles.title}>TripTribe</h1>
-                    <p className={styles.subtitle}>Plan Together. Explore Together</p>
-                </div>
-                <img
-                    src="/triptribelogo.png"
-                    alt="TripTribe Logo"
-                    className={styles.logo}
-                    width={48}
-                    height={48}
-                />
-            </header>
+            <Header />
 
 
             <div className={styles.cardsContainer}>
