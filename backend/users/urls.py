@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (register, login, refresh_token, get_profile, update_profile, 
                     change_password, delete_account, search_users,
                     send_friend_request, respond_friend_request,
-                    list_friends, pending_requests, sent_requests, unfriend)
+                    list_friends, pending_requests, sent_requests, unfriend, contact_email)
 
 urlpatterns = [
     path("auth/register/", register),
@@ -19,4 +19,5 @@ urlpatterns = [
     path("users/friends/pending/", pending_requests),
     path("users/friends/sent/", sent_requests),
     path("users/friends/<int:user_id>/", unfriend),
+    path("users/contact/", contact_email)
 ]
