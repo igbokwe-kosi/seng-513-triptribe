@@ -1,6 +1,8 @@
-import TripButton from "./TripButton"; // client component
-import styles from "../../dashboard/page.module.css"; // relative import to dashboard CSS
+import TripButton from "./TripButton";
+import styles from "../../dashboard/page.module.css";
 import Link from "next/link";
+
+import Header from "@/components/mobile/mobileHeader";
 
 type Props = {
     params?: { slug?: string };
@@ -36,13 +38,18 @@ export default function MobileTripDetailPage({ params }: Props) {
         <main
             style={{
                 padding: "20px",
-                maxWidth: "500px",
+                maxWidth: "450px",
                 margin: "0 auto",
                 fontFamily: "Inter, bold",
                 minHeight: "100vh",  // Ensure the container takes at least full height
                 overflowY: "auto",  // Allow scrolling if content overflows
+                paddingBottom: "80px",
             }}
         >
+
+            {/* HEADER */}
+            <Header />
+
             {/* Photo Card — Non-clickable */}
             <div
                 className={styles.tripCard}

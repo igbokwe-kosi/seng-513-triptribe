@@ -1,0 +1,31 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 24px;
+}
+
+.headerText {
+    text-align: left;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #25415c;
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: #7a8a99;
+    margin-bottom: 24px;
+}
+
+.logo {
+    object-fit: contain;
+    width: 48px;
+    height: 48px;
+}

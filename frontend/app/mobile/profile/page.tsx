@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import styles from "./page.module.css";
 
+import Header from "@/components/mobile/mobileHeader";
+
 export default function MobileProfilePage() {
     const [user, setUser] = useState({
         email: "",
@@ -25,7 +27,12 @@ export default function MobileProfilePage() {
 
     return (
         <main className={styles.container}>
-            <h1 className={styles.title}>My Profile</h1>
+
+            <Header />
+
+            <div className={styles.cardsContainer}>
+
+            <h1 className={styles.pageTitle}>My Profile</h1>
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
@@ -69,6 +76,7 @@ export default function MobileProfilePage() {
                     </button>
                 </div>
             </section>
+            </div>
         </main>
     );
 }

@@ -8,6 +8,8 @@ import BackButton from "../../../../../components/mobile/BackButton";
 
 import { useParams } from "next/navigation";
 
+import Header from "@/components/mobile/mobileHeader";
+
 // FAKE MEMBER DATA
 type Member = {
     name: string;
@@ -32,8 +34,10 @@ export default function MobileMembersPage() {
 
         <main className={styles.container}>
 
+            <Header />
+
             <div className={styles.cardsContainer}>
-                <h1 className={styles.title}>Members Overview</h1>
+                <h1 className={styles.pageTitle}>Members Overview</h1>
 
 
                 <BackButton to={`/mobile/trips/${slug}`} />

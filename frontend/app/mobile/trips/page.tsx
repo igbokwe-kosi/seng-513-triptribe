@@ -4,6 +4,9 @@ import React from "react";
 import styles from "./page.module.css";
 import Link from "next/link";
 
+import Header from "@/components/mobile/mobileHeader";
+
+
 export default function MobileTripPage() {
 
 
@@ -34,8 +37,12 @@ export default function MobileTripPage() {
 
     return (
         <main className={styles.container}>
+
+            <Header />
+
             <div className={styles.cardsContainer}>
-                <h1 className={styles.title}> My Trips</h1>
+
+                <h1 className={styles.pageTitle}> My Trips</h1>
 
                 <section>
                     <h2 style={{ fontSize: "16px", textAlign: "left", marginBottom: "12px" }}>

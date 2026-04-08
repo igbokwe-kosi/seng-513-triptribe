@@ -1,3 +1,13 @@
+/* Ensure html/body allow scrolling */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    font-family: sans-serif;
+    background-color: #f0f7fa;
+}
+
 .container {
     display: flex;
     flex-direction: column;
@@ -11,22 +21,29 @@
     text-align: center;
 }
 
-/* Page Title */
-.title {
-    font-size: 26px;
-    font-weight: 700;
-    color: #25415c;
-    margin-bottom: 16px;
-}
-
 /* Cards Container */
 .cardsContainer {
     display: flex;
     flex-direction: column;
     gap: 16px;
     width: 100%;
-    max-width: 500px;
+    max-width: 400px;
+    align-items: flex-start;
 }
+
+/* Page title */
+.pageTitle {
+    font-size: 28px !important;
+    font-weight: 400;
+    color: #25415c;
+    margin-bottom: 16px;
+
+
+    text-align: left;
+
+
+}
+
 
 /* Card Style */
 .card {
