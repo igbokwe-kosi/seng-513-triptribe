@@ -41,7 +41,7 @@ const MOCK_TRIPS: Record<
       { id: '3', name: 'Universal Studios', position: [28.4749, -81.4671] },
     ],
   },
-  '3': {
+  '7': {
     title: 'Toronto Long Weekend',
     center: [43.6532, -79.3832],
     pins: [
