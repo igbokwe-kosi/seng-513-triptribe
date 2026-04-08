@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { uploadFile } from '@/lib/uploadFile';
+import { validateAddress } from '@/lib/validateAddress';
 import {
   ArrowUpCircleIcon,
   ChevronDownIcon,
