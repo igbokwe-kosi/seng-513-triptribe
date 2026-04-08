@@ -228,10 +228,6 @@ export default function FriendsPage() {
       console.log("ERROR:", err);
     }
   };
-
-  const handleEditGroup = (group: any) => {
-    alert("Editing group.");
-  };
   
   const handleLeaveGroup = async (group: any) => {
     try {
@@ -422,13 +418,12 @@ export default function FriendsPage() {
             
               {/* RIGHT: buttons */}
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleEditGroup(g)}
+                <Link
+                  href={`/friends/${g.id}`}
                   className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
                 >
                   Edit
-                </button>
+                </Link>
             
                 <button
                   type="button"
