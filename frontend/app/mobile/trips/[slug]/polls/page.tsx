@@ -52,6 +52,12 @@ export default function MobilePollsPage() {
     const [polls, setPolls] = useState<Poll[]>([]);
     const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
+    const apiBase = "http://localhost:8000/api";
+
+    const getAuthHeaders = () => ({
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+    });
 
     const handleVote = (optionIndex: number) => {
         if (activePollIndex === null) return;
