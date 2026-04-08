@@ -15,6 +15,8 @@ const MapClient = dynamic(() => import('./MapClient'), {
 
 type LatLng = [number, number];
 
+type Pin = { id: string; name: string; position: LatLng };
+
 type Trip = {
   id: number;
   name: string;
@@ -46,8 +48,7 @@ export default function TripMapPage() {
   const [error, setError] = useState('');
   const [trip, setTrip] = useState<Trip | null>(null);
   const [center, setCenter] = useState<LatLng | null>(null);
-  const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
-  const [rentals, setRentals] = useState<Rental[]>([]);
+  const [initialPins, setInitialPins] = useState<Pin[]>([]);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -68,12 +69,29 @@ export default function TripMapPage() {
         const rentalData: Rental[] = rentalRes.ok ? await rentalRes.json() : [];
 
         setTrip(data);
-        setAccommodations(accData);
-        setRentals(rentalData);
 
         // Geocode the trip's location string → real map center
         const coords = await geocode(data.location);
         setCenter(coords ?? [0, 0]);
+
+        // Geocode accommodation addresses + rental pickup locations → pins
+        const candidates: { id: string; name: string; query: string }[] = [
+          ...accData
+            .filter((a) => a.address?.trim())
+            .map((a) => ({ id: `acc-${a.id}`, name: a.name, query: a.address })),
+          ...rentalData
+            .filter((r) => r.pickup_location?.trim())
+            .map((r) => ({ id: `rental-${r.id}`, name: r.type || 'Car Rental Pickup', query: r.pickup_location })),
+        ];
+
+        const pins = await Promise.all(
+          candidates.map(async (c) => {
+            const pos = await geocode(c.query);
+            return pos ? { id: c.id, name: c.name, position: pos } : null;
+          }),
+        );
+
+        setInitialPins(pins.filter((p): p is Pin => p !== null));
       } catch {
         setError('Could not load trip.');
       } finally {
@@ -94,7 +112,7 @@ export default function TripMapPage() {
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Map Details</h2>
 
-      <MapClient center={center} initialPins={[]} />
+      <MapClient center={center} initialPins={initialPins} />
     </div>
   );
 }
