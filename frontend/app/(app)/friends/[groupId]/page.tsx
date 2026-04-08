@@ -21,17 +21,10 @@ export default function EditGroupPage() {
   const { groupId } = params;
   const [groupName, setGroupName] = useState("");
   const [leaderId, setLeaderId] = useState<number>(1);
-  const [description, setDescription] = useState("Group description here");
+  const [description, setDescription] = useState("");
   const [group, setGroup] = useState<Group | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [members, setMembers] = useState<User[]>([]);
 
-  // Fake members list
-  const members: User[] = [
-    { id: 1, name: "Alice" },
-    { id: 2, name: "Bob" },
-    { id: 3, name: "Charlie" },
-  ];
 
   const handleSubmit = () => {
     alert(`Submitting:\nName: ${groupName}\nLeader: ${leaderId}\nDescription: ${description}`);
@@ -39,7 +32,6 @@ export default function EditGroupPage() {
 
   const fetchGroup = async () => {
     try {
-        setLoading(true);
         const res = await fetch(`http://localhost:8000/api/groups/${groupId}/`, {
             headers: {
                 'Content-Type': 'application/json',
@@ -52,12 +44,9 @@ export default function EditGroupPage() {
         }
         const data = await res.json();
         setGroup(data);
-        setError(null);
     } catch (err: any) {
-        setError(err.message || 'Something went wrong.');
-    } finally {
-        setLoading(false);
-    }
+        alert("Something went wrong.");
+    };
   }
 
   useEffect (() => {
@@ -69,6 +58,11 @@ export default function EditGroupPage() {
         setGroupName(group.name);
         setDescription(group.description || "");
         setLeaderId(group.leader.id);
+        console.log(group.members);
+        setMembers(group.members.map((m: any) => ( {
+            id: m.id,
+            name: m.name || m.username || "Unknown",
+        })));
     }
   }, [group]);
 
@@ -108,8 +102,8 @@ export default function EditGroupPage() {
           onChange={(e) => setLeaderId(Number(e.target.value))}
           className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
         >
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
+          {members.map((m, index) => (
+            <option key={`${m.id}`} value={m.id}>
               {m.name}
             </option>
           ))}
