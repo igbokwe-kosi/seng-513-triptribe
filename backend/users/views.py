@@ -10,6 +10,8 @@ from django.views.decorators.csrf import csrf_exempt
 from .models import FriendRequest
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+import json
 
 
 @api_view(['POST'])
@@ -337,3 +339,50 @@ def unfriend(request, user_id):
         return Response({"message": "Friend removed."})
     except FriendRequest.DoesNotExist:
         return Response({"error": "Friend not found."}, status=status.HTTP_404_NOT_FOUND)
+    
+
+def send_generic_email(subject, message, recipient_list):
+    return send_mail(
+        subject=subject,
+        message=message,
+        from_email=None,  # uses DEFAULT_FROM_EMAIL
+        recipient_list=recipient_list,
+        fail_silently=False,
+    )
+
+
+@csrf_exempt
+def contact_email(request):
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+
+            subject = data.get("subject")
+            message = data.get("message")
+            user_email = data.get("email")
+
+            if not subject or not message:
+                return JsonResponse({"error": "Missing fields"}, status=400)
+
+            full_message = f"""
+New Contact Form Submission
+
+From: {user_email or "Anonymous"}
+
+Message:
+{message}
+"""
+
+            send_generic_email(
+                subject=f"[TripTribe Contact] {subject}",
+                message=full_message,
+                recipient_list=["TripTribeSupport@gmail.com"],
+            )
+
+            return JsonResponse({"success": True})
+
+        except Exception as e:
+            print(e)
+            return JsonResponse({"error": "Failed to send email"}, status=500)
+
+    return JsonResponse({"error": "Invalid request"}, status=405)
