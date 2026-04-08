@@ -77,6 +77,23 @@ export default function FriendsPage() {
     closeDeletePopup();
   };
 
+  const handleCreateGroup = () => {
+  fetch("http://localhost:8000/api/groups/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: newGroupName
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      setGroups((prev) => [...prev, data]);
+      setNewGroupName("");
+    });
+  };
+
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
       <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
