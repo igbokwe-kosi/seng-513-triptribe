@@ -36,6 +36,7 @@ export default function FriendsPage() {
   const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
     null,
   );
+  const [groups, setGroups] = useState<any[]>([]);
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -99,13 +100,6 @@ export default function FriendsPage() {
       setFriendRequests([]);
     }
   }, []);
-
-  useEffect(() => {
-    const init = async () => {
-      await Promise.all([loadFriends(), loadFriendRequests()]);
-    };
-    void init();
-  }, [loadFriendRequests, loadFriends]);
 
   const sendFriendRequest = async () => {
     try {
@@ -202,6 +196,23 @@ export default function FriendsPage() {
 
     closeDeletePopup();
   };
+
+  useEffect(() => {
+  const init = async () => {
+
+    try {
+      const res = await fetch("http://localhost:8000/api/groups/?user_id=1");
+      const data = await res.json();
+      setGroups(Array.isArray(data) ? data : []);
+    } catch {
+      setGroups([]);
+    }
+
+    await Promise.all([loadFriends(), loadFriendRequests()]);
+  };
+
+  void init();
+}, [loadFriends, loadFriendRequests]);
 
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
@@ -339,9 +350,19 @@ export default function FriendsPage() {
           <h2 className='text-xs font-medium text-slate-700'>Groups</h2>
 
           <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
-            <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
-              You do not have any groups
-            </div>
+            {groups.length === 0 ? (
+              <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+                You do not have any groups
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {groups.map((g) => (
+                  <div key={g.id} className="text-sm text-slate-700">
+                    {g.name}
+                  </div>
+                ))}
+              </div>
+            )}
             <button
               type='button'
               className='inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'

@@ -1,30 +1,124 @@
-/* Contact page */
-export const metadata = {
-    title: "Contact Us | TripTribe",
+'use client';
+
+import { useState } from 'react';
+
+type ProfileEmail = {
+  email: string;
 };
 
 export default function ContactUsPage() {
+    const [profileEmail, setProfileEmail] = useState<ProfileEmail | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const subject = (document.getElementById("subject") as HTMLInputElement).value;
+        const message = (document.getElementById("message") as HTMLTextAreaElement).value;
+
+        // Fetch profile email first
+        try {
+            const resProfile = await fetch('http://localhost:8000/api/auth/profile/', {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                },
+            });
+
+            if (!resProfile.ok) throw new Error('Failed to fetch profile');
+            const data = await resProfile.json();
+            setProfileEmail({ email: data.email });
+
+            // Send contact message
+            const resContact = await fetch("http://localhost:8000/api/users/contact/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    subject,
+                    message,
+                    email: data.email, // use fetched email here
+                }),
+            });
+
+            if (resContact.ok) {
+                alert("Message sent!");
+            } else {
+                alert("Failed to send message.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("An error occurred while sending the message.");
+        }
+    };
+
     return (
         <main className="contactUsContainer">
-            <h1>Contact Us</h1>
-            <div className="contactUsText">
-                <p>
-                    <b>Email</b>   contact@triptribe.ca<br /><br />
-                    <b>Phone Number</b>   (+1)-403-608-8747<br /><br />
-                    <b>LinkedIn</b>   triptribe.linkedin.com<br /><br />
-                    <b>Instagram</b>   triptribe
-                </p>
-                <div className="webContactForm">
-                    <form>
-                        <label htmlFor="formSubject">Subject</label>
-                        <input id="formSubject" type="text" />
-                        <br /><br />
-                        <label htmlFor="formText">Comments</label>
-                        <textarea id="formText" name="formText"/>
-                    </form>
-                    <button type="submit">Submit</button>
+            <h1 className="text-3xl font-semibold text-center mb-8">
+                Contact Us
+            </h1>
+
+            <div className="contactWrapper">
+
+                {/* LEFT SIDE */}
+                <div className="contactInfo">
+                    <h2 className="text-xl font-semibold mb-4">Get in touch</h2>
+
+                    <p><span className="font-medium">Email:</span> TripTribeSupport@gmail.com</p>
+                    <p><span className="font-medium">Phone:</span> (+1) 825-994-7440</p>
+                    <p>
+                        <span className="font-medium">LinkedIn:</span>{' '}
+                            <a
+                                href="https://www.linkedin.com/in/trip-tribe-90a710401/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#00c8b3] hover:underline"
+                            >
+                                Trip Tribe
+                            </a>
+                    </p>
+                    <p>
+                        <span className="font-medium">Instagram:</span>{' '}
+                            <a
+                                href="https://www.instagram.com/triptribetravel/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#00c8b3] hover:underline"
+                            >
+                                TripTribeTravel
+                            </a>
+                    </p>
+                    <p>
+                        <span className="font-medium">X:</span>{' '}
+                            <a
+                                href="https://x.com/TripTribe_App"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#00c8b3] hover:underline"
+                            >
+                                TripTribe_App
+                            </a>
+                    </p>
                 </div>
+
+                {/* RIGHT SIDE */}
+                <div className="contactForm">
+                    <form className="formBox" onSubmit={handleSubmit}>
+                        <div>
+                            <label htmlFor="subject">Subject</label>
+                            <input id="subject" type="text" required />
+                        </div>
+
+                        <div>
+                            <label htmlFor="message">Message</label>
+                            <textarea id="message" required />
+                        </div>
+
+                        <button type="submit">Send Message</button>
+                    </form>
+                </div>
+
             </div>
         </main>
-    )
+    );
 }

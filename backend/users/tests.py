@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 from rest_framework import status
+from unittest.mock import patch
 
 class LoginTests(TestCase):
     def setUp(self):
@@ -56,3 +57,37 @@ class LoginTests(TestCase):
             "email": "valid@example.com"
         }, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class ContactEmailTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    @patch('users.views.send_generic_email')
+    def test_contact_success(self, mock_send):
+        response = self.client.post(
+            "/api/users/contact/",
+            {
+                "subject": "Test Subject",
+                "message": "Test message body",
+                "email": "user@example.com"
+            },
+            format='json'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(mock_send.called)
+
+    @patch('users.views.send_generic_email')
+    def test_contact_missing_fields_fails(self, mock_send):
+        response = self.client.post(
+            "/api/users/contact/",
+            {"email": "user@example.com"},
+            format='json'
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(mock_send.called)
+
+    @patch('users.views.send_generic_email')
+    def test_contact_get_request_fails(self, mock_send):
+        response = self.client.get("/api/users/contact/")
+        self.assertEqual(response.status_code, 405)
