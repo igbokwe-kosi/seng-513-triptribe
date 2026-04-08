@@ -21,8 +21,20 @@ type Trip = {
   location: string;
 };
 
-// Placeholder center until geocoding is wired up (Stage 2)
-const DEFAULT_CENTER: LatLng = [0, 0];
+async function geocode(query: string): Promise<LatLng | null> {
+  if (!query.trim()) return null;
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
+      { headers: { 'Accept-Language': 'en' } },
+    );
+    const data: { lat: string; lon: string }[] = await res.json();
+    if (!data.length) return null;
+    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+  } catch {
+    return null;
+  }
+}
 
 export default function TripMapPage() {
   const { tripId } = useParams<{ tripId: string }>();
@@ -30,24 +42,35 @@ export default function TripMapPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [center, setCenter] = useState<LatLng | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
 
-    fetch(`http://localhost:8000/api/trips/${tripId}/`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (res) => {
+    async function load() {
+      try {
+        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (!res.ok) throw new Error('Trip not found');
         const data: Trip = await res.json();
         setTrip(data);
-      })
-      .catch(() => setError('Could not load trip.'))
-      .finally(() => setLoading(false));
+
+        // Geocode the trip's location string → real map center
+        const coords = await geocode(data.location);
+        setCenter(coords ?? [0, 0]);
+      } catch {
+        setError('Could not load trip.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    load();
   }, [tripId]);
 
   if (loading) return <p className='text-slate-600'>Loading...</p>;
-  if (error || !trip) return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
+  if (error || !trip || !center) return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
 
   return (
     <div className='text-black'>
@@ -56,7 +79,7 @@ export default function TripMapPage() {
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Map Details</h2>
 
-      <MapClient center={DEFAULT_CENTER} initialPins={[]} />
+      <MapClient center={center} initialPins={[]} />
     </div>
   );
 }
