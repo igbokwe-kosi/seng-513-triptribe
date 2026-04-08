@@ -46,7 +46,13 @@ export default function FriendsPage() {
   useEffect(() => {
   fetch("http://localhost:8000/api/groups/?user_id=1")
     .then(res => res.json())
-    .then(data => setGroups(data));
+    .then(data => {
+      if (Array.isArray(data)) {
+        setGroups(data);
+      } else {
+        setGroups([]);
+      }
+    });
 }, []);
 
   const openDeletePopup = (friend: Friend) => {
