@@ -12,7 +12,7 @@ type Friend = {
   id: number;
   name: string;
   username: string;
-  initial: string;
+  // initial: string;
   profilePictureUrl?: string;
 };
 
@@ -20,6 +20,28 @@ type PendingRequestApiResponse = {
   id: number;
   from_username: string;
   from_name: string;
+};
+
+type Trip = {
+    id: number; // trip id
+    title: string; // trip name
+    start_date: string;
+    end_date: string;
+
+    // pic for trip card
+    image_url: string;
+};
+
+type Countdown = {
+    id: number;
+    title: string;
+    target_date: string;
+    description?: string;
+};
+
+type Poll = {
+    id: number;
+    question: string;
 };
 
 const dashboardSections: DashboardSection[] = [
@@ -46,95 +68,220 @@ const dashboardSections: DashboardSection[] = [
 
 export default function HomePage() {
   const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
-  const [friendRequests, setFriendRequests] = useState<Friend[]>([]);  
+
+  const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
+
   const apiBase = 'http://localhost:8000/api';
 
-  const loadFriendRequests = async () => {
-      try {
-        const res = await fetch(`${apiBase}/users/friends/pending/`, {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        });
-  
-        if (!res.ok) {
-          setFriendRequests([]);
-          return;
-        }
+  const[trips, setTrips] = useState<Trip[]>([]);
 
-        const data = await res.json();
-        const requests = Array.isArray(data)
-          ? data.map((r : PendingRequestApiResponse) => ({
-              id: r.id,
-              name: r.from_name,
-              username: r.from_username,
-              initial: r.from_name?.[0] ?? '',
-            }))
-          : [];
-  
-        setFriendRequests(requests);
-      } catch {
-        setFriendRequests([]);
-      }
+  const [countdowns, setCountdowns] = useState<Countdown[]>([]);
+
+  const[polls, setPolls] = useState<Poll[]>([]);
+
+  // helper function to
+
+  /**
+  const loadDashboard = async () => {
+      const res = await fetch(`${apiBase}/dashboard/`, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      });
+      const data = await res.json();
+      setTrips(data.upcoming_trips ?? []);
+      setCountdowns(data.countdowns ?? []);
+      setPolls(data.unanswered_polls ?? []);
+      setFriendRequests(data.friend_requests ?? []);
     };
-  
-    useEffect(() => {
-      loadFriendRequests();
+   **/
+
+
+  // FAKE DATA TO TEST
+  const loadDashboard = async () => {
+      const data = {
+          upcoming_trips: [
+              { id: 1, title: "Beach Trip", start_date: "2026-04-15", end_date: "2026-04-20", image_url: "https://picsum.photos/200/150" },
+          ],
+          countdowns: [
+              { id: 1, title: "Summer Vacation", target_date: "2026-07-01T10:00:00Z" },
+          ],
+          unanswered_polls: [
+              { id: 1, question: "Where should we stay for Spring Break?" },
+          ],
+          friend_requests: [
+              { id: 1, name: "Alice Johnson", username: "alice123", initial: "A" },
+          ]
+      };
+
+      setTrips(data.upcoming_trips);
+
+      setCountdowns(data.countdowns);
+
+      setPolls(data.unanswered_polls);
+
+      setFriendRequests(data.friend_requests);
+  };
+
+  useEffect(() => {
+      (async () => {
+          await loadDashboard();
+      })();
     }, []);
-  
+
+  const handleVote = async (pollId: number) => {
+
+      // Example vote handler
+      await fetch(`${apiBase}/polls/${pollId}/votes/`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+
+
+          // need to add this
+          body: JSON.stringify({ /* vote data */ }),
+
+      });
+
+      // await async refresh
+      await loadDashboard();
+
+  };
+
   return (
-    <>
-      <title>Dashboard | TripTribe</title>
-      <section className='mx-auto w-full max-w-400 pb-16'>
-        <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]'>
-          Dashboard
-        </h1>
+      <>
+          <title>Dashboard | TripTribe</title>
 
-        <div className='mt-10 rounded-3xl border border-slate-200 bg-[#e8f2f4] p-4 sm:p-5  shadow-2xl'>
-          <div className='space-y-4'>
-            {dashboardSections.map((section) => (
-              <article
-                key={section.title}
-                className='rounded-2xl bg-[#f6f6f6] p-3 sm:p-4'
-              >
-                <h2 className='text-xs font-medium text-slate-900'>
-                  {section.title}
-                </h2>
+            <section className="mx-auto w-full max-w-400 pb-16">
+                <h1 className="font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]">
+                    Dashboard
+                </h1>
 
-                <div className='mt-3 flex flex-col gap-2 sm:flex-row sm:items-center'>
-                <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
-                  {section.title === 'Friend Request' ? (
-                    friendRequests.length === 0 ? (
-                      'You do not have any requests.'
-                    ) : (
-                      <ul className='space-y-1'>
-                        {friendRequests.map((req) => (
-                          <li key={req.id} className='truncate'>
-                            @{req.username} ({req.name})
-                          </li>
+                <div className="mt-10 rounded-3xl border border-slate-200 bg-[#e8f2f4] p-4 sm:p-5 shadow-2xl">
+
+                    <div className="space-y-4">
+                        {dashboardSections.map((section) => (
+                            <article
+                                key={section.title}
+                                className="rounded-2xl bg-[#f6f6f6] p-3 sm:p-4"
+                            >
+                                <h2 className="text-xs font-medium text-slate-900">
+                                    {section.title}
+                                </h2>
+
+                                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                                    <div className="w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500">
+                                        {section.title === 'Upcoming trips' ? (
+                                            trips.length === 0 ? (
+                                                'You do not have any upcoming trips.'
+                                            ) : (
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                                    {trips.map((trip) => (
+                                                        <div
+                                                            key={trip.id}
+                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden"
+                                                        >
+                                                            <img
+                                                                src={trip.image_url}
+                                                                alt={trip.title}
+                                                                className="w-full h-40 object-cover"
+                                                            />
+                                                            <div className="p-3">
+                                                                <h3 className="text-sm font-semibold text-slate-900">
+                                                                    {trip.title}
+                                                                </h3>
+                                                                <p className="text-xs text-slate-500">
+                                                                    {new Date(trip.start_date).toLocaleDateString()} -{' '}
+                                                                    {new Date(trip.end_date).toLocaleDateString()}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )
+                                        ) : section.title === 'Countdowns' ? (
+                                            countdowns.length === 0 ? (
+                                                'You do not have any countdowns.'
+                                            ) : (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    {countdowns.map((cd) => (
+                                                        <div
+                                                            key={cd.id}
+                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg p-3"
+                                                        >
+                                                            <h3 className="text-sm font-semibold text-slate-900">
+                                                                {cd.title}
+                                                            </h3>
+                                                            <p className="text-xs text-slate-500">
+                                                                {new Date(cd.target_date).toLocaleDateString()}
+                                                            </p>
+                                                            {cd.description && (
+                                                                <p className="text-xs text-slate-400">{cd.description}</p>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )
+                                        ) : section.title === 'Unanswered Polls' ? (
+                                            polls.length === 0 ? (
+                                                'You do not have any unanswered polls.'
+                                            ) : (
+                                                <ul className="space-y-2">
+                                                    {polls.map((poll) => (
+                                                        <li
+                                                            key={poll.id}
+                                                            className="rounded-xl border border-slate-200 bg-white shadow-sm p-3 flex justify-between items-center"
+                                                        >
+                                                            <span className="text-sm text-slate-900">{poll.question}</span>
+
+                                                            <button
+                                                                type="button"
+                                                                className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
+                                                                onClick={() => handleVote(poll.id)}
+                                                            >
+                                                                Vote
+                                                            </button>
+
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )
+                                        ) : section.title === 'Friend Request' ? (
+                                            friendRequests.length === 0 ? (
+                                                'You do not have any requests.'
+                                            ) : (
+                                                <ul className="space-y-1">
+                                                    {friendRequests.map((req) => (
+                                                        <li key={req.id} className="truncate">
+                                                            @{req.username}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )
+                                        ) : null}
+                                    </div>
+
+                                    {section.actionLabel && (
+                                        <button
+                                            type="button"
+                                            className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
+                                        >
+                                            {section.actionLabel}
+                                        </button>
+                                    )}
+                                </div>
+                            </article>
+
                         ))}
-                      </ul>
-                    )
-                  ) : (
-                    section.message
-                  )}
+
+                    </div>
+
                 </div>
 
-                  {section.actionLabel ? (
-                    <button
-                      type='button'
-                      className='shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
-                    >
-                      {section.actionLabel}
-                    </button>
-                  ) : null}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
-  );
+            </section>
+        </>
+    );
 }
