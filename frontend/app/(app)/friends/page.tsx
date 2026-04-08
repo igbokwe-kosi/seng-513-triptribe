@@ -186,6 +186,13 @@ export default function FriendsPage() {
                 ))}
               </div>
             )}
+            <input
+              type="text"
+              placeholder="Group name"
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm'
+            />
             <button
               type='button'
               className='inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
