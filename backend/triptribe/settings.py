@@ -88,7 +88,7 @@ DATABASES = {
         "NAME": os.getenv("POSTGRES_DB", "triptribe"),
         "USER": os.getenv("POSTGRES_USER", "triptribe"),
         "PASSWORD": os.getenv("POSTGRES_PASSWORD", "triptribe"),
-        "HOST": os.getenv("DB_HOST", "localhost"),
+        "HOST": "db",
         "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
