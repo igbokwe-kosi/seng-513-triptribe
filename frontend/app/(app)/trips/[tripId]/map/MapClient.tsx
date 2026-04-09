@@ -12,6 +12,7 @@ type Pin = {
   id: string;
   name: string;
   position: LatLng;
+  description?: string;
 };
 
 type NominatimResult = {
@@ -111,7 +112,12 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
           {pins.map((pin) => (
             <Marker key={pin.id} position={pin.position} icon={pinIcon}>
               <Popup>
-                <p className='font-semibold text-slate-800 text-sm'>{pin.name}</p>
+                <div className='flex flex-col gap-1 min-w-40 max-w-55'>
+                  <p className='font-semibold text-slate-800 text-sm'>{pin.name}</p>
+                  {pin.description && (
+                    <p className='text-xs text-slate-500 leading-relaxed'>{pin.description}</p>
+                  )}
+                </div>
               </Popup>
             </Marker>
           ))}
