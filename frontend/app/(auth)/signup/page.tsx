@@ -8,7 +8,14 @@ export default function SignupPage() {
   const router = useRouter();
 
   const handleSignup = async (data: Record<string, string>) => {
-    // Basic client-side password match check before hitting the API
+    const name = data.name?.trim();
+    if (!name || name.length < 2) {
+      return { error: 'Full name must be at least 2 characters.' };
+    }
+    if (!/^[a-zA-Z\s'-]+$/.test(name)) {
+      return { error: 'Full name can only contain letters, spaces, hyphens, and apostrophes.' };
+    }
+
     if (data.password !== data.confirmPassword) {
       return { error: 'Passwords do not match.' };
     }
