@@ -1,4 +1,4 @@
-from rest_framework.decorators import api_view
+from django.http import JsonResponse
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer
@@ -6,6 +6,10 @@ from django.contrib.auth.models import User as AuthUser
 from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown
 from django.utils import timezone as tz
 from django.utils.dateparse import parse_datetime
+from rest_framework.decorators import api_view, permission_classes
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 @api_view(['GET', 'POST'])
 def get_trips(request):
@@ -620,3 +624,43 @@ def countdown_detail(request, countdown_id):
     if request.method == 'DELETE':
         countdown.delete()
         return Response({"message": "Countdown deleted."}, status=status.HTTP_200_OK)
+    
+
+@api_view(['POST'])
+def share_trip(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+
+    invite_code = request.data.get("invite_code")
+    username = request.data.get("username")
+
+    if not invite_code or not username:
+        return Response({"error": "Both invite_code and username are required."}, status=400)
+
+    try:
+        trip = Trip.objects.get(invite_code=invite_code.upper())
+    except Trip.DoesNotExist:
+        return Response({"error": "Invalid invite code."}, status=404)
+
+    try:
+        membership = TripMembership.objects.get(trip=trip, user=request.user)
+        if membership.role != "leader":
+            return Response({"error": "Only the leader can share this trip."}, status=403)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "You are not a member of this trip."}, status=403)
+
+    try:
+        user_to_add = User.objects.get(username=username)
+    except User.DoesNotExist:
+        return Response({"error": f"User '{username}' not found."}, status=404)
+
+    if TripMembership.objects.filter(trip=trip, user=user_to_add).exists():
+        return Response({"error": f"User '{username}' is already a member."}, status=400)
+
+    trip.group.members.add(user_to_add)
+    TripMembership.objects.create(trip=trip, user=user_to_add, role="member")
+    return Response({
+        "message": f"User '{username}' added successfully.",
+        "trip_id": trip.id,
+        "trip_name": trip.name,
+    })

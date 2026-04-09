@@ -165,7 +165,7 @@ export default function CreateTripPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         },
         body: JSON.stringify({
           name: tripName.trim(),
@@ -185,6 +185,9 @@ export default function CreateTripPage() {
         );
         return;
       }
+      if (selectedFriends.length > 0) {
+        await updateFriends(data.invite_code);
+      }
       router.push(`/trips/${data.id}`);
     } catch {
       setSubmitError('Could not connect to server.');
@@ -192,6 +195,28 @@ export default function CreateTripPage() {
       setSubmitting(false);
     }
   };
+
+  const updateFriends = async (inviteCode: string) => {
+    for (const friendId of selectedFriends) {
+      const friend = userFriends.find(f => f.id === friendId)
+      try {
+        const res = await fetch('http://localhost:8000/api/trips/share_trip/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+          body: JSON.stringify({ invite_code: inviteCode, username: friend?.username }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`Could not add user ${friend}: ${JSON.stringify(data)}`);
+        }
+      } catch (err) {
+        alert(`Could not add user ${friend}: ${err}`);
+      }
+    }
+  }
 
   useEffect(() => {
     const fetchUserData = async () => {
