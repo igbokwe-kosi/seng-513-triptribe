@@ -1,124 +1,175 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.css";
-
 import BackButton from "../../../../../components/mobile/BackButton";
-
 import { useParams } from "next/navigation";
-
 import Header from "@/components/mobile/mobileHeader";
 
-
-// Map permanent for the icons of the little images
 const iconMap: Record<string, string> = {
     plane: "/plane.png",
     hotel: "/hotel.png",
     car: "/car.png",
 };
 
-// Example sections — backend could replace these
+type DetailRow = { label: string; value: string };
+
 type Section = {
     id: string;
     type: "plane" | "hotel" | "car";
     title: string;
     subtitle: string;
-    details?: { label: string; value: string }[];
+    flipIcon?: boolean;
+    details: DetailRow[];
 };
 
-const sections: Section[] = [
-    {
-        id: "departing",
-        type: "plane",
-        title: "Departing Flight",
-        subtitle: "July 5, 2026",
-        details: [
-            { label: "Airport", value: "Toronto International Airport" },
-            { label: "Time", value: "10:00 am" },
-            { label: "Flight #", value: "AC 1812" },
-        ],
-    },
-    {
-        id: "return",
-        type: "plane",
-        title: "Return Flight",
-        subtitle: "July 12, 2026",
-        details: [
-            { label: "Airport", value: "Vancouver International Airport" },
-            { label: "Time", value: "2:00 pm" },
-            { label: "Flight #", value: "AC 1813" },
-        ],
-    },
-    {
-        id: "hotel",
-        type: "hotel",
-        title: "Hotels & Accommodations",
-        subtitle: "July 5–12, 2026",
-        details: [
-            { label: "Hotel", value: "Mountain View Lodge" },
-            { label: "Check-in", value: "July 5, 3:00 pm" },
-            { label: "Check-out", value: "July 12, 11:00 am" },
-        ],
-    },
-    {
-        id: "car",
-        type: "car",
-        title: "Car Rental",
-        subtitle: "July 5–12, 2026",
-        details: [
-            { label: "Company", value: "Hertz" },
-            { label: "Pick-up", value: "July 5, 11:00 am" },
-            { label: "Drop-off", value: "July 12, 10:00 am" },
-        ],
-    },
-];
+type Flight = {
+    id: number;
+    date: string;
+    departing: boolean;
+    flight_number: string;
+    carrier: string;
+};
 
+type Accommodation = {
+    id: number;
+    name: string;
+    address: string;
+    check_in: string;
+    check_out: string;
+};
+
+type Rental = {
+    id: number;
+    type: string;
+    company: string;
+    pickup_location: string;
+    pickup_date: string;
+    return_date: string;
+};
+
+function fmtDateTime(iso: string) {
+    return new Date(iso).toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric',
+    });
+}
+
+function buildSections(flights: Flight[], accs: Accommodation[], rentals: Rental[]): Section[] {
+    const sections: Section[] = [];
+
+    flights.forEach((f) => {
+        sections.push({
+            id: `flight-${f.id}`,
+            type: 'plane',
+            title: f.departing ? 'Departing Flight' : 'Return Flight',
+            subtitle: fmtDateTime(f.date),
+            flipIcon: !f.departing,
+            details: [
+                { label: 'Flight #', value: f.flight_number },
+                { label: 'Carrier', value: f.carrier },
+                { label: 'Date', value: fmtDateTime(f.date) },
+            ],
+        });
+    });
+
+    accs.forEach((a) => {
+        sections.push({
+            id: `acc-${a.id}`,
+            type: 'hotel',
+            title: a.name,
+            subtitle: `${fmtDateTime(a.check_in)} – ${fmtDateTime(a.check_out)}`,
+            details: [
+                { label: 'Address', value: a.address },
+                { label: 'Check-in', value: fmtDateTime(a.check_in) },
+                { label: 'Check-out', value: fmtDateTime(a.check_out) },
+            ],
+        });
+    });
+
+    rentals.forEach((r) => {
+        sections.push({
+            id: `rental-${r.id}`,
+            type: 'car',
+            title: r.type || 'Car Rental',
+            subtitle: `${fmtDateTime(r.pickup_date)} – ${fmtDateTime(r.return_date)}`,
+            details: [
+                { label: 'Company', value: r.company },
+                { label: 'Pick-up', value: `${r.pickup_location} · ${fmtDateTime(r.pickup_date)}` },
+                { label: 'Drop-off', value: fmtDateTime(r.return_date) },
+            ],
+        });
+    });
+
+    return sections;
+}
 
 export default function MobileHotelFlightsPage() {
-    const [openSection, setOpenSection] = React.useState<string | null>(null);
-
-    const toggleSection = (id: string) => {
-        setOpenSection((prev) => (prev === id ? null : id));
-    };
-
     const params = useParams();
     const slug = params?.slug as string;
+
+    const [sections, setSections] = useState<Section[]>([]);
+    const [tripName, setTripName] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [openId, setOpenId] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!slug) return;
+        const token = localStorage.getItem('access_token');
+        const headers = { Authorization: `Bearer ${token}` };
+
+        Promise.all([
+            fetch(`http://localhost:8000/api/trips/${slug}/`, { headers }),
+            fetch(`http://localhost:8000/api/trips/${slug}/flights/`, { headers }),
+            fetch(`http://localhost:8000/api/trips/${slug}/accommodations/`, { headers }),
+            fetch(`http://localhost:8000/api/trips/${slug}/rentals/`, { headers }),
+        ])
+            .then(async ([tripRes, flightRes, accRes, rentalRes]) => {
+                if (!tripRes.ok) throw new Error('Trip not found');
+                const tripData = await tripRes.json();
+                const flights: Flight[] = flightRes.ok ? await flightRes.json() : [];
+                const accs: Accommodation[] = accRes.ok ? await accRes.json() : [];
+                const rentals: Rental[] = rentalRes.ok ? await rentalRes.json() : [];
+                setTripName(tripData.name);
+                setSections(buildSections(flights, accs, rentals));
+            })
+            .catch(() => setError('Could not load flights & accommodations.'))
+            .finally(() => setLoading(false));
+    }, [slug]);
 
     if (!slug) return null;
 
     return (
         <main className={styles.container}>
-
             <Header />
-
             <div className={styles.cardsContainer}>
-                {/* Page title */}
                 <h1 className={styles.pageTitle}>Flights & Accommodations Overview</h1>
-
                 <BackButton to={`/mobile/trips/${slug}`} />
+                <span className={styles.subtitle}>{tripName}</span>
 
+                {loading && <p>Loading...</p>}
+                {error && <p>{error}</p>}
 
-                <span className={styles.subtitle}>National Park Vacation</span>
+                {!loading && !error && sections.length === 0 && (
+                    <div className={styles.card}>
+                        <p>No flights or accommodations added yet.</p>
+                    </div>
+                )}
 
-                {/* Cards */}
                 {sections.map((section) => {
-                    const isOpen = openSection === section.id;
-
+                    const isOpen = openId === section.id;
                     return (
                         <div key={section.id} className={styles.card}>
-                            {/* Card header */}
                             <div
                                 className={styles.cardHeader}
-                                onClick={() => toggleSection(section.id)}
+                                onClick={() => setOpenId(isOpen ? null : section.id)}
                             >
                                 <div className={styles.left}>
                                     <div className={styles.icon}>
                                         <img
                                             src={iconMap[section.type]}
                                             alt={section.title}
-                                            className={`${styles.iconImage} ${
-                                                section.id === "return" ? styles.flipIcon : ""
-                                            }`}
+                                            className={`${styles.iconImage} ${section.flipIcon ? styles.flipIcon : ''}`}
                                         />
                                     </div>
                                     <div>
@@ -126,16 +177,12 @@ export default function MobileHotelFlightsPage() {
                                         <div className={styles.cardSubtitle}>{section.subtitle}</div>
                                     </div>
                                 </div>
-
-                                <div
-                                    className={`${styles.arrow} ${isOpen ? styles.open : ""}`}
-                                >
+                                <div className={`${styles.arrow} ${isOpen ? styles.open : ''}`}>
                                     ⌄
                                 </div>
                             </div>
 
-                            {/* Expandable content */}
-                            {isOpen && section.details && (
+                            {isOpen && (
                                 <div className={styles.cardContentOpen}>
                                     {section.details.map((d) => (
                                         <p key={d.label}>

@@ -1,144 +1,106 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.css";
-
 import BackButton from "../../../../../components/mobile/BackButton";
-
 import { useParams } from "next/navigation";
-
 import Header from "@/components/mobile/mobileHeader";
 
-
-// FAKE DATA UNTIL BACKEND SUPPORT
-
-// Map for the icons used
-const iconMap: Record<string, string> = {
-    time: "/clock.png",
-    location: "/location.png",
+type Activity = {
+    id: number;
+    name: string;
+    desc: string;
+    date: string;
+    start_time: string | null;
+    end_time: string | null;
 };
 
-type Section = {
-    id: string;
-    title: string;
-    subtitle: string;
-    time?: string;
-    location?: string;
-    details?: string[];
-};
+function fmtDate(iso: string) {
+    return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
 
-// FAKE DATA UNTIL BACKEND SUPPORT
-
-const sections: Section[] = [
-    {
-        id: "day1",
-        title: "Day 1",
-        subtitle: "July 5, 2026",
-        time: "3:00 PM",
-        location: "Calgary Tower",
-        details: [
-            "Lunch at the Calgary Tower",
-        ],
-    },
-    {
-        id: "day2",
-        title: "Day 2",
-        subtitle: "July 6, 2026",
-        time: "1:00 PM",
-        location: "Banff National Park",
-        details: [
-            "Visit Banff National Park",
-        ],
-    },
-    {
-        id: "day3",
-        title: "Day 3",
-        subtitle: "July 7, 2026",
-        time: "9:00 AM",
-        location: "Wildlife Tour",
-        details: [
-            "Wildlife Tour",
-        ],
-    },
-];
+function fmtTime(t: string) {
+    const [h, m] = t.split(':').map(Number);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    return `${((h % 12) || 12)}:${String(m).padStart(2, '0')} ${ampm}`;
+}
 
 export default function MobileItineraryPage() {
-    const [openSection, setOpenSection] = React.useState<string | null>(null);
-
-    const toggleSection = (id: string) => {
-        setOpenSection((prev) => (prev === id ? null : id));
-    };
-
     const params = useParams();
     const slug = params?.slug as string;
+
+    const [activities, setActivities] = useState<Activity[]>([]);
+    const [tripName, setTripName] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [openId, setOpenId] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (!slug) return;
+        const token = localStorage.getItem('access_token');
+        const headers = { Authorization: `Bearer ${token}` };
+
+        Promise.all([
+            fetch(`http://localhost:8000/api/trips/${slug}/`, { headers }),
+            fetch(`http://localhost:8000/api/trips/${slug}/activities/`, { headers }),
+        ])
+            .then(async ([tripRes, actRes]) => {
+                if (!tripRes.ok) throw new Error('Trip not found');
+                const tripData = await tripRes.json();
+                const actData: Activity[] = actRes.ok ? await actRes.json() : [];
+                setTripName(tripData.name);
+                // Sort by date then start_time
+                actData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                setActivities(actData);
+            })
+            .catch(() => setError('Could not load itinerary.'))
+            .finally(() => setLoading(false));
+    }, [slug]);
 
     if (!slug) return null;
 
     return (
         <main className={styles.container}>
-
             <Header />
-
             <div className={styles.cardsContainer}>
                 <h1 className={styles.pageTitle}>Itinerary</h1>
-
                 <BackButton to={`/mobile/trips/${slug}`} />
+                <span className={styles.subtitle}>{tripName}</span>
 
+                {loading && <p>Loading...</p>}
+                {error && <p>{error}</p>}
 
-                <span className={styles.subtitle}>National Park Vacation</span>
+                {!loading && !error && activities.length === 0 && (
+                    <div className={styles.card}>
+                        <p>No activities planned yet.</p>
+                    </div>
+                )}
 
-                {/* Render itinerary sections */}
-                {sections.map((section) => {
-                    const isOpen = openSection === section.id;
-
+                {activities.map((activity) => {
+                    const isOpen = openId === activity.id;
                     return (
-                        <div key={section.id} className={styles.card}>
-                            {/* Card header */}
+                        <div key={activity.id} className={styles.card}>
                             <div
                                 className={styles.cardHeader}
-                                onClick={() => toggleSection(section.id)}
+                                onClick={() => setOpenId(isOpen ? null : activity.id)}
                             >
                                 <div className={styles.left}>
-                                    <div className={styles.cardTitle}>{section.title}</div>
-                                    <div className={styles.cardSubtitle}>{section.subtitle}</div>
+                                    <div className={styles.cardTitle}>{activity.name}</div>
+                                    <div className={styles.cardSubtitle}>{fmtDate(activity.date)}</div>
                                 </div>
-
-                                <div
-                                    className={`${styles.arrow} ${isOpen ? styles.open : ""}`}
-                                >
+                                <div className={`${styles.arrow} ${isOpen ? styles.open : ""}`}>
                                     ⌄
                                 </div>
                             </div>
 
-                            {/* Expandable content */}
-                            {isOpen && section.details && (
+                            {isOpen && (
                                 <div className={styles.cardContentOpen}>
-                                    {section.details.map((d, index) => (
-                                        <p key={index}>
-                                            {d}
-                                        </p>
-                                    ))}
-
-                                    {/* Time and location details */}
-                                    {section.time && (
+                                    {activity.desc && <p>{activity.desc}</p>}
+                                    {activity.start_time && (
                                         <p>
-                                            <img
-                                                src={iconMap.time}
-                                                alt="Clock"
-                                                className={styles.iconImage}
-                                            />
-                                            {` ${section.time}`}
-                                        </p>
-                                    )}
-
-                                    {section.location && (
-                                        <p>
-                                            <img
-                                                src={iconMap.location}
-                                                alt="Location Pin"
-                                                className={styles.iconImage}
-                                            />
-                                            {` ${section.location}`}
+                                            <img src="/clock.png" alt="Clock" className={styles.iconImage} />
+                                            {` ${fmtTime(activity.start_time)}`}
+                                            {activity.end_time && ` – ${fmtTime(activity.end_time)}`}
                                         </p>
                                     )}
                                 </div>
