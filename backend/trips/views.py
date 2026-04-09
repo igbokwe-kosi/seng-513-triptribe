@@ -72,7 +72,7 @@ def get_trips(request):
                         role = m.get('role', 'member')
                         if role not in ['member', 'viewer']:
                             role = 'member'
-                        TripMembership.objects.get_or_create(trip=trip, user=u, defaults={"role": role})
+                        TripMembership.objects.update_or_create(trip=trip, user=u, defaults={"role": role})
                     except (AuthUser.DoesNotExist, KeyError):
                         pass
             elif member_ids:
@@ -82,7 +82,7 @@ def get_trips(request):
                         TripMembership.objects.get_or_create(trip=trip, user=u, defaults={"role": "member"})
                     except AuthUser.DoesNotExist:
                         pass
-
+            
             for gid in all_group_ids:
                 try:
                     existing_group = Group.objects.get(id=gid)
