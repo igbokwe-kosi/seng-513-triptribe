@@ -11,7 +11,6 @@ import {
   ChevronUpIcon,
 } from '@heroicons/react/20/solid';
 
-
 const BACKGROUNDS = [
   'City Escape',
   'Tropical Getaway',
@@ -38,11 +37,14 @@ export default function CreateTripPage() {
   const [location, setLocation] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [friendSearch, setFriendSearch] = useState('');
+  const [memberSearch, setMemberSearch] = useState('');
+  const [viewerSearch, setViewerSearch] = useState('');
   const [groupSearch, setGroupSearch] = useState('');
-  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
+  const [viewersOpen, setViewersOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
-  const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [selectedViewers, setSelectedViewers] = useState<string[]>([]);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [tripNameError, setTripNameError] = useState(false);
   const [locationError, setLocationError] = useState(false);
@@ -50,8 +52,6 @@ export default function CreateTripPage() {
   const [locationValidating, setLocationValidating] = useState(false);
   const [startDateError, setStartDateError] = useState(false);
   const [endDateError, setEndDateError] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [emailError, setEmailError] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoLoadError, setPhotoLoadError] = useState(false);
@@ -60,52 +60,53 @@ export default function CreateTripPage() {
   const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [userFriends, setUserFriends] = useState<{ id: string; username: string; name?: string;}[]>([]);
+  const [userFriends, setUserFriends] = useState<{ id: string; username: string; name?: string; }[]>([]);
   const [userGroups, setUserGroups] = useState<{ id: string; name: string }[]>([]);
-  const [invitedEmails, setInvitedEmails] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const friendsRef = useRef<HTMLDivElement>(null);
+  const membersRef = useRef<HTMLDivElement>(null);
+  const viewersRef = useRef<HTMLDivElement>(null);
   const groupsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (friendsRef.current && !friendsRef.current.contains(e.target as Node)) {
-        setFriendsOpen(false);
-      }
-      if (groupsRef.current && !groupsRef.current.contains(e.target as Node)) {
-        setGroupsOpen(false);
-      }
+      if (membersRef.current && !membersRef.current.contains(e.target as Node)) setMembersOpen(false);
+      if (viewersRef.current && !viewersRef.current.contains(e.target as Node)) setViewersOpen(false);
+      if (groupsRef.current && !groupsRef.current.contains(e.target as Node)) setGroupsOpen(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filteredFriends = userFriends.filter((f) =>
-   (f.name || f.username).toLowerCase().includes(friendSearch.toLowerCase()),
+  const filteredMembers = userFriends.filter((f) =>
+    !selectedViewers.includes(f.id) &&
+    (f.name || f.username).toLowerCase().includes(memberSearch.toLowerCase())
+  );
+
+  const filteredViewers = userFriends.filter((f) =>
+    !selectedMembers.includes(f.id) &&
+    (f.name || f.username).toLowerCase().includes(viewerSearch.toLowerCase())
   );
 
   const filteredGroups = userGroups.filter((g) =>
-  g.name.toLowerCase().includes(groupSearch.toLowerCase()),
+    g.name.toLowerCase().includes(groupSearch.toLowerCase())
   );
 
-  const toggleFriend = (id: string) => {
-    setSelectedFriends(prev =>
+  const toggleMember = (id: string) => {
+    setSelectedMembers(prev =>
       prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
     );
   };
-  
+
+  const toggleViewer = (id: string) => {
+    setSelectedViewers(prev =>
+      prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
+    );
+  };
+
   const toggleGroup = (id: string) => {
     setSelectedGroups(prev =>
       prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]
     );
-  };
-
-  const handleEmailBlur = () => {
-    if (inviteEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail)) {
-      setEmailError(true);
-    } else {
-      setEmailError(false);
-    }
   };
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -128,20 +129,7 @@ export default function CreateTripPage() {
     }
   };
 
-  const addEmail = () => {
-    const email = inviteEmail.trim();
-    if (!email) return;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError(true);
-      return;
-    }
-    setInvitedEmails((prev) => [...prev, email]);
-    setInviteEmail('');
-    setEmailError(false);
-  };
-
   const handleSubmit = async () => {
-    console.log('submit clicked');
     const nameErr = !tripName.trim();
     const locErr = !location.trim();
     const startErr = !startDate;
@@ -161,6 +149,11 @@ export default function CreateTripPage() {
         photoUrl = await uploadFile('trip-photos', photoFile);
       }
 
+      const members = [
+        ...selectedMembers.map(id => ({ user_id: parseInt(id), role: 'member' })),
+        ...selectedViewers.map(id => ({ user_id: parseInt(id), role: 'viewer' })),
+      ];
+
       const res = await fetch('http://localhost:8000/api/trips/', {
         method: 'POST',
         headers: {
@@ -174,7 +167,7 @@ export default function CreateTripPage() {
           end_date: `${endDate}T12:00:00Z`,
           background: BACKGROUND_KEY[background] ?? 'none',
           photo: photoUrl,
-          member_ids: selectedFriends.map(id => parseInt(id)),
+          members: members,
           group_ids: selectedGroups.map(id => parseInt(id)),
         }),
       });
@@ -208,7 +201,7 @@ export default function CreateTripPage() {
           const groupsData = await groupRes.json();
           setUserGroups(groupsData);
         }
-  
+
         const friendsRes = await fetch('http://localhost:8000/api/users/friends/', {
           headers: {
             'Content-Type': 'application/json',
@@ -236,7 +229,7 @@ export default function CreateTripPage() {
       </p>
 
       <div className='max-w-3xl mx-auto bg-[#f5fefd] rounded-2xl shadow-md p-8 space-y-5'>
-        {}
+
         <div>
           <label className={labelClass}>Trip Name</label>
           <div className='relative'>
@@ -244,10 +237,7 @@ export default function CreateTripPage() {
               type='text'
               placeholder='Enter Trip Name'
               value={tripName}
-              onChange={(e) => {
-                setTripName(e.target.value);
-                if (tripNameError) setTripNameError(false);
-              }}
+              onChange={(e) => { setTripName(e.target.value); if (tripNameError) setTripNameError(false); }}
               onBlur={() => setTripNameError(!tripName.trim())}
               className={tripNameError ? inputErrorClass : inputClass}
             />
@@ -258,7 +248,6 @@ export default function CreateTripPage() {
           {tripNameError && <p className='mt-1 text-xs text-red-500'>Error please enter a trip name</p>}
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Trip Location</label>
           <div className='relative'>
@@ -266,11 +255,7 @@ export default function CreateTripPage() {
               type='text'
               placeholder='Enter Location'
               value={location}
-              onChange={(e) => {
-                setLocation(e.target.value);
-                if (locationError) setLocationError(false);
-                if (locationInvalid) setLocationInvalid(false);
-              }}
+              onChange={(e) => { setLocation(e.target.value); if (locationError) setLocationError(false); if (locationInvalid) setLocationInvalid(false); }}
               onBlur={async () => {
                 if (!location.trim()) { setLocationError(true); return; }
                 setLocationValidating(true);
@@ -289,17 +274,13 @@ export default function CreateTripPage() {
           {locationInvalid && !locationError && <p className='mt-1 text-xs text-red-500'>Location not found. Try a more specific name.</p>}
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Trip Start Date</label>
           <div className='relative'>
             <input
               type='date'
               value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                if (startDateError) setStartDateError(false);
-              }}
+              onChange={(e) => { setStartDate(e.target.value); if (startDateError) setStartDateError(false); }}
               onBlur={() => setStartDateError(!startDate)}
               className={startDateError ? inputErrorClass : inputClass}
             />
@@ -310,17 +291,13 @@ export default function CreateTripPage() {
           {startDateError && <p className='mt-1 text-xs text-red-500'>Error please enter a start date</p>}
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Trip End Date</label>
           <div className='relative'>
             <input
               type='date'
               value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                if (endDateError) setEndDateError(false);
-              }}
+              onChange={(e) => { setEndDate(e.target.value); if (endDateError) setEndDateError(false); }}
               onBlur={() => setEndDateError(!endDate)}
               className={endDateError ? inputErrorClass : inputClass}
             />
@@ -331,76 +308,86 @@ export default function CreateTripPage() {
           {endDateError && <p className='mt-1 text-xs text-red-500'>Error please enter an end date</p>}
         </div>
 
-        {}
         <div>
-          <label className={labelClass}>Add Friends as Trip Members</label>
-          <div className='relative' ref={friendsRef}>
+          <label className={labelClass}>Add Friends as Members</label>
+          <div className='relative' ref={membersRef}>
             <div
               className='flex flex-wrap gap-2 min-h-13 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-200 cursor-text'
-              onClick={() => setFriendsOpen(true)}
+              onClick={() => setMembersOpen(true)}
             >
-              {selectedFriends.map((id) => {
+              {selectedMembers.map((id) => {
                 const friend = userFriends.find((f) => f.id === id);
                 if (!friend) return null;
                 return (
                   <span key={id} className='inline-flex items-center gap-1.5 rounded-full bg-[#00C7BE] px-3 py-1 text-sm font-medium text-white'>
-                    {(friend.name || friend.username)}
-                    <button type='button' onClick={(e) => { e.stopPropagation(); toggleFriend(id); }} className='flex items-center justify-center hover:text-white/70 transition'>×</button>
+                    {friend.name || friend.username}
+                    <button type='button' onClick={(e) => { e.stopPropagation(); toggleMember(id); }} className='flex items-center justify-center hover:text-white/70 transition'>×</button>
                   </span>
                 );
               })}
               <input
                 type='text'
-                placeholder={selectedFriends.length === 0 ? 'Search' : ''}
-                value={friendSearch}
-                onChange={(e) => setFriendSearch(e.target.value)}
-                onFocus={() => setFriendsOpen(true)}
+                placeholder={selectedMembers.length === 0 ? 'Search friends' : ''}
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                onFocus={() => setMembersOpen(true)}
                 className='flex-1 min-w-20 text-sm text-slate-900 outline-none placeholder:text-slate-400 bg-transparent'
               />
             </div>
-            {friendsOpen && (
+            {membersOpen && (
               <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
-                {filteredFriends.map((friend) => (
-                  <button key={friend.id} type='button' onClick={() => toggleFriend(friend.id)}
-                    className={`w-full text-left px-4 py-2.5 text-sm transition ${selectedFriends.includes(friend.id) ? 'bg-[#00c8b3] text-white font-medium' : 'text-slate-700 hover:bg-[#02ADA6] hover:text-white'}`}>
-                    {(friend.name || friend.username)}
+                {filteredMembers.map((friend) => (
+                  <button key={friend.id} type='button' onClick={() => toggleMember(friend.id)}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition ${selectedMembers.includes(friend.id) ? 'bg-[#00c8b3] text-white font-medium' : 'text-slate-700 hover:bg-[#02ADA6] hover:text-white'}`}>
+                    {friend.name || friend.username}
                   </button>
                 ))}
-                {filteredFriends.length === 0 && <p className='px-4 py-2.5 text-sm text-slate-400'>No results</p>}
+                {filteredMembers.length === 0 && <p className='px-4 py-2.5 text-sm text-slate-400'>No results</p>}
               </div>
             )}
           </div>
         </div>
 
-        {}
         <div>
-          <label className={labelClass}>Invite Trip Members By Email</label>
-          <div className='relative'>
-            <input
-              type='text'
-              placeholder='Enter email address'
-              value={inviteEmail}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addEmail(); } }}
-              onChange={(e) => { setInviteEmail(e.target.value); if (emailError) setEmailError(false); }}
-              onBlur={handleEmailBlur}
-              className={emailError ? inputErrorClass : inputClass}
-            />
-            {emailError && (
-              <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
-            )}
-            <div className='flex flex-wrap gap-2 mt-1'>
-              {invitedEmails.map((email, idx) => (
-                <span key={idx} className='inline-flex items-center gap-1.5 rounded-full bg-[#00C7BE] px-3 py-1 text-sm font-medium text-white'>
-                  {email}
-                  <button type='button' onClick={() => setInvitedEmails((prev) => prev.filter((e) => e !== email))} className='flex items-center justify-center hover:text-white/70 transition'>×</button>
-                </span>
-              ))}
+          <label className={labelClass}>Add Friends as Viewers</label>
+          <div className='relative' ref={viewersRef}>
+            <div
+              className='flex flex-wrap gap-2 min-h-13 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-200 cursor-text'
+              onClick={() => setViewersOpen(true)}
+            >
+              {selectedViewers.map((id) => {
+                const friend = userFriends.find((f) => f.id === id);
+                if (!friend) return null;
+                return (
+                  <span key={id} className='inline-flex items-center gap-1.5 rounded-full bg-slate-400 px-3 py-1 text-sm font-medium text-white'>
+                    {friend.name || friend.username}
+                    <button type='button' onClick={(e) => { e.stopPropagation(); toggleViewer(id); }} className='flex items-center justify-center hover:text-white/70 transition'>×</button>
+                  </span>
+                );
+              })}
+              <input
+                type='text'
+                placeholder={selectedViewers.length === 0 ? 'Search friends' : ''}
+                value={viewerSearch}
+                onChange={(e) => setViewerSearch(e.target.value)}
+                onFocus={() => setViewersOpen(true)}
+                className='flex-1 min-w-20 text-sm text-slate-900 outline-none placeholder:text-slate-400 bg-transparent'
+              />
             </div>
+            {viewersOpen && (
+              <div className='absolute z-10 w-full mt-0.5 bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden'>
+                {filteredViewers.map((friend) => (
+                  <button key={friend.id} type='button' onClick={() => toggleViewer(friend.id)}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition ${selectedViewers.includes(friend.id) ? 'bg-slate-400 text-white font-medium' : 'text-slate-700 hover:bg-slate-300'}`}>
+                    {friend.name || friend.username}
+                  </button>
+                ))}
+                {filteredViewers.length === 0 && <p className='px-4 py-2.5 text-sm text-slate-400'>No results</p>}
+              </div>
+            )}
           </div>
-          {emailError && <p className='mt-1 text-xs text-red-500'>Error please enter a valid email address</p>}
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Add By Group</label>
           <div className="relative" ref={groupsRef}>
@@ -441,7 +428,6 @@ export default function CreateTripPage() {
           </div>
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Upload Trip Display Photo</label>
           {photoPreview ? (
@@ -475,7 +461,6 @@ export default function CreateTripPage() {
           <input ref={fileInputRef} type='file' accept='image/*' className='hidden' onChange={handleFileChange} />
         </div>
 
-        {}
         <div>
           <label className={labelClass}>Trip Page Background</label>
           <div className='relative'>
@@ -496,10 +481,13 @@ export default function CreateTripPage() {
           </div>
         </div>
 
-        {}
+        {submitError && <p className='text-red-500 text-sm'>{submitError}</p>}
+
         <div className='flex justify-between pt-2'>
           <Link href='/trips' className='rounded-full border border-[#00c8b3] px-6 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-teal-50'>Cancel</Link>
-          <button type='button' onClick={handleSubmit} className='rounded-full bg-[#00c8b3] px-6 py-2.5 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2]'>Submit</button>
+          <button type='button' onClick={handleSubmit} disabled={submitting} className='rounded-full bg-[#00c8b3] px-6 py-2.5 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] disabled:opacity-50'>
+            {submitting ? 'Creating...' : 'Submit'}
+          </button>
         </div>
       </div>
     </main>
