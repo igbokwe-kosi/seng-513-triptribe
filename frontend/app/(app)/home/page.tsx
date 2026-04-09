@@ -152,17 +152,28 @@ export default function HomePage() {
         }
     };
 
-    const handleDeleteCountdown = async (id) => {
+    const handleDeleteCountdown = async (id: number | null) => {
         try {
-            const res = await fetch(`/api/trips/countdowns/${id}/`, {
+            // Get the token stored in localStorage from login
+            const token = localStorage.getItem("access_token");
+            if (!token) throw new Error("No access token found");
+
+            const res = await fetch(`http://127.0.0.1:8000/api/trips/countdowns/${id}/`, {
                 method: 'DELETE',
+                headers: {
+                    // send the token to backend
+                    'Authorization': `Bearer ${token}`,
+                },
             });
 
             if (!res.ok) {
-                throw new Error('Failed to delete from server');
+                const text = await res.text();
+                throw new Error(`Failed to delete from server: ${res.status} ${text}`);
             }
 
+            // Remove deleted countdown
             setCountdowns((prev) => prev.filter((cd) => cd.id !== id));
+
         } catch (error) {
             console.error('Delete failed:', error);
         }
@@ -415,6 +426,7 @@ export default function HomePage() {
                                                                     {/* DELETE BUTTON */}
                                                                     <button
                                                                         onClick={() => {
+                                                                            // @ts-ignore
                                                                             setCountdownToDelete(cd.id);
                                                                             setShowDeleteModal(true);
                                                                         }}
@@ -547,6 +559,7 @@ export default function HomePage() {
                                         </button>
                                     )}
 
+                                    {/* DELETE POPUP */}
                                     {showDeleteModal && (
                                         <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
                                             <div className="bg-white rounded-xl shadow-lg p-5 w-[300px] flex flex-col gap-3">
