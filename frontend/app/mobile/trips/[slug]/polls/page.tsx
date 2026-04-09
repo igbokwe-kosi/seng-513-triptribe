@@ -54,6 +54,7 @@ export default function MobilePollsPage() {
             .then((res) => {
                 if (!res.ok) {
                     console.log("Poll fetch failed with status:", res.status);
+                    setPollError(true);
                     return [];
                 }
                 return res.json();
