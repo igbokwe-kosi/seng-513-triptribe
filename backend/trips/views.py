@@ -475,12 +475,13 @@ def trip_member_role(request, trip_id, user_id):
     except TripMembership.DoesNotExist:
         return Response({"error": "User not found in this trip."}, status=status.HTTP_404_NOT_FOUND)
 
-    if membership.role == "leader":
-        return Response({"error": "Cannot change the leader's role."}, status=status.HTTP_400_BAD_REQUEST)
-
     new_role = request.data.get("role")
-    if new_role not in ["member", "viewer"]:
-        return Response({"error": "Role must be 'member' or 'viewer'."}, status=status.HTTP_400_BAD_REQUEST)
+    if new_role not in ["member", "viewer", "leader"]:
+        return Response({"error": "Role must be 'member', 'viewer' or 'leader'."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if new_role == "leader":
+        requester.role = "member"
+        requester.save()
 
     membership.role = new_role
     membership.save()
@@ -648,8 +649,8 @@ def share_trip(request):
 
     try:
         membership = TripMembership.objects.get(trip=trip, user=request.user)
-        if membership.role != "leader":
-            return Response({"error": "Only the leader can share this trip."}, status=403)
+        if membership.role == "viewer":
+            return Response({"error": "Viewers cannot share this trip."}, status=403)
     except TripMembership.DoesNotExist:
         return Response({"error": "You are not a member of this trip."}, status=403)
 
@@ -701,3 +702,28 @@ def trip_pin_detail(request, trip_id, pin_id):
         return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
     pin.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['POST'])
+def leave_trip(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        membership = TripMembership.objects.get(trip=trip, user=request.user)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    if membership.role == "viewer":
+        return Response({"error": "Viewers cannot leave the trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    if membership.role == "leader":
+        other_members = TripMembership.objects.filter(trip=trip).exclude(user=request.user)
+        if not other_members.exists():
+            return Response({"error": "You are the last member. Delete the trip instead."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"error": "Please transfer your leader role before leaving."}, status=status.HTTP_400_BAD_REQUEST)
+
+    trip.group.members.remove(request.user)
+    membership.delete()
+    return Response({"message": "You have left the trip."}, status=status.HTTP_200_OK)
