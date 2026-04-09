@@ -39,6 +39,7 @@ export default function EditTripPage() {
   const [submitError, setSubmitError] = useState('');
   const [locationInvalid, setLocationInvalid] = useState(false);
   const [locationValidating, setLocationValidating] = useState(false);
+  const [endBeforeStartError, setEndBeforeStartError] = useState(false);
 
   useEffect(() => {
     const fetchTrip = async () => {
@@ -98,6 +99,9 @@ export default function EditTripPage() {
 
   const handleSubmit = async () => {
     if (locationInvalid) return;
+    const endBeforeErr = !!form.start_date && !!form.end_date && new Date(form.end_date) < new Date(form.start_date);
+    setEndBeforeStartError(endBeforeErr);
+    if (endBeforeErr) return;
     setSubmitError('');
     try {
       let photoUrl = form.photo ?? '';
@@ -212,9 +216,13 @@ export default function EditTripPage() {
           <input
             type='date'
             value={form.end_date}
-            onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-            className={inputClass}
+            onChange={(e) => { setForm({ ...form, end_date: e.target.value }); setEndBeforeStartError(false); }}
+            onBlur={() => {
+              if (form.end_date && form.start_date) setEndBeforeStartError(new Date(form.end_date) < new Date(form.start_date));
+            }}
+            className={endBeforeStartError ? 'w-full rounded-xl border border-red-500 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-200' : inputClass}
           />
+          {endBeforeStartError && <p className='mt-1 text-xs text-red-500'>End date must be after the start date.</p>}
         </div>
 
         <div>
