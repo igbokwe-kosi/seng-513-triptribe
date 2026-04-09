@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import Link from 'next/link';
 
 type PollStatus = 'open' | 'approved' | 'vetoed';
 
@@ -177,9 +178,11 @@ export default function PollingPage() {
 
   return (
     <div className='text-black'>
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {tripName}
-      </h1>
+      <Link href={`/trips/${tripId}`} className='hover:underline'>
+        <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
+          {tripName}
+        </h1>
+      </Link>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Polling</h2>
 
       {/* Leader panel */}
