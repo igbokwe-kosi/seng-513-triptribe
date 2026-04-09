@@ -72,6 +72,7 @@ const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', 
 export default function FlightsAndAccommodationsPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const [tripName, setTripName] = useState('');
+  const [tripDates, setTripDates] = useState<{ start: string; end: string } | null>(null);
   const [entries, setEntries] = useState<UnifiedEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -125,6 +126,12 @@ export default function FlightsAndAccommodationsPage() {
         const rentals: Rental[] = rentalsRes.ok ? await rentalsRes.json() : [];
 
         setTripName(tripData.name);
+        if (tripData.start_date && tripData.end_date) {
+          setTripDates({
+            start: new Date(tripData.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            end: new Date(tripData.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          });
+        }
         setEntries([
           ...flights.map((f) => toEntry('flight', f)),
           ...accommodations.map((a) => toEntry('accommodation', a)),
@@ -190,7 +197,11 @@ export default function FlightsAndAccommodationsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setSubmitError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add entry.');
+        const raw = typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add entry.';
+        const friendly = tripDates && (raw.includes('within trip dates') || raw.includes('check_in') || raw.includes('Pickup'))
+          ? `Dates must be within the trip: ${tripDates.start} – ${tripDates.end}.`
+          : raw;
+        setSubmitError(friendly);
         return;
       }
       setEntries((prev) => [...prev, toEntry(kind, data)]);
@@ -243,7 +254,11 @@ export default function FlightsAndAccommodationsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setEditError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.');
+        const raw = typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.';
+        const friendly = tripDates && (raw.includes('within trip dates') || raw.includes('check_in') || raw.includes('Pickup'))
+          ? `Dates must be within the trip: ${tripDates.start} – ${tripDates.end}.`
+          : raw;
+        setEditError(friendly);
         return;
       }
       setEntries((prev) => prev.map((e) => e.id === editingEntry.id && e.kind === editingEntry.kind ? toEntry(editingEntry.kind, data) : e));
