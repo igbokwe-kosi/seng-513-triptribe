@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MagnifyingGlassIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 
 type LatLng = [number, number];
 
@@ -75,10 +75,6 @@ export default function MapClient({ center, initialPins }: MapClientProps) {
     setQuery('');
   }
 
-  function removePin(id: string) {
-    setPins((prev) => prev.filter((p) => p.id !== id));
-  }
-
   return (
     <div className='flex flex-col sm:flex-row gap-0 p-6 bg-[#F5FEFD] rounded-2xl shadow-sm border border-gray-100 overflow-hidden'>
       {/* Map */}
@@ -96,19 +92,7 @@ export default function MapClient({ center, initialPins }: MapClientProps) {
           {pins.map((pin) => (
             <Marker key={pin.id} position={pin.position} icon={pinIcon}>
               <Popup>
-                <div className='flex flex-col gap-2 min-w-[120px]'>
-                  <p className='font-semibold text-slate-800 text-sm'>
-                    {pin.name}
-                  </p>
-                  <button
-                    type='button'
-                    onClick={() => removePin(pin.id)}
-                    className='flex items-center gap-1.5 text-rose-500 text-xs font-medium hover:text-rose-700 transition'
-                  >
-                    <TrashIcon className='h-3.5 w-3.5' />
-                    Remove
-                  </button>
-                </div>
+                <p className='font-semibold text-slate-800 text-sm'>{pin.name}</p>
               </Popup>
             </Marker>
           ))}
