@@ -46,6 +46,11 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
   const [results, setResults] = useState<NominatimResult[]>([]);
   const [searching, setSearching] = useState(false);
 
+  // Pending pin — selected from results, awaiting name/description confirmation
+  const [pendingResult, setPendingResult] = useState<NominatimResult | null>(null);
+  const [pendingName, setPendingName] = useState('');
+  const [pendingDesc, setPendingDesc] = useState('');
+
   async function handleSearch() {
     const q = query.trim();
     if (!q) return;
@@ -64,10 +69,24 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
     }
   }
 
-  async function addPin(result: NominatimResult) {
-    const shortName = result.display_name.split(',')[0].trim();
-    const lat = parseFloat(result.lat);
-    const lng = parseFloat(result.lon);
+  function selectResult(result: NominatimResult) {
+    setPendingResult(result);
+    setPendingName(result.display_name.split(',')[0].trim());
+    setPendingDesc('');
+    setResults([]);
+  }
+
+  function cancelPending() {
+    setPendingResult(null);
+    setPendingName('');
+    setPendingDesc('');
+  }
+
+  async function confirmAddPin() {
+    if (!pendingResult) return;
+    const lat = parseFloat(pendingResult.lat);
+    const lng = parseFloat(pendingResult.lon);
+    const name = pendingName.trim() || pendingResult.display_name.split(',')[0].trim();
 
     try {
       const res = await fetch(`http://localhost:8000/api/trips/${tripId}/pins/`, {
@@ -76,23 +95,22 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ name: shortName, lat, lng }),
+        body: JSON.stringify({ name, lat, lng, description: pendingDesc }),
       });
       const data = await res.json();
       setPins((prev) => [
         ...prev,
-        { id: `pin-${data.id}`, name: data.name, position: [data.lat, data.lng] },
+        { id: `pin-${data.id}`, name: data.name, position: [data.lat, data.lng], description: data.description },
       ]);
     } catch {
-      // Fall back to local-only pin if backend is unreachable
       setPins((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), name: shortName, position: [lat, lng] },
+        { id: crypto.randomUUID(), name, position: [lat, lng], description: pendingDesc },
       ]);
     }
 
-    setResults([]);
     setQuery('');
+    cancelPending();
   }
 
   return (
@@ -151,40 +169,67 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
         </div>
 
         {/* Search results */}
-        {results.length > 0 && (
+        {results.length > 0 && !pendingResult && (
           <div className='flex flex-col divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white overflow-hidden'>
             {results.map((r) => {
               const shortName = r.display_name.split(',')[0].trim();
-              const subName = r.display_name
-                .split(',')
-                .slice(1, 3)
-                .join(',')
-                .trim();
+              const subName = r.display_name.split(',').slice(1, 3).join(',').trim();
               return (
                 <button
                   key={r.place_id}
                   type='button'
-                  onClick={() => addPin(r)}
+                  onClick={() => selectResult(r)}
                   className='text-left px-3 py-2.5 hover:bg-gray-50 transition'
                 >
-                  <p className='text-sm font-medium text-slate-800'>
-                    {shortName}
-                  </p>
-                  {subName && (
-                    <p className='text-xs text-slate-500 truncate'>{subName}</p>
-                  )}
+                  <p className='text-sm font-medium text-slate-800'>{shortName}</p>
+                  {subName && <p className='text-xs text-slate-500 truncate'>{subName}</p>}
                 </button>
               );
             })}
           </div>
         )}
 
+        {/* Pending pin — name + description form */}
+        {pendingResult && (
+          <div className='flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-3'>
+            <p className='text-xs font-medium text-slate-600'>Pin name</p>
+            <input
+              type='text'
+              value={pendingName}
+              onChange={(e) => setPendingName(e.target.value)}
+              className='w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+            />
+            <p className='text-xs font-medium text-slate-600'>Description (optional)</p>
+            <textarea
+              value={pendingDesc}
+              onChange={(e) => setPendingDesc(e.target.value)}
+              rows={3}
+              placeholder='e.g. Great views, open 9–5'
+              className='w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3] resize-none'
+            />
+            <div className='flex gap-2'>
+              <button
+                type='button'
+                onClick={cancelPending}
+                className='flex-1 rounded-lg border border-gray-200 py-1.5 text-xs font-medium text-slate-600 hover:bg-gray-50 transition'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmAddPin}
+                className='flex-1 rounded-lg bg-[#00c8b3] py-1.5 text-xs font-medium text-slate-900 hover:bg-[#00b5a2] transition'
+              >
+                Add Pin
+              </button>
+            </div>
+          </div>
+        )}
+
         {searching && <p className='text-xs text-slate-500'>Searching...</p>}
 
-        {results.length === 0 && !searching && query && (
-          <p className='text-xs text-slate-500'>
-            No results. Try a different search.
-          </p>
+        {results.length === 0 && !searching && query && !pendingResult && (
+          <p className='text-xs text-slate-500'>No results. Try a different search.</p>
         )}
       </div>
     </div>
