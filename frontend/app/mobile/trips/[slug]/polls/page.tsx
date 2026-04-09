@@ -61,7 +61,13 @@ export default function MobilePollsPage() {
         .then((res) => res.json())
         .then((data) => {
         if (Array.isArray(data)) {
-            setPolls(data);
+            const formatted = data.map((p: any) => ({
+                question: p.question,
+                options: p.options || [],
+                answered: p.answered || false,
+            }));
+
+            setPolls(formatted);
         }
         })
         .catch((err) => {
