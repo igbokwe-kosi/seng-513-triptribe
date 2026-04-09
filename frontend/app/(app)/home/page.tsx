@@ -122,7 +122,7 @@ export default function HomePage() {
                 body: JSON.stringify({
                     title: newCountdownTitle,
                     target_date: new Date(newCountdownDate).toISOString(),
-                    description: "", // optional
+                    // description: "",
                     trip: selectedTripId,
                 }),
             });
@@ -265,7 +265,9 @@ export default function HomePage() {
                                                     {trips.map((trip) => (
                                                         <div
                                                             key={trip.id}
-                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden"
+                                                            // MAKING CARD CLICKABLE
+                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden cursor-pointer hover:shadow-2xl transition"
+                                                            onClick={() => router.push(`/trips/${trip.id}`)}
                                                         >
                                                             <img
                                                                 src={trip.image_url}
@@ -273,9 +275,7 @@ export default function HomePage() {
                                                                 className="w-full h-40 object-cover"
                                                             />
                                                             <div className="p-3">
-                                                                <h3 className="text-sm font-semibold text-slate-900">
-                                                                    {trip.title}
-                                                                </h3>
+                                                                <h3 className="text-sm font-semibold text-slate-900">{trip.title}</h3>
                                                                 <p className="text-xs text-slate-500">
                                                                     {new Date(trip.start_date).toLocaleDateString()} -{' '}
                                                                     {new Date(trip.end_date).toLocaleDateString()}
@@ -307,8 +307,6 @@ export default function HomePage() {
                                                         ))}
                                                     </div>
                                                 )}
-
-
 
                                                 {/* Inline Countdown Form */}
                                                 {showCountdownForm && (
@@ -424,11 +422,8 @@ export default function HomePage() {
                             </article>
 
                         ))}
-
                     </div>
-
                 </div>
-
             </section>
         </>
     );
