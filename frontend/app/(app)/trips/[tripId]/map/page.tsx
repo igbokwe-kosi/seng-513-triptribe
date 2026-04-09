@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const MapClient = dynamic(() => import('./MapClient'), {
   ssr: false,
@@ -14,61 +15,149 @@ const MapClient = dynamic(() => import('./MapClient'), {
 
 type LatLng = [number, number];
 
-const MOCK_TRIPS: Record<
-  string,
-  {
-    title: string;
-    center: LatLng;
-    pins: { id: string; name: string; position: LatLng }[];
-  }
-> = {
-  '1': {
-    title: 'Spring Break Beach Vacation Planning',
-    center: [21.1619, -86.8515],
-    pins: [
-      { id: '1', name: 'Playa Delfines', position: [21.0355, -86.8279] },
-      { id: '2', name: 'Isla Mujeres Ferry', position: [21.1559, -86.8285] },
-      { id: '3', name: 'Mercado 28', position: [21.1598, -86.8508] },
-      { id: '4', name: 'El Rey Ruins', position: [21.0669, -86.8184] },
-    ],
-  },
-  '2': {
-    title: 'Summer Family Trip',
-    center: [28.5383, -81.3792],
-    pins: [
-      { id: '1', name: 'Magic Kingdom', position: [28.4177, -81.5812] },
-      { id: '2', name: 'EPCOT', position: [28.3747, -81.5494] },
-      { id: '3', name: 'Universal Studios', position: [28.4749, -81.4671] },
-    ],
-  },
-  '7': {
-    title: 'Toronto Long Weekend',
-    center: [43.6532, -79.3832],
-    pins: [
-      { id: '1', name: 'CN Tower', position: [43.6426, -79.3871] },
-      { id: '2', name: 'Kensington Market', position: [43.6549, -79.4005] },
-      { id: '3', name: 'Distillery District', position: [43.6503, -79.3597] },
-      { id: '4', name: 'High Park', position: [43.6465, -79.4637] },
-    ],
-  },
+type Pin = { id: string; name: string; position: LatLng; description?: string };
+
+type Trip = {
+  id: number;
+  name: string;
+  location: string;
 };
+
+type Accommodation = {
+  id: number;
+  name: string;
+  address: string;
+  check_in: string;
+  check_out: string;
+};
+
+type Rental = {
+  id: number;
+  type: string;
+  company: string;
+  pickup_location: string;
+  pickup_date: string;
+  return_date: string;
+};
+
+type BackendPin = { id: number; name: string; lat: number; lng: number; description: string };
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+async function geocode(query: string): Promise<LatLng | null> {
+  if (!query.trim()) return null;
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
+      { headers: { 'Accept-Language': 'en' } },
+    );
+    const data: { lat: string; lon: string }[] = await res.json();
+    if (!data.length) return null;
+    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+  } catch {
+    return null;
+  }
+}
 
 export default function TripMapPage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const trip = MOCK_TRIPS[tripId];
 
-  if (!trip) {
-    return <p className='text-slate-600'>Trip not found.</p>;
-  }
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [center, setCenter] = useState<LatLng | null>(null);
+  const [initialPins, setInitialPins] = useState<Pin[]>([]);
+  const [token, setToken] = useState('');
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem('access_token') ?? '';
+    setToken(storedToken);
+    const headers = { Authorization: `Bearer ${storedToken}` };
+
+    async function load() {
+      try {
+        // Fetch trip, accommodations, rentals, and saved pins in parallel
+        const [tripRes, accRes, rentalRes, pinsRes] = await Promise.all([
+          fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/pins/`, { headers }),
+        ]);
+
+        if (!tripRes.ok) throw new Error('Trip not found');
+        const data: Trip = await tripRes.json();
+        const accData: Accommodation[] = accRes.ok ? await accRes.json() : [];
+        const rentalData: Rental[] = rentalRes.ok ? await rentalRes.json() : [];
+        const backendPins: BackendPin[] = pinsRes.ok ? await pinsRes.json() : [];
+
+        setTrip(data);
+
+        // Geocode the trip's location string → real map center
+        const coords = await geocode(data.location);
+        setCenter(coords ?? [0, 0]);
+
+        // Geocode accommodation addresses + rental pickup locations → auto-pins
+        const candidates: { id: string; name: string; query: string; description: string }[] = [
+          ...accData
+            .filter((a) => a.address?.trim())
+            .map((a) => ({
+              id: `acc-${a.id}`,
+              name: a.name,
+              query: a.address,
+              description: `${a.address} · Check-in: ${fmtDate(a.check_in)} → Check-out: ${fmtDate(a.check_out)}`,
+            })),
+          ...rentalData
+            .filter((r) => r.pickup_location?.trim())
+            .map((r) => ({
+              id: `rental-${r.id}`,
+              name: r.type || 'Car Rental Pickup',
+              query: r.pickup_location,
+              description: `${r.company} · ${r.pickup_location} · Pickup: ${fmtDate(r.pickup_date)} → Return: ${fmtDate(r.return_date)}`,
+            })),
+        ];
+
+        const autoPins = await Promise.all(
+          candidates.map(async (c) => {
+            const pos = await geocode(c.query);
+            return pos ? { id: c.id, name: c.name, position: pos, description: c.description } : null;
+          }),
+        );
+
+        // Merge auto-pins with saved backend pins
+        const savedPins: Pin[] = backendPins.map((p) => ({
+          id: `pin-${p.id}`,
+          name: p.name,
+          position: [p.lat, p.lng] as LatLng,
+          description: p.description,
+        }));
+
+        setInitialPins([
+          ...(autoPins.filter((p) => p !== null) as Pin[]),
+          ...savedPins,
+        ]);
+      } catch {
+        setError('Could not load trip.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    load();
+  }, [tripId]);
+
+  if (loading) return <p className='text-slate-600'>Loading...</p>;
+  if (error || !trip || !center) return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
 
   return (
     <div className='text-black'>
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.title}
+        {trip.name}
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Map Details</h2>
 
-      <MapClient center={trip.center} initialPins={trip.pins} />
+      <MapClient center={center} initialPins={initialPins} tripId={tripId} token={token} />
     </div>
   );
 }

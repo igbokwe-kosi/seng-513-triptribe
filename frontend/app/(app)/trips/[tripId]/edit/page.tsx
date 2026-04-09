@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { uploadFile } from '@/lib/uploadFile';
+import { validateAddress } from '@/lib/validateAddress';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
 
 const BACKGROUNDS = [
@@ -67,6 +68,8 @@ export default function EditTripPage() {
   }, [tripId]);
 
   const [submitError, setSubmitError] = useState('');
+  const [locationInvalid, setLocationInvalid] = useState(false);
+  const [locationValidating, setLocationValidating] = useState(false);
 
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this trip? This cannot be undone.')) return;
@@ -86,6 +89,7 @@ export default function EditTripPage() {
   };
 
   const handleSubmit = async () => {
+    if (locationInvalid) return;
     setSubmitError('');
     try {
       let photoUrl = form.photo ?? '';
@@ -169,10 +173,26 @@ export default function EditTripPage() {
           <input
             type='text'
             value={form.location}
-            onChange={(e) => setForm({ ...form, location: e.target.value })}
-            className={inputClass}
+            onChange={(e) => {
+              setForm({ ...form, location: e.target.value });
+              if (locationInvalid) setLocationInvalid(false);
+            }}
+            onBlur={async () => {
+              if (!form.location.trim()) return;
+              setLocationValidating(true);
+              const valid = await validateAddress(form.location.trim());
+              setLocationValidating(false);
+              setLocationInvalid(!valid);
+            }}
+            className={locationInvalid ? 'w-full rounded-xl border border-red-500 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-200' : inputClass}
             placeholder='Enter location'
           />
+          {locationValidating && (
+            <p className='mt-1 text-xs text-slate-400'>Checking location…</p>
+          )}
+          {locationInvalid && (
+            <p className='mt-1 text-xs text-red-500'>Location not found. Try a more specific name.</p>
+          )}
         </div>
 
         {/* Start Date */}

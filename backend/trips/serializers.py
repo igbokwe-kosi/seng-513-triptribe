@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Trip, Flight, Activity, Accommodation, Rental, Country, Location
+from .models import Trip, Flight, Activity, Accommodation, Rental, Country, Location, MapPin
 from django.utils import timezone  
 
 class TripSerializer(serializers.ModelSerializer):
@@ -176,3 +176,10 @@ class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
         fields = "__all__"
+
+
+class MapPinSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MapPin
+        fields = "__all__"
+        read_only_fields = ["trip"]

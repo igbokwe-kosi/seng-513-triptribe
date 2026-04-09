@@ -1,9 +1,9 @@
 from django.http import JsonResponse
 from rest_framework.response import Response
 from rest_framework import status
-from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer
+from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer, MapPinSerializer
 from django.contrib.auth.models import User as AuthUser
-from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown
+from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown, MapPin
 from django.utils import timezone as tz
 from django.utils.dateparse import parse_datetime
 from rest_framework.decorators import api_view, permission_classes
@@ -629,7 +629,6 @@ def countdown_detail(request, countdown_id):
         countdown.delete()
         return Response({"message": "Countdown deleted."}, status=status.HTTP_200_OK)
 
-
 @api_view(['POST'])
 def share_trip(request):
     if request.method != "POST":
@@ -668,3 +667,36 @@ def share_trip(request):
         "trip_id": trip.id,
         "trip_name": trip.name,
     })
+
+
+@api_view(['GET', 'POST'])
+def trip_pins(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == 'GET':
+        pins = MapPin.objects.filter(trip=trip)
+        serializer = MapPinSerializer(pins, many=True)
+        return Response(serializer.data)
+    if request.method == 'POST':
+        serializer = MapPinSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['DELETE'])
+def trip_pin_detail(request, trip_id, pin_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+        pin = MapPin.objects.get(id=pin_id, trip=trip)
+    except (Trip.DoesNotExist, MapPin.DoesNotExist):
+        return Response({"error": "Not found"}, status=status.HTTP_404_NOT_FOUND)
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+    pin.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
