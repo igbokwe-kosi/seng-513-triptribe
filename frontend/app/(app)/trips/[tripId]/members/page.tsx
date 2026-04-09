@@ -1,7 +1,6 @@
 'use client';
-
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 type Role = 'leader' | 'member' | 'viewer';
@@ -23,7 +22,7 @@ function getCurrentUserId(): number | null {
     const token = localStorage.getItem('access_token');
     if (!token) return null;
     const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.user_id ?? null;
+    return Number(payload.user_id) ?? null;
   } catch {
     return null;
   }
@@ -65,7 +64,7 @@ function RoleBadge({
       </button>
       {open && (
         <div className='absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-gray-100 z-10 py-1'>
-          {(['member', 'viewer'] as Role[]).map((r) => (
+          {(['leader', 'member', 'viewer'] as Role[]).map((r) => (
             <button
               key={r}
               type='button'
@@ -103,16 +102,21 @@ function RoleBadge({
 
 export default function MembersPage() {
   const { tripId } = useParams<{ tripId: string }>();
+  const router = useRouter();
   const [tripName, setTripName] = useState('');
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<Role | null>(null);
   const [isLeader, setIsLeader] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
 
   const [memberPendingDelete, setMemberPendingDelete] = useState<Member | null>(null);
   const [roleSwitchPending, setRoleSwitchPending] = useState<{ member: Member; newRole: Role } | null>(null);
   const [invite, setInvite] = useState('');
+  const [inviteError, setInviteError] = useState('');
+  const [inviteSuccess, setInviteSuccess] = useState('');
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -123,14 +127,18 @@ export default function MembersPage() {
     Promise.all([
       fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/invite-code/`, { headers }),
     ])
-      .then(async ([tripRes, membersRes]) => {
+      .then(async ([tripRes, membersRes, inviteRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
         const tripData = await tripRes.json();
         const membersData: Member[] = membersRes.ok ? await membersRes.json() : [];
+        const inviteData = inviteRes.ok ? await inviteRes.json() : {};
         setTripName(tripData.name);
         setMembers(membersData);
+        setInviteCode(inviteData.invite_code ?? '');
         const me = membersData.find((m) => m.user_id === uid);
+        setCurrentUserRole(me?.role ?? null);
         setIsLeader(me?.role === 'leader');
       })
       .catch(() => setError('Could not load members.'))
@@ -153,7 +161,15 @@ export default function MembersPage() {
       body: JSON.stringify({ role: newRole }),
     });
     if (res.ok) {
-      setMembers((prev) => prev.map((m) => m.user_id === member.user_id ? { ...m, role: newRole } : m));
+      setMembers((prev) => prev.map((m) => {
+        if (m.user_id === member.user_id) return { ...m, role: newRole };
+        if (newRole === 'leader' && m.user_id === currentUserId) return { ...m, role: 'member' };
+        return m;
+      }));
+      if (newRole === 'leader') {
+        setIsLeader(false);
+        setCurrentUserRole('member');
+      }
     }
     setRoleSwitchPending(null);
   }
@@ -175,6 +191,58 @@ export default function MembersPage() {
     setMemberPendingDelete(null);
   }
 
+  async function handleInvite() {
+    setInviteError('');
+    setInviteSuccess('');
+    if (!invite.trim()) {
+      setInviteError('Please enter a username.');
+      return;
+    }
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch('http://localhost:8000/api/trips/share_trip/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ invite_code: inviteCode, username: invite.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setInviteError(data.error || 'Failed to send invite.');
+        return;
+      }
+      setInviteSuccess(`${invite.trim()} has been added to the trip!`);
+      setInvite('');
+      const membersRes = await fetch(`http://localhost:8000/api/trips/${tripId}/members/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (membersRes.ok) {
+        const membersData = await membersRes.json();
+        setMembers(membersData);
+      }
+    } catch {
+      setInviteError('Something went wrong. Try again.');
+    }
+  }
+
+  async function handleLeave() {
+    if (!confirm('Are you sure you want to leave this trip?')) return;
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/leave/`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to leave trip.');
+        return;
+      }
+      router.push('/trips');
+    } catch {
+      alert('Something went wrong.');
+    }
+  }
+
   const initials = (name: string) => (name || '?').charAt(0).toUpperCase();
 
   if (loading) return <p className='text-slate-600'>Loading...</p>;
@@ -186,7 +254,6 @@ export default function MembersPage() {
       <h2 className='text-lg font-bold text-slate-800 mb-8'>Members Details</h2>
 
       <div className='max-w-xl mx-auto bg-[#F5FEFD] flex flex-col gap-4 rounded-2xl shadow-sm border border-gray-100 p-6'>
-        {/* Current Members */}
         <div className='bg-white p-4 rounded-xl'>
           <p className='text-sm text-slate-700 tracking-wide mb-4'>Current Members</p>
           <ul className='space-y-4 mb-8'>
@@ -223,29 +290,45 @@ export default function MembersPage() {
           </ul>
         </div>
 
-        {/* Invite */}
-        <div className='bg-white p-4 rounded-xl'>
-          <p className='text-sm text-slate-700 tracking-wide mb-4'>Invite new members</p>
-          <div className='flex gap-2'>
-            <input
-              type='text'
-              value={invite}
-              onChange={(e) => setInvite(e.target.value)}
-              placeholder='Search by username or email address'
-              className='flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-            />
+        {currentUserRole !== 'viewer' && (
+          <div className='bg-white p-4 rounded-xl'>
+            <p className='text-sm text-slate-700 tracking-wide mb-4'>Invite new members</p>
+            <div className='flex gap-2'>
+              <input
+                type='text'
+                value={invite}
+                onChange={(e) => setInvite(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleInvite(); }}
+                placeholder='Enter username'
+                className='flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+              />
+              <button
+                type='button'
+                onClick={handleInvite}
+                className='rounded-xl bg-[#00c8b3] px-4 py-2.5 text-sm font-bold hover:bg-[#00b5a2] transition flex items-center gap-1.5'
+              >
+                Send Invite
+                <PaperAirplaneIcon className='w-4 h-4' />
+              </button>
+            </div>
+            {inviteError && <p className='mt-2 text-xs text-red-500'>{inviteError}</p>}
+            {inviteSuccess && <p className='mt-2 text-xs text-green-600'>{inviteSuccess}</p>}
+          </div>
+        )}
+
+        {currentUserRole !== 'viewer' && (
+          <div className='bg-white p-4 rounded-xl'>
             <button
               type='button'
-              className='rounded-xl bg-[#00c8b3] px-4 py-2.5 text-sm font-bold hover:bg-[#00b5a2] transition flex items-center gap-1.5'
+              onClick={handleLeave}
+              className='w-full rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
             >
-              Send Invite
-              <PaperAirplaneIcon className='w-4 h-4' />
+              Leave Trip
             </button>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Role change confirmation */}
       {roleSwitchPending && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
           <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
@@ -273,7 +356,6 @@ export default function MembersPage() {
         </div>
       )}
 
-      {/* Remove confirmation */}
       {memberPendingDelete && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
           <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>

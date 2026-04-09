@@ -460,6 +460,14 @@ useEffect(() => {
                   </button>
                 )}
 
+                <button
+                  type="button"
+                  onClick={() => router.push(`/friends/${g.id}`)}
+                  className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
+                >
+                  {currentUserId === g.leader?.id ? 'Edit' : 'View'}
+                </button>
+
                 {currentUserId === g.leader?.id && (
                   <button
                     type="button"
