@@ -15,7 +15,7 @@ const MapClient = dynamic(() => import('./MapClient'), {
 
 type LatLng = [number, number];
 
-type Pin = { id: string; name: string; position: LatLng };
+type Pin = { id: string; name: string; position: LatLng; description?: string };
 
 type Trip = {
   id: number;
@@ -23,9 +23,28 @@ type Trip = {
   location: string;
 };
 
-type Accommodation = { id: number; name: string; address: string };
-type Rental = { id: number; type: string; pickup_location: string };
-type BackendPin = { id: number; name: string; lat: number; lng: number };
+type Accommodation = {
+  id: number;
+  name: string;
+  address: string;
+  check_in: string;
+  check_out: string;
+};
+
+type Rental = {
+  id: number;
+  type: string;
+  company: string;
+  pickup_location: string;
+  pickup_date: string;
+  return_date: string;
+};
+
+type BackendPin = { id: number; name: string; lat: number; lng: number; description: string };
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
 
 async function geocode(query: string): Promise<LatLng | null> {
   if (!query.trim()) return null;
@@ -80,19 +99,29 @@ export default function TripMapPage() {
         setCenter(coords ?? [0, 0]);
 
         // Geocode accommodation addresses + rental pickup locations → auto-pins
-        const candidates: { id: string; name: string; query: string }[] = [
+        const candidates: { id: string; name: string; query: string; description: string }[] = [
           ...accData
             .filter((a) => a.address?.trim())
-            .map((a) => ({ id: `acc-${a.id}`, name: a.name, query: a.address })),
+            .map((a) => ({
+              id: `acc-${a.id}`,
+              name: a.name,
+              query: a.address,
+              description: `${a.address} · Check-in: ${fmtDate(a.check_in)} → Check-out: ${fmtDate(a.check_out)}`,
+            })),
           ...rentalData
             .filter((r) => r.pickup_location?.trim())
-            .map((r) => ({ id: `rental-${r.id}`, name: r.type || 'Car Rental Pickup', query: r.pickup_location })),
+            .map((r) => ({
+              id: `rental-${r.id}`,
+              name: r.type || 'Car Rental Pickup',
+              query: r.pickup_location,
+              description: `${r.company} · ${r.pickup_location} · Pickup: ${fmtDate(r.pickup_date)} → Return: ${fmtDate(r.return_date)}`,
+            })),
         ];
 
         const autoPins = await Promise.all(
           candidates.map(async (c) => {
             const pos = await geocode(c.query);
-            return pos ? { id: c.id, name: c.name, position: pos } : null;
+            return pos ? { id: c.id, name: c.name, position: pos, description: c.description } : null;
           }),
         );
 
@@ -101,10 +130,11 @@ export default function TripMapPage() {
           id: `pin-${p.id}`,
           name: p.name,
           position: [p.lat, p.lng] as LatLng,
+          description: p.description,
         }));
 
         setInitialPins([
-          ...autoPins.filter((p): p is Pin => p !== null),
+          ...(autoPins.filter((p) => p !== null) as Pin[]),
           ...savedPins,
         ]);
       } catch {
