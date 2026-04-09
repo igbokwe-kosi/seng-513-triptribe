@@ -127,7 +127,7 @@ export default function EditTripPage() {
 
       const json = await res.json();
       if (!res.ok) {
-        setSubmitError(JSON.stringify(json));
+        setSubmitError(json.error || json.detail || 'Failed to update trip. Please check your inputs.');
         return;
       }
 
