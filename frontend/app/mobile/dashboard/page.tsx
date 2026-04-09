@@ -10,6 +10,7 @@ type FriendRequest = {
     name: string;
 };
 
+
 type Poll = {
     id: string;
     trip_id: string;
