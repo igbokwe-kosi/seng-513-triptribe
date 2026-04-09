@@ -60,6 +60,21 @@ export default function SignupPage() {
       }
     >
       <div>
+        <label htmlFor='name' className='block text-sm font-medium text-slate-700'>
+          Full name
+        </label>
+        <input
+          id='name'
+          name='name'
+          type='text'
+          autoComplete='name'
+          required
+          placeholder='Enter your full name'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+        />
+      </div>
+
+      <div>
         <label htmlFor='username' className='block text-sm font-medium text-slate-700'>
           Username
         </label>
