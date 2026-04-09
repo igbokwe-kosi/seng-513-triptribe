@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import {
   XMarkIcon,
   ChevronDownIcon,
@@ -268,9 +269,11 @@ export default function ItineraryPage() {
 
   return (
     <div className='text-black'>
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.name}
-      </h1>
+      <Link href={`/trips/${tripId}`} className='hover:underline'>
+        <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
+          {trip.name}
+        </h1>
+      </Link>
       <h2 className='text-lg font-bold text-slate-800 mb-1'>
         Itinerary Details
       </h2>
