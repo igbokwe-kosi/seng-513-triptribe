@@ -50,9 +50,15 @@ export default function MobilePollsPage() {
         fetch(`${apiBase}/trips/${slug}/polls/`, {
             headers: getAuthHeaders(),
         })
-            .then((res) => res.json())
+            .then((res) => {
+                if (!res.ok) {
+                    console.log("Poll fetch failed with status:", res.status);
+                    return [];
+                }
+                return res.json();
+            })
             .then((data) => {
-                console.log("POLL DATA:", data);
+                console.log("POLL DATA:", data); // added for debugging
         if (Array.isArray(data)) {
             const formatted = data.map((p: any) => ({
                 id: p.id,
