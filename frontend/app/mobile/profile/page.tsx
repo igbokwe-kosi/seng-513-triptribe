@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./page.module.css";
 import Header from "@/components/mobile/mobileHeader";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 export default function MobileProfilePage() {
     const router = useRouter();
@@ -110,6 +110,7 @@ export default function MobileProfilePage() {
     
     if (loading) return <main className={styles.container}><p>Loading profile...</p></main>;
 
+
     return (
         <main className={styles.container}>
 
@@ -118,6 +119,9 @@ export default function MobileProfilePage() {
             <div className={styles.cardsContainer}>
 
             <h1 className={styles.pageTitle}>My Profile</h1>
+
+            {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+            {saveMessage && <p style={{ color: "green", fontSize: "13px" }}>{saveMessage}</p>}
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
@@ -150,13 +154,13 @@ export default function MobileProfilePage() {
                         onChange={(e) => setUser({ ...user, location: e.target.value })}
                     />
 
-                    <button className={styles.saveButton} onClick={() => alert("Save Changes clicked")}>
+                    <button className={styles.saveButton} onClick={handleSaveChanges}>
                         Save Changes
                     </button>
                     <button className={styles.changePasswordButton} onClick={() => alert("Change Password clicked")}>
                         Change Password
                     </button>
-                    <button className={styles.deleteButton} onClick={() => alert("Delete Account clicked")}>
+                    <button className={styles.deleteButton} onClick={handleDeleteAccount}>
                         Delete Account
                     </button>
                 </div>
