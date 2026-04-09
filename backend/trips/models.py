@@ -122,6 +122,7 @@ class MapPin(models.Model):
     name = models.CharField(max_length=200)
     lat = models.FloatField()
     lng = models.FloatField()
+    description = models.TextField(blank=True, default='')
 
     def __str__(self):
         return self.name

@@ -16,6 +16,7 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=200)),
                 ('lat', models.FloatField()),
                 ('lng', models.FloatField()),
+                ('description', models.TextField(blank=True, default='')),
                 ('trip', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='map_pins', to='trips.trip')),
             ],
         ),
