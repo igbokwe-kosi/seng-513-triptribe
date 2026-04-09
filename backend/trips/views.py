@@ -33,6 +33,7 @@ def get_trips(request):
             group = Group.objects.create(
                 name=f"{serializer.validated_data['name']} Group",
                 leader=request.user,
+                is_trip_group=True,
             )
 
             group.members.add(request.user)
