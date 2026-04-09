@@ -154,3 +154,60 @@ html, body {
     text-decoration: none;
     color: inherit;
 }
+.viewButton {
+    background-color: #4db6a1;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    border: none;
+    white-space: nowrap;
+    display: inline-block;
+    user-select: none;
+}
+
+.viewButton:hover,
+.viewButton:focus {
+    background-color: #3a907f;
+    outline: none;
+    box-shadow: 0 0 6px rgba(58, 144, 127, 0.4);
+}
+
+.notificationRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+}
+
+.notificationRow p {
+    font-size: 12px;
+    color: #6b6b6b;
+    margin: 0;
+    flex: 1;
+}
+
+.notificationsList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.highlight {
+    font-style: italic;
+    font-weight: 600;
+    color: #4a4a4a;
+}
+
+.tripDate {
+    font-size: 11px;
+    color: #f0f0f0;
+    margin: 2px 0 0 0;
+}
