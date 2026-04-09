@@ -12,6 +12,7 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 import json
+import uuid
 
 
 @api_view(['POST'])
@@ -386,3 +387,54 @@ Message:
             return JsonResponse({"error": "Failed to send email"}, status=500)
 
     return JsonResponse({"error": "Invalid request"}, status=405)
+
+
+@csrf_exempt
+def forgot_password(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "Invalid request"}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        email = data.get("email")
+
+        if not email:
+            return JsonResponse({"error": "Email is required."}, status=400)
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            #Don't reveal whether the email exists for security
+            return JsonResponse({"success": True})
+        except User.MultipleObjectsReturned:
+            user = User.objects.filter(email=email).first()
+
+        #Generate a random temporary password
+        temp_password = uuid.uuid4().hex[:12]
+
+        user.set_password(temp_password)
+        user.save()
+
+        send_generic_email(
+            subject="[TripTribe] Your Temporary Password",
+            message=f"""Hi {user.username},
+
+You requested a password reset for your TripTribe account.
+
+Your temporary password is: {temp_password}
+
+Please log in with this password and then change it on your profile page (Settings → Change Password).
+
+If you did not request this reset, please contact us immediately at TripTribeSupport@gmail.com.
+
+Sincerely, 
+— The TripTribe Team
+""",
+            recipient_list=[user.email],
+        )
+
+        return JsonResponse({"success": True})
+
+    except Exception as e:
+        print(e)
+        return JsonResponse({"error": "Something went wrong."}, status=500)
