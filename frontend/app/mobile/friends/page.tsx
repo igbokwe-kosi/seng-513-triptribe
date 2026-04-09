@@ -168,13 +168,22 @@ export default function MobileFriendsPage() {
 
     const handleLeaveGroup = async (groupId: number) => {
         if (!confirm("Are you sure you want to leave this group?")) return;
+
         try {
             const res = await fetch(`${apiBase}/groups/${groupId}/leave/`, {
                 method: "POST",
                 headers: getAuthHeaders(),
             });
-            if (!res.ok) return;
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.error || "Failed to leave group");
+                return;
+            }
+
             setGroups((prev) => prev.filter((g) => g.id !== groupId));
+            alert("You have left the group.");
         } catch {
             alert("Something went wrong.");
         }
@@ -288,12 +297,18 @@ export default function MobileFriendsPage() {
                         groups.map((group) => (
                             <div key={group.id} className={styles.friendItem}>
                                 <span className={styles.friendName}>{group.name}</span>
-                                <button
-                                    className={styles.button}
-                                    onClick={() => handleLeaveGroup(group.id)}
-                                >
-                                    Leave
-                                </button>
+                                    {currentUserId === group.leader?.id ? (
+                                        <span className={styles.button} style={{ opacity: 0.6 }}>
+                                            Leader
+                                        </span>
+                                    ) : (
+                                        <button
+                                            className={styles.button}
+                                            onClick={() => handleLeaveGroup(group.id)}
+                                        >
+                                            Leave
+                                        </button>
+                                    )}
                             </div>
                         ))
                     )}
