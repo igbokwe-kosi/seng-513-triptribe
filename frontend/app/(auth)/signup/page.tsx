@@ -8,7 +8,14 @@ export default function SignupPage() {
   const router = useRouter();
 
   const handleSignup = async (data: Record<string, string>) => {
-    // Basic client-side password match check before hitting the API
+    const name = data.name?.trim();
+    if (!name || name.length < 2) {
+      return { error: 'Full name must be at least 2 characters.' };
+    }
+    if (!/^[a-zA-Z\s'-]+$/.test(name)) {
+      return { error: 'Full name can only contain letters, spaces, hyphens, and apostrophes.' };
+    }
+
     if (data.password !== data.confirmPassword) {
       return { error: 'Passwords do not match.' };
     }
@@ -18,6 +25,7 @@ export default function SignupPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          name: data.name,
           username: data.username,
           email: data.email,
           password: data.password,
@@ -59,6 +67,21 @@ export default function SignupPage() {
         </p>
       }
     >
+      <div>
+        <label htmlFor='name' className='block text-sm font-medium text-slate-700'>
+          Full name
+        </label>
+        <input
+          id='name'
+          name='name'
+          type='text'
+          autoComplete='name'
+          required
+          placeholder='Enter your full name'
+          className='w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-200'
+        />
+      </div>
+
       <div>
         <label htmlFor='username' className='block text-sm font-medium text-slate-700'>
           Username
