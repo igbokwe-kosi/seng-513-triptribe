@@ -35,9 +35,11 @@ const pinIcon = L.divIcon({
 interface MapClientProps {
   center: LatLng;
   initialPins: Pin[];
+  tripId: string;
+  token: string;
 }
 
-export default function MapClient({ center, initialPins }: MapClientProps) {
+export default function MapClient({ center, initialPins, tripId, token }: MapClientProps) {
   const [pins, setPins] = useState<Pin[]>(initialPins);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<NominatimResult[]>([]);

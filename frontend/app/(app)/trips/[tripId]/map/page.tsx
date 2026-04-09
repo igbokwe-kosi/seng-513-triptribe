@@ -25,6 +25,7 @@ type Trip = {
 
 type Accommodation = { id: number; name: string; address: string };
 type Rental = { id: number; type: string; pickup_location: string };
+type BackendPin = { id: number; name: string; lat: number; lng: number };
 
 async function geocode(query: string): Promise<LatLng | null> {
   if (!query.trim()) return null;
@@ -49,24 +50,28 @@ export default function TripMapPage() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [center, setCenter] = useState<LatLng | null>(null);
   const [initialPins, setInitialPins] = useState<Pin[]>([]);
+  const [token, setToken] = useState('');
 
   useEffect(() => {
-    const token = localStorage.getItem('access_token');
-    const headers = { Authorization: `Bearer ${token}` };
+    const storedToken = localStorage.getItem('access_token') ?? '';
+    setToken(storedToken);
+    const headers = { Authorization: `Bearer ${storedToken}` };
 
     async function load() {
       try {
-        // Fetch trip, accommodations, and rentals in parallel
-        const [tripRes, accRes, rentalRes] = await Promise.all([
+        // Fetch trip, accommodations, rentals, and saved pins in parallel
+        const [tripRes, accRes, rentalRes, pinsRes] = await Promise.all([
           fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
           fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
           fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+          fetch(`http://localhost:8000/api/trips/${tripId}/pins/`, { headers }),
         ]);
 
         if (!tripRes.ok) throw new Error('Trip not found');
         const data: Trip = await tripRes.json();
         const accData: Accommodation[] = accRes.ok ? await accRes.json() : [];
         const rentalData: Rental[] = rentalRes.ok ? await rentalRes.json() : [];
+        const backendPins: BackendPin[] = pinsRes.ok ? await pinsRes.json() : [];
 
         setTrip(data);
 
@@ -74,7 +79,7 @@ export default function TripMapPage() {
         const coords = await geocode(data.location);
         setCenter(coords ?? [0, 0]);
 
-        // Geocode accommodation addresses + rental pickup locations → pins
+        // Geocode accommodation addresses + rental pickup locations → auto-pins
         const candidates: { id: string; name: string; query: string }[] = [
           ...accData
             .filter((a) => a.address?.trim())
@@ -84,14 +89,24 @@ export default function TripMapPage() {
             .map((r) => ({ id: `rental-${r.id}`, name: r.type || 'Car Rental Pickup', query: r.pickup_location })),
         ];
 
-        const pins = await Promise.all(
+        const autoPins = await Promise.all(
           candidates.map(async (c) => {
             const pos = await geocode(c.query);
             return pos ? { id: c.id, name: c.name, position: pos } : null;
           }),
         );
 
-        setInitialPins(pins.filter((p): p is Pin => p !== null));
+        // Merge auto-pins with saved backend pins
+        const savedPins: Pin[] = backendPins.map((p) => ({
+          id: `pin-${p.id}`,
+          name: p.name,
+          position: [p.lat, p.lng] as LatLng,
+        }));
+
+        setInitialPins([
+          ...autoPins.filter((p): p is Pin => p !== null),
+          ...savedPins,
+        ]);
       } catch {
         setError('Could not load trip.');
       } finally {
@@ -112,7 +127,7 @@ export default function TripMapPage() {
       </h1>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Map Details</h2>
 
-      <MapClient center={center} initialPins={initialPins} />
+      <MapClient center={center} initialPins={initialPins} tripId={tripId} token={token} />
     </div>
   );
 }
