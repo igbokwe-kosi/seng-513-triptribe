@@ -4,7 +4,14 @@ For TSX
         b. friends
         c. home
         d. search
+        e. settings
         f. trips
 
-For Backend
-    1. Many connections still required, paireed with TSX issues.
+For CSS
+    1. Make good
+
+For Database
+    1. Investigate Dockerfile CMD, the current one may crash on use because of repeated PK 
+    2. Decide if we should allow null leader for group
+        a. If user leader is deleted does the group remain?
+    3. For trips, cascade on delete the group? Null group?
