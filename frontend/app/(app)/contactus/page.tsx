@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type ProfileEmail = {
   email: string;
@@ -8,6 +10,7 @@ type ProfileEmail = {
 
 export default function ContactUsPage() {
     const [profileEmail, setProfileEmail] = useState<ProfileEmail | null>(null);
+    const { toasts, showToast, dismissToast } = useToast();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -42,18 +45,19 @@ export default function ContactUsPage() {
             });
 
             if (resContact.ok) {
-                alert("Message sent!");
+                showToast("Message sent!");
             } else {
-                alert("Failed to send message.");
+                showToast("Failed to send message.", "error");
             }
         } catch (err) {
             console.error(err);
-            alert("An error occurred while sending the message.");
+            showToast("An error occurred while sending the message.", "error");
         }
     };
 
     return (
         <main className="contactUsContainer">
+            <ToastContainer toasts={toasts} onDismiss={dismissToast} />
             <h1 className="text-3xl font-semibold text-center mb-8">
                 Contact Us
             </h1>
