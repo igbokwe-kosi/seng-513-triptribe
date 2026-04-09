@@ -44,13 +44,21 @@ export default function MobilePollsPage() {
     const apiBase = "http://localhost:8000/api";
     const params = useParams();
     const slug = params?.slug as string;
+    const [pollError, setPollError] = useState(false);
 
     useEffect(() => {
         if (!slug) return;
         fetch(`${apiBase}/trips/${slug}/polls/`, {
             headers: getAuthHeaders(),
         })
-            .then((res) => res.json())
+            .then((res) => {
+                if (!res.ok) {
+                    console.log("Poll fetch failed with status:", res.status);
+                    setPollError(true);
+                    return [];
+                }
+                return res.json();
+            })
             .then((data) => {
         if (Array.isArray(data)) {
             const formatted = data.map((p: any) => ({
@@ -123,7 +131,11 @@ export default function MobilePollsPage() {
                         <div className={styles.pollSectionWrapper}>
                             <h1 className={styles.pollSectionHeader}>Unanswered Polls</h1>
                             <section className={styles.card}>
-                                {unansweredPolls.length === 0 && <p>No polls left to vote.</p>}
+                                {pollError ? (
+                                <p>Unable to load polls.</p>
+                                ) : unansweredPolls.length === 0 ? (
+                                    <p>No polls left to vote.</p>
+                                ) : null}
                                 {unansweredPolls.map((poll, index) => (
                                     <div
                                         key={index}
@@ -144,7 +156,11 @@ export default function MobilePollsPage() {
                         <div className={styles.pollSectionWrapper}>
                             <h1 className={styles.pollSectionHeader}>Answered Polls</h1>
                             <section className={styles.card}>
-                                {answeredPolls.length === 0 && <p>No polls answered yet.</p>}
+                                {pollError ? (
+                                    <p>Unable to load polls.</p>
+                                ) : answeredPolls.length === 0 ? (
+                                    <p>No polls answered yet.</p>
+                                ) : null}
                                 {answeredPolls.map((poll, index) => (
                                     <div
                                         key={index}
