@@ -1,39 +1,44 @@
 "use client";
 
-import React from "react";
+import React , { useEffect, useState} from "react";
+import Header from "@/components/mobile/mobileHeader";
 import styles from "./page.module.css";
 import Link from "next/link";
 
-import Header from "@/components/mobile/mobileHeader";
-
+interface Trip {
+    id: string;
+    title: string;
+    location: string;
+    photo?: string;
+    background?: string;
+}
 
 export default function MobileTripPage() {
+    const [trips, setTrips] = useState<Trip[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
+    useEffect(() => {
+        const fetchTrips = async () => {
+            try {
+                const res = await fetch('http://localhost:8000/api/trips/', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                    },
+                });
+                if (!res.ok) throw new Error('Failed to fetch trips.');
+                const data = await res.json();
+                setTrips(data);
+            } catch {
+                setError('Could not load trips. Try again later.');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchTrips();
+    }, []);
 
-    // FAKE DATA FOR SEEING UI
-    // PLACEHOLDER UNTIL BACKEND
-    const trips = [
-        {
-            title: "Spring Break Vacation",
-            location: "Cancun, Mexico",
-            slug: "spring-break-vacation",
-        },
-        {
-            title: "National Park Trip",
-            location: "Banff, Alberta",
-            slug: "national-park-trip",
-        },
-        {
-            title: "Beach Getaway",
-            location: "Hawaii, USA",
-            slug: "beach-getaway",
-        },
-        {
-            title: "City Adventure",
-            location: "New York, USA",
-            slug: "city-adventure",
-        },
-    ];
 
     return (
         <main className={styles.container}>
