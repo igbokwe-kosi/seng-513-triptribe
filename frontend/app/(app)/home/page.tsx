@@ -165,6 +165,7 @@ export default function HomePage() {
                     return;
                 }
                 setCountdowns((prev) => prev.filter((c) => c.id !==id));
+                alert("Succeeded in deleting the countdown.")
         } catch {
             alert("Error deleting countdown.");
         }
