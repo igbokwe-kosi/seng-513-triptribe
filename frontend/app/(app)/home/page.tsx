@@ -9,6 +9,7 @@ import { ToastContainer } from '@/components/Toast';
 
 import {
     XMarkIcon,
+    TrashIcon,
 } from '@heroicons/react/20/solid';
 
 
@@ -447,9 +448,9 @@ export default function HomePage() {
                                                                             setCountdownToDelete(cd);
                                                                             setShowDeleteModal(true);
                                                                         }}
-                                                                        className="text-xs text-red-500 hover:text-red-700 font-semibold"
+                                                                        className="text-slate-400 hover:text-red-500 transition"
                                                                     >
-                                                                        🗑
+                                                                        <TrashIcon className="h-4 w-4" />
                                                                     </button>
                                                                 </div>
 
