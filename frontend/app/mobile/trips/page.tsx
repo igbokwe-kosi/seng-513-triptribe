@@ -57,12 +57,12 @@ export default function MobileTripPage() {
                     <div className={styles.grid}>
                         {trips.map((trip) => (
                             <Link
-                                key={trip.slug}
-                                href={`/mobile/trips/${trip.slug}`}
+                                key={trip.id}
+                                href={`/mobile/trips/${trip.id}`}
                                 className={styles.tripCard}
                             >
                                 <img
-                                    src="/palmbackground.png"
+                                    src={trip.photo || "/palmbackground.png"}
                                     alt={trip.title}
                                 />
                                 <div className={styles.cardOverlay}>

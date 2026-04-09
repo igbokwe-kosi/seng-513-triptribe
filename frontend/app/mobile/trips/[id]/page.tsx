@@ -41,16 +41,13 @@ export default function MobileTripDetailPage({ params }: Props) {
                 maxWidth: "450px",
                 margin: "0 auto",
                 fontFamily: "Inter, bold",
-                minHeight: "100vh",  // Ensure the container takes at least full height
-                overflowY: "auto",  // Allow scrolling if content overflows
+                minHeight: "100vh", 
+                overflowY: "auto",
                 paddingBottom: "80px",
             }}
         >
 
-            {/* HEADER */}
             <Header />
-
-            {/* Photo Card — Non-clickable */}
             <div
                 className={styles.tripCard}
                 style={{
@@ -99,7 +96,7 @@ export default function MobileTripDetailPage({ params }: Props) {
                     display: "grid",
                     gridTemplateColumns: "repeat(2, 1fr)",
                     gap: "16px",
-                    width: "100%", // Ensure the grid spans full width
+                    width: "100%",
                 }}
             >
                 {buttons.map((btn) => (
