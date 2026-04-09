@@ -42,21 +42,23 @@ export default function MobilePollsPage() {
     const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
     const apiBase = "http://localhost:8000/api";
+    const params = useParams();
+    const slug = params?.slug as string;
 
     useEffect(() => {
         if (!slug) return;
-    fetch(`${apiBase}/trips/${slug}/polls/`, {
-        headers: getAuthHeaders(),
-    })
-        .then((res) => res.json())
-        .then((data) => {
+        fetch(`${apiBase}/trips/${slug}/polls/`, {
+            headers: getAuthHeaders(),
+        })
+            .then((res) => res.json())
+            .then((data) => {
         if (Array.isArray(data)) {
             const formatted = data.map((p: any) => ({
                 id: p.id,
                 question: p.question,
                 options: (p.options || []).map((o: any) => ({
                     id: o.id,
-                    text: o.text,
+                   text: o.text,
                     votes: o.votes || 0,
                 })),
                 answered: p.answered || false,
@@ -68,10 +70,7 @@ export default function MobilePollsPage() {
         .catch((err) => {
         console.log("Failed to fetch polls", err);
         });
-    }, []);
-
-    const params = useParams();
-    const slug = params?.slug as string;
+}, [slug]);
 
     const getAuthHeaders = () => ({
     "Content-Type": "application/json",
