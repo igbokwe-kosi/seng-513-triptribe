@@ -1,7 +1,6 @@
 'use client';
-
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 type Role = 'leader' | 'member' | 'viewer';
@@ -65,7 +64,7 @@ function RoleBadge({
       </button>
       {open && (
         <div className='absolute right-0 mt-1 w-36 bg-white rounded-xl shadow-lg border border-gray-100 z-10 py-1'>
-          {(['member', 'viewer'] as Role[]).map((r) => (
+          {(['leader', 'member', 'viewer'] as Role[]).map((r) => (
             <button
               key={r}
               type='button'
@@ -103,6 +102,7 @@ function RoleBadge({
 
 export default function MembersPage() {
   const { tripId } = useParams<{ tripId: string }>();
+  const router = useRouter();
   const [tripName, setTripName] = useState('');
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,7 +161,15 @@ export default function MembersPage() {
       body: JSON.stringify({ role: newRole }),
     });
     if (res.ok) {
-      setMembers((prev) => prev.map((m) => m.user_id === member.user_id ? { ...m, role: newRole } : m));
+      setMembers((prev) => prev.map((m) => {
+        if (m.user_id === member.user_id) return { ...m, role: newRole };
+        if (newRole === 'leader' && m.user_id === currentUserId) return { ...m, role: 'member' };
+        return m;
+      }));
+      if (newRole === 'leader') {
+        setIsLeader(false);
+        setCurrentUserRole('member');
+      }
     }
     setRoleSwitchPending(null);
   }
@@ -213,6 +221,25 @@ export default function MembersPage() {
       }
     } catch {
       setInviteError('Something went wrong. Try again.');
+    }
+  }
+
+  async function handleLeave() {
+    if (!confirm('Are you sure you want to leave this trip?')) return;
+    try {
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/leave/`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to leave trip.');
+        return;
+      }
+      router.push('/trips');
+    } catch {
+      alert('Something went wrong.');
     }
   }
 
@@ -286,6 +313,18 @@ export default function MembersPage() {
             </div>
             {inviteError && <p className='mt-2 text-xs text-red-500'>{inviteError}</p>}
             {inviteSuccess && <p className='mt-2 text-xs text-green-600'>{inviteSuccess}</p>}
+          </div>
+        )}
+
+        {currentUserRole !== 'viewer' && (
+          <div className='bg-white p-4 rounded-xl'>
+            <button
+              type='button'
+              onClick={handleLeave}
+              className='w-full rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
+            >
+              Leave Trip
+            </button>
           </div>
         )}
       </div>
