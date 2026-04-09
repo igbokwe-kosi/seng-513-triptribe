@@ -91,3 +91,58 @@ class ContactEmailTests(TestCase):
     def test_contact_get_request_fails(self, mock_send):
         response = self.client.get("/api/users/contact/")
         self.assertEqual(response.status_code, 405)
+
+
+class ForgotPasswordTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="testuser",
+            password="originalpassword",
+            email="test@example.com"
+        )
+
+    @patch('users.views.send_generic_email')
+    def test_forgot_password_success(self, mock_send):
+        response = self.client.post(
+            "/api/auth/forgot-password/",
+            {"email": "test@example.com"},
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(mock_send.called)
+
+    @patch('users.views.send_generic_email')
+    def test_password_actually_changes(self, mock_send):
+        self.client.post(
+            "/api/auth/forgot-password/",
+            {"email": "test@example.com"},
+            content_type='application/json'
+        )
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.check_password("originalpassword"))
+
+    @patch('users.views.send_generic_email')
+    def test_nonexistent_email_still_returns_success(self, mock_send):
+        response = self.client.post(
+            "/api/auth/forgot-password/",
+            {"email": "nobody@example.com"},
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(mock_send.called)
+
+    @patch('users.views.send_generic_email')
+    def test_missing_email_fails(self, mock_send):
+        response = self.client.post(
+            "/api/auth/forgot-password/",
+            {},
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(mock_send.called)
+
+    @patch('users.views.send_generic_email')
+    def test_get_request_fails(self, mock_send):
+        response = self.client.get("/api/auth/forgot-password/")
+        self.assertEqual(response.status_code, 405)

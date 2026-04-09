@@ -153,7 +153,7 @@ export default function HomePage() {
     const handleActionClick = (sectionTitle: string) => {
         switch(sectionTitle) {
             case 'Upcoming Trips':
-                router.push('/trips');
+                router.push('/trips/create');
                 break;
             case 'Countdowns':
                 setShowCountdownForm(!showCountdownForm);
