@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
+
+import {
+    XMarkIcon,
+} from '@heroicons/react/20/solid';
+
+
 type DashboardSection = {
   title: string;
   message: string;
@@ -91,6 +99,8 @@ export default function HomePage() {
 
     const router = useRouter();
 
+    const { toasts, showToast, dismissToast } = useToast();
+
     const [showCountdownForm, setShowCountdownForm] = useState(false);
     const [newCountdownTitle, setNewCountdownTitle] = useState("");
     const [newCountdownDate, setNewCountdownDate] = useState("");
@@ -99,7 +109,7 @@ export default function HomePage() {
     const [selectedTripId, setSelectedTripId] = useState<string>("");
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [countdownToDelete, setCountdownToDelete] = useState(null);
+    const [countdownToDelete, setCountdownToDelete] = useState<any>(null); // Change 'any' to appropriate type
 
     // helper function to get the countdown days
     const getDaysLeft = (targetDate: string) => {
@@ -129,7 +139,6 @@ export default function HomePage() {
                 body: JSON.stringify({
                     title: newCountdownTitle,
                     target_date: new Date(newCountdownDate).toISOString(),
-                    // description: "",
                     trip: selectedTripId,
                 }),
             });
@@ -141,11 +150,16 @@ export default function HomePage() {
 
             await loadDashboard(); // refresh dashboard
 
+            // Reset form and hide it
             setNewCountdownTitle("");
             setNewCountdownDate("");
             setSelectedTripId("");
             setShowCountdownForm(false);
             setCountdownError("");
+
+            // Show success toast
+            showToast("Countdown created successfully!");  // <-- Here is the toast
+
         } catch (err: any) {
             console.error(err);
             setCountdownError(err.message || "Error creating countdown");
@@ -153,15 +167,15 @@ export default function HomePage() {
     };
 
     const handleDeleteCountdown = async (id: number | null) => {
+        if (!id) return;
+
         try {
-            // Get the token stored in localStorage from login
-            const token = localStorage.getItem("access_token");
-            if (!token) throw new Error("No access token found");
+            const token = localStorage.getItem('access_token');
+            if (!token) throw new Error('No access token found');
 
             const res = await fetch(`http://127.0.0.1:8000/api/trips/countdowns/${id}/`, {
                 method: 'DELETE',
                 headers: {
-                    // send the token to backend
                     'Authorization': `Bearer ${token}`,
                 },
             });
@@ -171,11 +185,12 @@ export default function HomePage() {
                 throw new Error(`Failed to delete from server: ${res.status} ${text}`);
             }
 
-            // Remove deleted countdown
+            // Remove the deleted countdown from the list
             setCountdowns((prev) => prev.filter((cd) => cd.id !== id));
 
         } catch (error) {
             console.error('Delete failed:', error);
+            showToast('Something went wrong while deleting the countdown.', 'error');
         }
     };
 
@@ -346,6 +361,9 @@ export default function HomePage() {
       <>
           <title>Dashboard | TripTribe</title>
 
+          {/* Toast Notifications */}
+          <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
             <section className="mx-auto w-full max-w-400 pb-16">
 
                 <h1 className="font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]">
@@ -426,8 +444,7 @@ export default function HomePage() {
                                                                     {/* DELETE BUTTON */}
                                                                     <button
                                                                         onClick={() => {
-                                                                            // @ts-ignore
-                                                                            setCountdownToDelete(cd.id);
+                                                                            setCountdownToDelete(cd);
                                                                             setShowDeleteModal(true);
                                                                         }}
                                                                         className="text-xs text-red-500 hover:text-red-700 font-semibold"
@@ -559,37 +576,46 @@ export default function HomePage() {
                                         </button>
                                     )}
 
-                                    {/* DELETE POPUP */}
                                     {showDeleteModal && (
-                                        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-                                            <div className="bg-white rounded-xl shadow-lg p-5 w-[300px] flex flex-col gap-3">
-                                                <h2 className="text-sm font-semibold text-slate-900">
-                                                    Delete Countdown
-                                                </h2>
-                                                <p className="text-xs text-slate-500">
-                                                    Are you sure you want to delete this countdown?
-                                                </p>
-
-                                                <div className="flex justify-end gap-2 mt-2">
-                                                    {/* Cancel */}
+                                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4">
+                                            <div className="w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl">
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <h3 className="text-2xl font-semibold leading-tight text-slate-900">
+                                                        Delete "{countdownToDelete?.title}"?
+                                                    </h3>
                                                     <button
-                                                        onClick={() => {
-                                                            setShowDeleteModal(false);
-                                                            setCountdownToDelete(null);
-                                                        }}
-                                                        className="px-3 py-1 text-xs rounded border"
+                                                        type="button"
+                                                        onClick={() => setShowDeleteModal(false)}
+                                                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5"
+                                                    >
+                                                        <XMarkIcon className="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                                <p className="mt-4 text-sm text-slate-700">
+                                                    This will permanently delete the countdown and cannot be undone.
+                                                </p>
+                                                <div className="mt-5 flex items-center justify-end gap-2">
+                                                    {/* Cancel Button */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowDeleteModal(false)}  // Close modal
+                                                        className="rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white"
                                                     >
                                                         Cancel
                                                     </button>
-
-                                                    {/* Confirm Delete */}
+                                                    {/* Confirm Delete Button */}
                                                     <button
+                                                        type="button"
                                                         onClick={() => {
-                                                            handleDeleteCountdown(countdownToDelete);
+                                                            if (countdownToDelete?.id) {
+                                                                // Call the delete function
+                                                                handleDeleteCountdown(countdownToDelete.id);
+                                                                // Add a toast after successful deletion
+                                                                showToast("Countdown deleted successfully.");
+                                                            }
                                                             setShowDeleteModal(false);
-                                                            setCountdownToDelete(null);
                                                         }}
-                                                        className="px-3 py-1 text-xs rounded bg-red-500 text-white hover:bg-red-600"
+                                                        className="rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500"
                                                     >
                                                         Delete
                                                     </button>
