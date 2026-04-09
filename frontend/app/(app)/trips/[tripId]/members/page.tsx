@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type Role = 'leader' | 'member' | 'viewer';
 
@@ -114,7 +116,9 @@ export default function MembersPage() {
 
   const [memberPendingDelete, setMemberPendingDelete] = useState<Member | null>(null);
   const [roleSwitchPending, setRoleSwitchPending] = useState<{ member: Member; newRole: Role } | null>(null);
+  const [leavePending, setLeavePending] = useState(false);
   const [invite, setInvite] = useState('');
+  const { toasts, showToast, dismissToast } = useToast();
   const [inviteError, setInviteError] = useState('');
   const [inviteSuccess, setInviteSuccess] = useState('');
 
@@ -224,8 +228,8 @@ export default function MembersPage() {
     }
   }
 
-  async function handleLeave() {
-    if (!confirm('Are you sure you want to leave this trip?')) return;
+  async function confirmLeave() {
+    setLeavePending(false);
     try {
       const token = localStorage.getItem('access_token');
       const res = await fetch(`http://localhost:8000/api/trips/${tripId}/leave/`, {
@@ -234,12 +238,12 @@ export default function MembersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Failed to leave trip.');
+        showToast(data.error || 'Failed to leave trip.', 'error');
         return;
       }
       router.push('/trips');
     } catch {
-      alert('Something went wrong.');
+      showToast('Something went wrong.', 'error');
     }
   }
 
@@ -250,6 +254,7 @@ export default function MembersPage() {
 
   return (
     <div className='text-black'>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2'>{tripName}</h1>
       <h2 className='text-lg font-bold text-slate-800 mb-8'>Members Details</h2>
 
@@ -320,7 +325,7 @@ export default function MembersPage() {
           <div className='bg-white p-4 rounded-xl'>
             <button
               type='button'
-              onClick={handleLeave}
+              onClick={() => setLeavePending(true)}
               className='w-full rounded-xl bg-red-100 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
             >
               Leave Trip
@@ -350,6 +355,31 @@ export default function MembersPage() {
               <button type='button' onClick={confirmRoleSwitch}
                 className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'>
                 Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {leavePending && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>Leave this trip?</h3>
+              <button type='button' onClick={() => setLeavePending(false)}
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'>
+                <XMarkIcon className='h-4 w-4' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>You will be removed from the trip and cannot undo this action.</p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button type='button' onClick={() => setLeavePending(false)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'>
+                Cancel
+              </button>
+              <button type='button' onClick={confirmLeave}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'>
+                Leave Trip
               </button>
             </div>
           </div>
