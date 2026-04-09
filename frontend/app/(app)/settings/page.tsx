@@ -299,20 +299,19 @@ export default function SettingsPage() {
                 <p className='text-lg text-slate-500'>{profileData.email}</p>
               </div>
             </div>
-
-            <div className='mt-6'>
-            {['email', 'name', 'username', 'location'].map((key) => (
-              <div key={key} className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'>
-                <span className='text-md font-medium'>{key[0].toUpperCase() + key.slice(1)}</span>
-                <input
-                  type='text'
-                  value={profileData[key as keyof ProfileData] || ''}
-                  onChange={(e) => handleFieldChange(key as keyof ProfileData, e.target.value)}
-                  className='border rounded px-2 py-1 text-md w-56 sm:w72'
-                />
-              </div>
-            ))}
             </div>
+            <div className='mt-6'>
+              {['name', 'username', 'location'].map((key) => (
+                <div key={key} className='flex items-center justify-between border-t border-slate-200 py-5 text-slate-700'>
+                  <span className='text-md font-medium'>{key[0].toUpperCase() + key.slice(1)}</span>
+                  <input
+                    type='text'
+                    value={profileData[key as keyof ProfileData] || ''}
+                    onChange={(e) => handleFieldChange(key as keyof ProfileData, e.target.value)}
+                    className='border rounded px-2 py-1 text-md w-56 sm:w72'
+                  />
+                </div>
+              ))}
 
             <div className='mt-8 flex flex-col items-start gap-4'>
               <button
