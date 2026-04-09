@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
+import { MagnifyingGlassIcon, TrashIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 type LatLng = [number, number];
 
@@ -51,6 +51,9 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
   const [pendingName, setPendingName] = useState('');
   const [pendingDesc, setPendingDesc] = useState('');
 
+  // Pin pending deletion — holds the pin id
+  const [deletingPinId, setDeletingPinId] = useState<string | null>(null);
+
   async function handleSearch() {
     const q = query.trim();
     if (!q) return;
@@ -67,6 +70,19 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
     } finally {
       setSearching(false);
     }
+  }
+
+  async function confirmDelete() {
+    if (!deletingPinId) return;
+    const backendId = deletingPinId.replace('pin-', '');
+    try {
+      await fetch(`http://localhost:8000/api/trips/${tripId}/pins/${backendId}/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch { /* best-effort */ }
+    setPins((prev) => prev.filter((p) => p.id !== deletingPinId));
+    setDeletingPinId(null);
   }
 
   function selectResult(result: NominatimResult) {
@@ -134,6 +150,16 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
                   <p className='font-semibold text-slate-800 text-sm'>{pin.name}</p>
                   {pin.description && (
                     <p className='text-xs text-slate-500 leading-relaxed'>{pin.description}</p>
+                  )}
+                  {pin.id.startsWith('pin-') && (
+                    <button
+                      type='button'
+                      onClick={() => setDeletingPinId(pin.id)}
+                      className='mt-1 flex items-center gap-1 text-xs text-rose-500 font-medium hover:text-rose-700 transition'
+                    >
+                      <TrashIcon className='h-3.5 w-3.5' />
+                      Remove
+                    </button>
                   )}
                 </div>
               </Popup>
@@ -232,6 +258,49 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
           <p className='text-xs text-slate-500'>No results. Try a different search.</p>
         )}
       </div>
+
+      {/* Delete confirmation dialog */}
+      {deletingPinId && (
+        <div
+          className='fixed inset-0 z-1000 flex items-center justify-center bg-slate-900/20 px-4'
+          onClick={() => setDeletingPinId(null)}
+        >
+          <div
+            className='w-full max-w-sm rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-lg font-semibold text-slate-900'>Remove this pin?</h3>
+              <button
+                type='button'
+                onClick={() => setDeletingPinId(null)}
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 hover:bg-black/5 transition'
+              >
+                <XMarkIcon className='h-4 w-4' />
+              </button>
+            </div>
+            <p className='mt-2 text-sm text-slate-700'>
+              {pins.find((p) => p.id === deletingPinId)?.name} will be permanently removed from the map.
+            </p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setDeletingPinId(null)}
+                className='rounded-md border border-rose-400 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-rose-400 hover:text-white transition'
+              >
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmDelete}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition'
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

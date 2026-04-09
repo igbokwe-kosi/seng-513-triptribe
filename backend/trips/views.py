@@ -642,3 +642,18 @@ def trip_pins(request, trip_id):
             serializer.save(trip=trip)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['DELETE'])
+def trip_pin_detail(request, trip_id, pin_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+        pin = MapPin.objects.get(id=pin_id, trip=trip)
+    except (Trip.DoesNotExist, MapPin.DoesNotExist):
+        return Response({"error": "Not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+
+    pin.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
