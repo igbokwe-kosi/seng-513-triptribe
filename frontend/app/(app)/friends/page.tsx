@@ -10,6 +10,8 @@ import {
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/react/20/solid';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type Friend = {
   id: number;
@@ -34,11 +36,11 @@ type PendingRequestApiResponse = {
 
 export default function FriendsPage() {
   const [friendList, setFriendList] = useState<Friend[]>([]);
-  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(
-    null,
-  );
+  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null);
+  const [groupPendingDelete, setGroupPendingDelete] = useState<any | null>(null);
   const [groups, setGroups] = useState<any[]>([]);
   const [newGroupName, setNewGroupName] = useState("");
+  const { toasts, showToast, dismissToast } = useToast();
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
@@ -115,7 +117,7 @@ export default function FriendsPage() {
       );
       const users = await searchRes.json();
       if (!Array.isArray(users) || users.length === 0) {
-        alert('User not found');
+        showToast('User not found', 'error');
         return;
       }
       const userId = users[0].id;
@@ -127,14 +129,14 @@ export default function FriendsPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        alert(data.error || 'Failed to send request');
+        showToast(data.error || 'Failed to send request', 'error');
         return;
       }
-      alert('Friend request sent!');
+      showToast('Friend request sent!');
       setSearchQuery('');
       await loadFriendRequests();
     } catch {
-      alert('Unable to send request right now.');
+      showToast('Unable to send request right now.', 'error');
     }
   };
 
@@ -151,14 +153,14 @@ export default function FriendsPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Unable to respond to request.');
+        showToast(data.error || 'Unable to respond to request.', 'error');
         return;
       }
 
       await loadFriendRequests();
       await loadFriends();
     } catch {
-      alert('Unable to respond to request right now.');
+      showToast('Unable to respond to request right now.', 'error');
     }
   };
 
@@ -186,7 +188,7 @@ export default function FriendsPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Unable to remove friend.');
+        showToast(data.error || 'Unable to remove friend.', 'error');
         return;
       }
 
@@ -194,7 +196,7 @@ export default function FriendsPage() {
         current.filter(({ id }) => id !== friendPendingDelete.id),
       );
     } catch {
-      alert('Unable to remove friend right now.');
+      showToast('Unable to remove friend right now.', 'error');
       return;
     }
 
@@ -203,7 +205,7 @@ export default function FriendsPage() {
 
   const handleCreateGroup = async () => {
     if (!newGroupName.trim()) {
-      alert("Enter a group name.");
+      showToast("Enter a group name.", "error");
       return;
     }
     try {
@@ -214,12 +216,12 @@ export default function FriendsPage() {
           name: newGroupName
         }),
       });
-  
+
       const data = await res.json();
-      console.log("GROUP RESPONSE:", data); 
-  
+      console.log("GROUP RESPONSE:", data);
+
       if (!res.ok) {
-        alert(JSON.stringify(data)); 
+        showToast(data.error || "Failed to create group.", "error");
         return;
       }
   
@@ -238,36 +240,39 @@ export default function FriendsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Failed to leave group");
+        showToast(data.error || "Failed to leave group", "error");
         return;
       }
       setGroups((prev) => prev.filter((g) => g.id !== group.id));
-      alert("Left group successfully.");
+      showToast("Left group successfully.");
     } catch {
-      alert("Something went wrong!");
+      showToast("Something went wrong!", "error");
     }
   };
 
-  const handleDeleteGroup  = async (group: any) => {
-    if (!confirm(`Are you sure you want to delete the group "${group.name}"? This cannot be undone.`)) return;
+  const handleDeleteGroup = (group: any) => {
+    setGroupPendingDelete(group);
+  };
+
+  const confirmDeleteGroup = async () => {
+    if (!groupPendingDelete) return;
+    setGroupPendingDelete(null);
     try {
-      const res = await fetch(`${apiBase}/groups/${group.id}/`, {
+      const res = await fetch(`${apiBase}/groups/${groupPendingDelete.id}/`, {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
       if (res.status === 204) {
-        setGroups((prev) => prev.filter((g) => g.id !== group.id));
-        alert("Group deleted succesfully.");
+        setGroups((prev) => prev.filter((g) => g.id !== groupPendingDelete.id));
+        showToast("Group deleted successfully.");
       } else {
         const data = await res.json();
-        if (!res.ok) {
-          alert(data.error || "Failed to delete group.");
-        }
+        showToast(data.error || "Failed to delete group.", "error");
       }
-  } catch {
-    alert("Something went wrong.");
-  }
-}
+    } catch {
+      showToast("Something went wrong.", "error");
+    }
+  };
 
   useEffect(() => {
   const init = async () => {
@@ -294,6 +299,7 @@ useEffect(() => {
 
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold tracking-[-0.075em] text-slate-900'>
         My Friends
       </h1>
@@ -505,6 +511,33 @@ useEffect(() => {
       </div>
         </article>
       </div>
+
+      {groupPendingDelete && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
+          <div className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'>
+            <div className='flex items-start justify-between gap-4'>
+              <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                Delete &quot;{groupPendingDelete.name}&quot;?
+              </h3>
+              <button type='button' onClick={() => setGroupPendingDelete(null)}
+                className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'>
+                <XMarkIcon className='h-4 w-4' />
+              </button>
+            </div>
+            <p className='mt-4 text-sm text-slate-700'>This will permanently delete the group and cannot be undone.</p>
+            <div className='mt-5 flex items-center justify-end gap-2'>
+              <button type='button' onClick={() => setGroupPendingDelete(null)}
+                className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'>
+                Cancel
+              </button>
+              <button type='button' onClick={confirmDeleteGroup}
+                className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {friendPendingDelete ? (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'>
