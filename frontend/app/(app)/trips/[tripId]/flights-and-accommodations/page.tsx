@@ -72,6 +72,7 @@ const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', 
 export default function FlightsAndAccommodationsPage() {
   const { tripId } = useParams<{ tripId: string }>();
   const [tripName, setTripName] = useState('');
+  const [tripDates, setTripDates] = useState<{ start: string; end: string } | null>(null);
   const [entries, setEntries] = useState<UnifiedEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -98,6 +99,12 @@ export default function FlightsAndAccommodationsPage() {
   // Address validation state — edit modal
   const [editAccAddressError, setEditAccAddressError] = useState(false);
   const [editRentalPickupError, setEditRentalPickupError] = useState(false);
+  // Date order errors — add modal
+  const [addAccDateError, setAddAccDateError] = useState(false);
+  const [addRentalDateError, setAddRentalDateError] = useState(false);
+  // Date order errors — edit modal
+  const [editAccDateError, setEditAccDateError] = useState(false);
+  const [editRentalDateError, setEditRentalDateError] = useState(false);
 
   const [entryPendingDelete, setEntryPendingDelete] = useState<UnifiedEntry | null>(null);
 
@@ -119,6 +126,12 @@ export default function FlightsAndAccommodationsPage() {
         const rentals: Rental[] = rentalsRes.ok ? await rentalsRes.json() : [];
 
         setTripName(tripData.name);
+        if (tripData.start_date && tripData.end_date) {
+          setTripDates({
+            start: new Date(tripData.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            end: new Date(tripData.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          });
+        }
         setEntries([
           ...flights.map((f) => toEntry('flight', f)),
           ...accommodations.map((a) => toEntry('accommodation', a)),
@@ -140,6 +153,8 @@ export default function FlightsAndAccommodationsPage() {
     setSubmitError('');
     setAddAccAddressError(false);
     setAddRentalPickupError(false);
+    setAddAccDateError(false);
+    setAddRentalDateError(false);
   }
 
   async function handleSubmit() {
@@ -158,12 +173,18 @@ export default function FlightsAndAccommodationsPage() {
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
         if (addAccAddressError) { setSubmitError('Please enter a valid address.'); return; }
+        if (accommodationForm.check_in && accommodationForm.check_out && new Date(accommodationForm.check_out) <= new Date(accommodationForm.check_in)) {
+          setAddAccDateError(true); return;
+        }
         url = `http://localhost:8000/api/trips/${tripId}/accommodations/`;
         body = { name: accommodationForm.name, address: accommodationForm.address, check_in: accommodationForm.check_in, check_out: accommodationForm.check_out };
         kind = 'accommodation';
       } else {
         if (!rentalForm.type.trim() || !rentalForm.pickup_date || !rentalForm.return_date) return;
         if (addRentalPickupError) { setSubmitError('Please enter a valid pickup location.'); return; }
+        if (rentalForm.pickup_date && rentalForm.return_date && new Date(rentalForm.return_date) <= new Date(rentalForm.pickup_date)) {
+          setAddRentalDateError(true); return;
+        }
         url = `http://localhost:8000/api/trips/${tripId}/rentals/`;
         body = { type: rentalForm.type, company: rentalForm.company, pickup_date: rentalForm.pickup_date, return_date: rentalForm.return_date, pickup_location: rentalForm.pickup_location };
         kind = 'rental';
@@ -176,7 +197,11 @@ export default function FlightsAndAccommodationsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setSubmitError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add entry.');
+        const raw = typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add entry.';
+        const friendly = tripDates && (raw.includes('within trip dates') || raw.includes('check_in') || raw.includes('Pickup'))
+          ? `Dates must be within the trip: ${tripDates.start} – ${tripDates.end}.`
+          : raw;
+        setSubmitError(friendly);
         return;
       }
       setEntries((prev) => [...prev, toEntry(kind, data)]);
@@ -191,6 +216,8 @@ export default function FlightsAndAccommodationsPage() {
     setEditError('');
     setEditAccAddressError(false);
     setEditRentalPickupError(false);
+    setEditAccDateError(false);
+    setEditRentalDateError(false);
   }
 
   async function confirmEdit() {
@@ -206,10 +233,16 @@ export default function FlightsAndAccommodationsPage() {
         body = { carrier: editFlightForm.carrier, flight_number: editFlightForm.flight_number, date: editFlightForm.date, departing: editFlightForm.departing };
       } else if (editingEntry.kind === 'accommodation') {
         if (editAccAddressError) { setEditError('Please enter a valid address.'); return; }
+        if (editAccommodationForm.check_in && editAccommodationForm.check_out && new Date(editAccommodationForm.check_out) <= new Date(editAccommodationForm.check_in)) {
+          setEditAccDateError(true); return;
+        }
         url = `http://localhost:8000/api/trips/${tripId}/accommodations/${editingEntry.id}/`;
         body = { name: editAccommodationForm.name, address: editAccommodationForm.address, check_in: editAccommodationForm.check_in, check_out: editAccommodationForm.check_out };
       } else {
         if (editRentalPickupError) { setEditError('Please enter a valid pickup location.'); return; }
+        if (editRentalForm.pickup_date && editRentalForm.return_date && new Date(editRentalForm.return_date) <= new Date(editRentalForm.pickup_date)) {
+          setEditRentalDateError(true); return;
+        }
         url = `http://localhost:8000/api/trips/${tripId}/rentals/${editingEntry.id}/`;
         body = { type: editRentalForm.type, company: editRentalForm.company, pickup_date: editRentalForm.pickup_date, return_date: editRentalForm.return_date, pickup_location: editRentalForm.pickup_location };
       }
@@ -221,7 +254,11 @@ export default function FlightsAndAccommodationsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setEditError(typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.');
+        const raw = typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.';
+        const friendly = tripDates && (raw.includes('within trip dates') || raw.includes('check_in') || raw.includes('Pickup'))
+          ? `Dates must be within the trip: ${tripDates.start} – ${tripDates.end}.`
+          : raw;
+        setEditError(friendly);
         return;
       }
       setEntries((prev) => prev.map((e) => e.id === editingEntry.id && e.kind === editingEntry.kind ? toEntry(editingEntry.kind, data) : e));
@@ -345,17 +382,19 @@ export default function FlightsAndAccommodationsPage() {
               {editingEntry.kind === 'accommodation' && (
                 <AccommodationFields
                   form={editAccommodationForm}
-                  onChange={(f) => { if (f.address !== editAccommodationForm.address) setEditAccAddressError(false); setEditAccommodationForm(f); }}
+                  onChange={(f) => { if (f.address !== editAccommodationForm.address) setEditAccAddressError(false); if (f.check_out !== editAccommodationForm.check_out) setEditAccDateError(false); setEditAccommodationForm(f); }}
                   addressError={editAccAddressError}
                   onAddressBlur={async () => { if (!editAccommodationForm.address.trim()) return; setEditAccAddressError(!(await validateAddress(editAccommodationForm.address))); }}
+                  dateError={editAccDateError}
                 />
               )}
               {editingEntry.kind === 'rental' && (
                 <RentalFields
                   form={editRentalForm}
-                  onChange={(f) => { if (f.pickup_location !== editRentalForm.pickup_location) setEditRentalPickupError(false); setEditRentalForm(f); }}
+                  onChange={(f) => { if (f.pickup_location !== editRentalForm.pickup_location) setEditRentalPickupError(false); if (f.return_date !== editRentalForm.return_date) setEditRentalDateError(false); setEditRentalForm(f); }}
                   pickupError={editRentalPickupError}
                   onPickupBlur={async () => { if (!editRentalForm.pickup_location.trim()) return; setEditRentalPickupError(!(await validateAddress(editRentalForm.pickup_location))); }}
+                  dateError={editRentalDateError}
                 />
               )}
             </div>
@@ -415,17 +454,19 @@ export default function FlightsAndAccommodationsPage() {
               {entryType === 'Hotels and Accommodation' && (
                 <AccommodationFields
                   form={accommodationForm}
-                  onChange={(f) => { if (f.address !== accommodationForm.address) setAddAccAddressError(false); setAccommodationForm(f); }}
+                  onChange={(f) => { if (f.address !== accommodationForm.address) setAddAccAddressError(false); if (f.check_out !== accommodationForm.check_out) setAddAccDateError(false); setAccommodationForm(f); }}
                   addressError={addAccAddressError}
                   onAddressBlur={async () => { if (!accommodationForm.address.trim()) return; setAddAccAddressError(!(await validateAddress(accommodationForm.address))); }}
+                  dateError={addAccDateError}
                 />
               )}
               {entryType === 'Car Rental' && (
                 <RentalFields
                   form={rentalForm}
-                  onChange={(f) => { if (f.pickup_location !== rentalForm.pickup_location) setAddRentalPickupError(false); setRentalForm(f); }}
+                  onChange={(f) => { if (f.pickup_location !== rentalForm.pickup_location) setAddRentalPickupError(false); if (f.return_date !== rentalForm.return_date) setAddRentalDateError(false); setRentalForm(f); }}
                   pickupError={addRentalPickupError}
                   onPickupBlur={async () => { if (!rentalForm.pickup_location.trim()) return; setAddRentalPickupError(!(await validateAddress(rentalForm.pickup_location))); }}
+                  dateError={addRentalDateError}
                 />
               )}
             </div>
@@ -476,7 +517,7 @@ function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange:
   );
 }
 
-function AccommodationFields({ form, onChange, addressError, onAddressBlur }: { form: typeof EMPTY_ACCOMMODATION; onChange: (f: typeof EMPTY_ACCOMMODATION) => void; addressError?: boolean; onAddressBlur?: () => void }) {
+function AccommodationFields({ form, onChange, addressError, onAddressBlur, dateError }: { form: typeof EMPTY_ACCOMMODATION; onChange: (f: typeof EMPTY_ACCOMMODATION) => void; addressError?: boolean; onAddressBlur?: () => void; dateError?: boolean }) {
   return (
     <>
       <Field label='Accommodation Name'>
@@ -488,14 +529,14 @@ function AccommodationFields({ form, onChange, addressError, onAddressBlur }: { 
       <Field label='Check-in'>
         <input type='datetime-local' value={form.check_in} onChange={(e) => onChange({ ...form, check_in: e.target.value })} className={inputCls} />
       </Field>
-      <Field label='Check-out'>
-        <input type='datetime-local' value={form.check_out} onChange={(e) => onChange({ ...form, check_out: e.target.value })} className={inputCls} />
+      <Field label='Check-out' error={dateError ? 'Check-out must be after check-in.' : undefined}>
+        <input type='datetime-local' value={form.check_out} onChange={(e) => onChange({ ...form, check_out: e.target.value })} className={dateError ? inputErrorCls : inputCls} />
       </Field>
     </>
   );
 }
 
-function RentalFields({ form, onChange, pickupError, onPickupBlur }: { form: typeof EMPTY_RENTAL; onChange: (f: typeof EMPTY_RENTAL) => void; pickupError?: boolean; onPickupBlur?: () => void }) {
+function RentalFields({ form, onChange, pickupError, onPickupBlur, dateError }: { form: typeof EMPTY_RENTAL; onChange: (f: typeof EMPTY_RENTAL) => void; pickupError?: boolean; onPickupBlur?: () => void; dateError?: boolean }) {
   return (
     <>
       <Field label='Vehicle Type'>
@@ -507,8 +548,8 @@ function RentalFields({ form, onChange, pickupError, onPickupBlur }: { form: typ
       <Field label='Pick-up Date & Time'>
         <input type='datetime-local' value={form.pickup_date} onChange={(e) => onChange({ ...form, pickup_date: e.target.value })} className={inputCls} />
       </Field>
-      <Field label='Return Date & Time'>
-        <input type='datetime-local' value={form.return_date} onChange={(e) => onChange({ ...form, return_date: e.target.value })} className={inputCls} />
+      <Field label='Return Date & Time' error={dateError ? 'Return date must be after pick-up date.' : undefined}>
+        <input type='datetime-local' value={form.return_date} onChange={(e) => onChange({ ...form, return_date: e.target.value })} className={dateError ? inputErrorCls : inputCls} />
       </Field>
       <Field label='Pick-up Location' error={pickupError ? 'Location not found. Try a more specific search.' : undefined}>
         <input type='text' value={form.pickup_location} onChange={(e) => onChange({ ...form, pickup_location: e.target.value })} onBlur={onPickupBlur} placeholder='Enter pick-up location' className={pickupError ? inputErrorCls : inputCls} />

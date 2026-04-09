@@ -129,6 +129,11 @@ export default function HomePage() {
             setCountdownError("Please select a trip, enter a title, and choose a date");
             return;
         }
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        if (new Date(newCountdownDate) < today) {
+            setCountdownError("Countdown date must be in the future.");
+            return;
+        }
 
         try {
             const res = await fetch(`${apiBase}/trips/countdowns/`, {
