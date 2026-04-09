@@ -15,7 +15,7 @@ class TripSerializer(serializers.ModelSerializer):
         if start_date and start_date.date() < (timezone.now().date() - timedelta(days=1)):
             raise serializers.ValidationError("start_date cannot be in the past.")
 
-        if start_date and end_date and end_date <= start_date:
+        if start_date and end_date and end_date < start_date:
             raise serializers.ValidationError("end_date must be after start_date.")
 
         if end_date and end_date.date() < (timezone.now().date() - timedelta(days=1)):

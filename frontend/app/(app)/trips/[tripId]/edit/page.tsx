@@ -99,7 +99,7 @@ export default function EditTripPage() {
 
   const handleSubmit = async () => {
     if (locationInvalid) return;
-    const endBeforeErr = !!form.start_date && !!form.end_date && new Date(form.end_date) < new Date(form.start_date);
+    const endBeforeErr = !!form.start_date && !!form.end_date && form.end_date < form.start_date;
     setEndBeforeStartError(endBeforeErr);
     if (endBeforeErr) return;
     setSubmitError('');
@@ -218,7 +218,7 @@ export default function EditTripPage() {
             value={form.end_date}
             onChange={(e) => { setForm({ ...form, end_date: e.target.value }); setEndBeforeStartError(false); }}
             onBlur={() => {
-              if (form.end_date && form.start_date) setEndBeforeStartError(new Date(form.end_date) < new Date(form.start_date));
+              if (form.end_date && form.start_date) setEndBeforeStartError(form.end_date < form.start_date);
             }}
             className={endBeforeStartError ? 'w-full rounded-xl border border-red-500 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-200' : inputClass}
           />

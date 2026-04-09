@@ -147,8 +147,7 @@ export default function CreateTripPage() {
     const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
     const startPastErr = !!startDate && startDate < todayStr;
     const endErr = !endDate;
-    const endBeforeErr =
-      !!startDate && !!endDate && new Date(endDate) < new Date(startDate);
+    const endBeforeErr = !!startDate && !!endDate && endDate < startDate;
     setTripNameError(nameErr);
     setLocationError(locErr);
     setStartDateError(startErr);
@@ -384,7 +383,7 @@ export default function CreateTripPage() {
                 setEndDateError(!endDate);
                 if (endDate && startDate)
                   setEndBeforeStartError(
-                    new Date(endDate) < new Date(startDate),
+                    endDate < startDate,
                   );
               }}
               className={
