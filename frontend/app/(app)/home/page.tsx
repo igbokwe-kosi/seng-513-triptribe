@@ -27,31 +27,31 @@ type PendingRequestApiResponse = {
  **/
 
 type Trip = {
-    id: number; // trip id
-    title: string; // trip name
-    start_date: string;
-    end_date: string;
+  id: number; // trip id
+  title: string; // trip name
+  start_date: string;
+  end_date: string;
 
-    // pic for trip card
-    image_url: string;
+  // pic for trip card
+  image_url: string;
 };
 
 type Countdown = {
-    id: number;
-    title: string;
-    target_date: string;
-    description?: string;
+  id: number;
+  title: string;
+  target_date: string;
+  description?: string;
 };
 
 type Poll = {
-    id: number;
-    question: string;
-    trip_id: number;
+  id: number;
+  question: string;
+  trip_id: number;
 };
 
 type DashboardPoll = Poll & {
-    tripTitle: string;
-    name: string;
+  tripTitle: string;
+  name: string;
 };
 
 const dashboardSections: DashboardSection[] = [
@@ -75,192 +75,229 @@ const dashboardSections: DashboardSection[] = [
   },
 ];
 
-
 export default function HomePage() {
+  // const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
 
-    // const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
+  const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
 
-    const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
+  const apiBase = 'http://localhost:8000/api';
 
-    const apiBase = 'http://localhost:8000/api';
+  const [trips, setTrips] = useState<Trip[]>([]);
 
-    const[trips, setTrips] = useState<Trip[]>([]);
+  const [countdowns, setCountdowns] = useState<Countdown[]>([]);
 
-    const [countdowns, setCountdowns] = useState<Countdown[]>([]);
+  const [polls, setPolls] = useState<Poll[]>([]);
 
-    const[polls, setPolls] = useState<Poll[]>([]);
+  const router = useRouter();
 
-    const router = useRouter();
+  const [showCountdownForm, setShowCountdownForm] = useState(false);
+  const [newCountdownTitle, setNewCountdownTitle] = useState('');
+  const [newCountdownDate, setNewCountdownDate] = useState('');
+  const [countdownError, setCountdownError] = useState('');
 
-    const [showCountdownForm, setShowCountdownForm] = useState(false);
-    const [newCountdownTitle, setNewCountdownTitle] = useState("");
-    const [newCountdownDate, setNewCountdownDate] = useState("");
-    const [countdownError, setCountdownError] = useState("");
+  const [selectedTripId, setSelectedTripId] = useState<string>('');
 
-    const [selectedTripId, setSelectedTripId] = useState<string>("");
+  // helper function to get the countdown days
+  const getDaysLeft = (targetDate: string) => {
+    const now = new Date();
+    const end = new Date(targetDate);
+    const diffTime = end.getTime() - now.getTime();
+    // convert to days
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    // helper function to get the countdown days
-    const getDaysLeft = (targetDate: string) => {
-        const now = new Date();
-        const end = new Date(targetDate);
-        const diffTime = end.getTime() - now.getTime();
-        // convert to days
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // ensure no negative days
+    return diffDays > 0 ? diffDays : 0;
+  };
 
-        // ensure no negative days
-        return diffDays > 0 ? diffDays : 0;
-    };
+  const handleCreateCountdown = async () => {
+    if (!newCountdownTitle || !newCountdownDate || !selectedTripId) {
+      setCountdownError(
+        'Please select a trip, enter a title, and choose a date',
+      );
+      return;
+    }
 
-    const handleCreateCountdown = async () => {
-        if (!newCountdownTitle || !newCountdownDate || !selectedTripId) {
-            setCountdownError("Please select a trip, enter a title, and choose a date");
-            return;
-        }
+    try {
+      const res = await fetch(`${apiBase}/trips/countdowns/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+        body: JSON.stringify({
+          title: newCountdownTitle,
+          target_date: new Date(newCountdownDate).toISOString(),
+          // description: "",
+          trip: selectedTripId,
+        }),
+      });
 
-        try {
-            const res = await fetch(`${apiBase}/trips/countdowns/`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
-                },
-                body: JSON.stringify({
-                    title: newCountdownTitle,
-                    target_date: new Date(newCountdownDate).toISOString(),
-                    // description: "",
-                    trip: selectedTripId,
-                }),
+      const text = await res.text();
+      console.log('Countdown response:', res.status, text);
+
+      if (!res.ok) throw new Error(`Failed to create countdown: ${text}`);
+
+      await loadDashboard(); // refresh dashboard
+
+      setNewCountdownTitle('');
+      setNewCountdownDate('');
+      setSelectedTripId('');
+      setShowCountdownForm(false);
+      setCountdownError('');
+    } catch (err: any) {
+      console.error(err);
+      setCountdownError(err.message || 'Error creating countdown');
+    }
+  };
+
+  const handleDeleteCountdown = async (id: number) => {
+    try {
+      const res = await fetch(
+        `http://localhost:8000/api/trips/countdowns/${id}/`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        },
+      );
+      if (!res.ok) {
+        alert('Failed to delete countdown.');
+        return;
+      }
+      setCountdowns((prev) => prev.filter((c) => c.id !== id));
+    } catch {
+      alert('Error deleting countdown.');
+    }
+  };
+
+  const handleActionClick = (sectionTitle: string) => {
+    switch (sectionTitle) {
+      case 'Upcoming Trips':
+        router.push('/trips/create');
+        break;
+      case 'Countdowns':
+        setShowCountdownForm(!showCountdownForm);
+        break;
+      case 'Friend Request':
+        router.push('/friends');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const loadDashboard = async () => {
+    try {
+      // Fetch dashboard data
+      const dashboardRes = await fetch(`${apiBase}/dashboard/`, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      });
+
+      const dashboardData = await dashboardRes.json();
+      console.log('Dashboard raw data:', dashboardData);
+
+      // Fetch full trip details data
+      const trips = await Promise.all(
+        (dashboardData.upcoming_trips ?? []).map(
+          async (tripSummary: { id: any }) => {
+            const tripRes = await fetch(`${apiBase}/trips/${tripSummary.id}/`, {
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+              },
             });
+            const trip = await tripRes.json();
+            console.log('Trip fetched:', trip);
 
-            const text = await res.text();
-            console.log("Countdown response:", res.status, text);
+            // Use the image if exists
+            // if not then null
+            let imageUrl =
+              trip.image ??
+              trip.image_url ??
+              trip.cover_image ??
+              trip.photo ??
+              null;
 
-            if (!res.ok) throw new Error(`Failed to create countdown: ${text}`);
+            if (imageUrl && imageUrl.startsWith('/')) {
+              imageUrl = `${apiBase}${imageUrl}`;
+            }
 
-            await loadDashboard(); // refresh dashboard
+            return {
+              id: trip.id,
+              title: trip.title ?? trip.name ?? 'Untitled Trip',
+              start_date: trip.start_date,
+              end_date: trip.end_date,
+              image_url: imageUrl,
+            };
+          },
+        ),
+      );
 
-            setNewCountdownTitle("");
-            setNewCountdownDate("");
-            setSelectedTripId("");
-            setShowCountdownForm(false);
-            setCountdownError("");
-        } catch (err: any) {
-            console.error(err);
-            setCountdownError(err.message || "Error creating countdown");
-        }
-    };
+      // console.log("Trips after enrichment:", trips);
 
-    const handleActionClick = (sectionTitle: string) => {
-        switch(sectionTitle) {
-            case 'Upcoming Trips':
-                router.push('/trips/create');
-                break;
-            case 'Countdowns':
-                setShowCountdownForm(!showCountdownForm);
-                break;
-            case 'Friend Request':
-                router.push('/friends');
-                break;
-            default:
-                break;
-        }
-    };
+      // Map trip ID to the title for polls
+      const tripTitleMap = Object.fromEntries(
+        trips.map((t) => [t.id, t.title]),
+      );
 
-    const loadDashboard = async () => {
-        try {
-            // Fetch dashboard data
-            const dashboardRes = await fetch(`${apiBase}/dashboard/`, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-                },
-            });
+      // Countdowns
+      const countdowns = (dashboardData.countdowns ?? []).map(
+        (c: { id: any; title: any; target_date: any }) => ({
+          id: c.id,
+          title: c.title,
+          target_date: c.target_date,
+        }),
+      );
 
-            const dashboardData = await dashboardRes.json();
-            console.log("Dashboard raw data:", dashboardData);
+      // Polls with trip title
+      const polls: DashboardPoll[] = (dashboardData.unanswered_polls ?? []).map(
+        (poll: {
+          trip_id: any;
+          trip: any;
+          id: any;
+          question: any;
+          name: any;
+        }) => {
+          const tripTitle =
+            tripTitleMap[poll.trip_id ?? poll.trip] ?? 'Unknown Trip';
+          return {
+            id: poll.id,
+            trip_id: poll.trip_id ?? poll.trip,
+            question: poll.question,
+            tripTitle,
+            name: poll.name,
+          };
+        },
+      );
 
-            // Fetch full trip details data
-            const trips = await Promise.all(
-                (dashboardData.upcoming_trips ?? []).map(async (tripSummary: { id: any; }) => {
-                    const tripRes = await fetch(`${apiBase}/trips/${tripSummary.id}/`, {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-                        },
-                    });
-                    const trip = await tripRes.json();
-                    console.log("Trip fetched:", trip);
+      // Friend requests
+      // use from_name fallback to from_username
+      const friendRequests = (dashboardData.friend_requests ?? []).map(
+        (f: { id: any; from_name: string; from_username: any }) => ({
+          id: f.id,
+          name: f.from_name?.trim() || f.from_username,
+          username: f.from_username,
+        }),
+      );
 
-                    // Use the image if exists
-                    // if not then null
-                    let imageUrl =
-                        trip.image ??
-                        trip.image_url ??
-                        trip.cover_image ??
-                        trip.photo ??
-                        null;
+      // Update state
+      setTrips(trips);
+      setCountdowns(countdowns);
+      setPolls(polls);
+      setFriendRequests(friendRequests);
+    } catch (err) {
+      console.error('Failed to load dashboard:', err);
+    }
+  };
 
-                    if (imageUrl && imageUrl.startsWith("/")) {
-                        imageUrl = `${apiBase}${imageUrl}`;
-                    }
+  // FAKE DATA TO TEST
 
-                    return {
-                        id: trip.id,
-                        title: trip.title ?? trip.name ?? "Untitled Trip",
-                        start_date: trip.start_date,
-                        end_date: trip.end_date,
-                        image_url: imageUrl,
-                    };
-                })
-            );
-
-            // console.log("Trips after enrichment:", trips);
-
-            // Map trip ID to the title for polls
-            const tripTitleMap = Object.fromEntries(trips.map(t => [t.id, t.title]));
-
-            // Countdowns
-            const countdowns = (dashboardData.countdowns ?? []).map((c: { id: any; title: any; target_date: any; }) => ({
-                id: c.id,
-                title: c.title,
-                target_date: c.target_date,
-            }));
-
-            // Polls with trip title
-            const polls: DashboardPoll[] = (dashboardData.unanswered_polls ?? []).map((poll: { trip_id: any; trip: any; id: any; question: any; name: any; }) => {
-                const tripTitle = tripTitleMap[poll.trip_id ?? poll.trip] ?? "Unknown Trip";
-                return {
-                    id: poll.id,
-                    trip_id: poll.trip_id ?? poll.trip,
-                    question: poll.question,
-                    tripTitle,
-                    name: poll.name,
-                };
-            });
-
-            // Friend requests
-            // use from_name fallback to from_username
-            const friendRequests = (dashboardData.friend_requests ?? []).map((f: { id: any; from_name: string; from_username: any; }) => ({
-                id: f.id,
-                name: f.from_name?.trim() || f.from_username,
-                username: f.from_username,
-            }));
-
-            // Update state
-            setTrips(trips);
-            setCountdowns(countdowns);
-            setPolls(polls);
-            setFriendRequests(friendRequests);
-
-        } catch (err) {
-            console.error("Failed to load dashboard:", err);
-        }
-    };
-
-
-    // FAKE DATA TO TEST
-
-        /**
+  /**
 
     const loadDashboard = async () => {
             // Mock data for testing
@@ -307,218 +344,273 @@ export default function HomePage() {
         };
         **/
 
-    useEffect(() => {
-        (async () => {
-            await loadDashboard();
-        })();
-        }, []);
+  useEffect(() => {
+    (async () => {
+      await loadDashboard();
+    })();
+  }, []);
 
-    return (
-      <>
-          <title>Dashboard | TripTribe</title>
+  return (
+    <>
+      <title>Dashboard | TripTribe</title>
 
-            <section className="mx-auto w-full max-w-400 pb-16">
+      <section className='mx-auto w-full max-w-400 pb-16'>
+        <h1 className='font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]'>
+          Dashboard
+        </h1>
 
-                <h1 className="font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]">
-                    Dashboard
-                </h1>
+        <div className='mt-10 rounded-3xl border border-slate-200 bg-[#e8f2f4] p-4 sm:p-5 shadow-2xl'>
+          <div className='space-y-4'>
+            {dashboardSections.map((section) => (
+              <article
+                key={section.title}
+                className='rounded-2xl bg-[#f6f6f6] p-3 sm:p-4'
+              >
+                <h2 className='text-sm sm:text-base font-semibold text-slate-900 tracking-wide '>
+                  {section.title}
+                </h2>
 
-                <div className="mt-10 rounded-3xl border border-slate-200 bg-[#e8f2f4] p-4 sm:p-5 shadow-2xl">
-
-                    <div className="space-y-4">
-
-                        {dashboardSections.map((section) => (
-                            <article
-                                key={section.title}
-                                className="rounded-2xl bg-[#f6f6f6] p-3 sm:p-4"
+                <div className='mt-3 flex flex-col gap-2 sm:flex-row sm:items-center'>
+                  <div className='w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500'>
+                    {section.title === 'Upcoming Trips' ? (
+                      trips.length === 0 ? (
+                        'You do not have any upcoming trips.'
+                      ) : (
+                        <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+                          {trips.map((trip) => (
+                            <div
+                              key={trip.id}
+                              // MAKING CARD CLICKABLE
+                              className='rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden cursor-pointer hover:shadow-2xl transition'
+                              onClick={() => router.push(`/trips/${trip.id}`)}
                             >
-                                <h2 className="text-sm sm:text-base font-semibold text-slate-900 tracking-wide ">
-                                    {section.title}
-                                </h2>
-
-                                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                                    <div className="w-full rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2.5 text-sm text-slate-500">
-                                        {section.title === 'Upcoming Trips' ? (
-                                            trips.length === 0 ? (
-                                                'You do not have any upcoming trips.'
-                                            ) : (
-                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                                    {trips.map((trip) => (
-                                                        <div
-                                                            key={trip.id}
-                                                            // MAKING CARD CLICKABLE
-                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden cursor-pointer hover:shadow-2xl transition"
-                                                            onClick={() => router.push(`/trips/${trip.id}`)}
-                                                        >
-                                                            {trip.image_url ? (
-                                                                <img
-                                                                    src={trip.image_url}
-                                                                    alt={trip.title}
-                                                                    className="w-full h-40 object-cover"
-                                                                />
-                                                            ) : (
-                                                                <div
-                                                                    className="w-full h-40"
-                                                                    // color if no pic
-                                                                    style={{ backgroundColor: '#00c8b3' }}
-                                                                />
-                                                            )}
-                                                            <div className="p-3">
-                                                                <h3 className="text-sm font-semibold text-slate-900">{trip.title}</h3>
-                                                                <p className="text-xs text-slate-500">
-                                                                    {new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} -{' '}
-                                                                    {new Date(trip.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )
-                                        ) : section.title === 'Countdowns' ? (
-                                            <div className="flex flex-col gap-2">
-                                                {countdowns.length === 0 ? (
-                                                    'You do not have any countdowns.'
-                                                ) : (
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                        {countdowns.map((cd) => (
-                                                            <div
-                                                                key={cd.id}
-                                                                className="rounded-xl border border-slate-200 bg-white shadow-lg p-3"
-                                                            >
-                                                                <h3 className="text-sm font-semibold text-slate-900">{cd.title}</h3>
-                                                                <p className="text-xs text-slate-500">
-                                                                    {getDaysLeft(cd.target_date)} days left
-                                                                </p>
-                                                                {cd.description && (
-                                                                    <p className="text-xs text-slate-400">{cd.description}</p>
-                                                                )}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-
-                                                {/* Inline Countdown Form */}
-                                                {showCountdownForm && (
-                                                    <div className="mt-3 p-3 border rounded bg-white shadow-sm flex flex-col gap-2">
-                                                        {/* Select Trip */}
-                                                        <select
-                                                            value={selectedTripId}
-                                                            onChange={(e) => setSelectedTripId(e.target.value)}
-                                                            className="w-full px-2 py-1 border rounded text-sm"
-                                                        >
-                                                            <option value="">Select Trip</option>
-                                                            {trips.map((trip) => (
-                                                                <option key={trip.id} value={trip.id.toString()}>
-                                                                    {trip.title}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-
-                                                        {/* Countdown Title */}
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Countdown Title"
-                                                            value={newCountdownTitle}
-                                                            onChange={(e) => setNewCountdownTitle(e.target.value)}
-                                                            className="w-full px-2 py-1 border rounded text-sm"
-                                                        />
-
-                                                        {/* Countdown Date */}
-                                                        <input
-                                                            type="date"
-                                                            value={newCountdownDate}
-                                                            onChange={(e) => setNewCountdownDate(e.target.value)}
-                                                            className="w-full px-2 py-1 border rounded text-sm"
-                                                        />
-
-                                                        {/* Submit Button */}
-                                                        <button
-                                                            type="button"
-                                                            className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
-                                                            onClick={handleCreateCountdown}
-                                                        >
-                                                            Create Countdown
-                                                        </button>
-
-                                                        {/* Error Message */}
-                                                        {countdownError && (
-                                                            <p className="text-red-600 text-xs">{countdownError}</p>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                        ) : section.title === 'Unanswered Polls' ? (
-                                            polls.length === 0 ? (
-                                                'You do not have any unanswered polls.'
-                                            ) : (
-                                                <ul className="space-y-2">
-                                                    {polls.map((poll) => (
-                                                        <li
-                                                            key={poll.id}
-                                                            className="rounded-xl border border-slate-200 bg-white shadow-sm p-3 flex justify-between items-center"
-                                                        >
-                                                              <span className="text-sm text-slate-900">
-                                                              <strong>{(poll as Poll & { tripTitle: string; name: string }).tripTitle}</strong> - {(poll as Poll & { tripTitle: string; name: string }).name}
-                                                            </span>
-                                                            <button
-                                                                type="button"
-                                                                className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
-                                                                onClick={() => router.push(`/trips/${poll.trip_id}/polling`)}
-                                                            >
-                                                                Vote
-                                                            </button>
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            )
-                                        ) : section.title === 'Friend Request' ? (
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                                {/* Friend request list or message */}
-                                                <div className="w-full">
-                                                    {friendRequests.length === 0 ? (
-                                                        'You do not have any requests.'
-                                                    ) : (
-                                                        <ul className="space-y-1">
-                                                            {friendRequests.map((req) => (
-                                                                <li key={req.id} className="truncate">
-                                                                    @{req.username}
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    )}
-                                                </div>
-
-                                                {/* button to go to friends page */}
-                                                <button
-                                                    type="button"
-                                                    className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
-                                                    onClick={() => handleActionClick(section.title)}
-                                                >
-                                                    View Requests
-                                                </button>
-                                            </div>
-                                        ) : null}
-
-                                    </div>
-
-                                    {section.actionLabel && (
-                                        <button
-                                            type="button"
-                                            className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
-                                            onClick={() => handleActionClick(section.title)}
-                                        >
-                                            {section.actionLabel}
-                                        </button>
-                                    )}
-
+                              {trip.image_url ? (
+                                <img
+                                  src={trip.image_url}
+                                  alt={trip.title}
+                                  className='w-full h-40 object-cover'
+                                />
+                              ) : (
+                                <div
+                                  className='w-full h-40'
+                                  // color if no pic
+                                  style={{ backgroundColor: '#00c8b3' }}
+                                />
+                              )}
+                              <div className='p-3'>
+                                <h3 className='text-sm font-semibold text-slate-900'>
+                                  {trip.title}
+                                </h3>
+                                <p className='text-xs text-slate-500'>
+                                  {new Date(trip.start_date).toLocaleDateString(
+                                    'en-US',
+                                    {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      year: 'numeric',
+                                    },
+                                  )}{' '}
+                                  -{' '}
+                                  {new Date(trip.end_date).toLocaleDateString(
+                                    'en-US',
+                                    {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      year: 'numeric',
+                                    },
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    ) : section.title === 'Countdowns' ? (
+                      <div className='flex flex-col gap-2'>
+                        {countdowns.length === 0 ? (
+                          'You do not have any countdowns.'
+                        ) : (
+                          <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                            {countdowns.map((cd) => (
+                              <div
+                                key={cd.id}
+                                className='flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm'
+                              >
+                                <div className='min-w-0 flex-1'>
+                                  <h3 className='truncate text-sm font-semibold text-slate-900'>
+                                    {cd.title}
+                                  </h3>
+                                  <p className='mt-1 text-xs text-slate-500'>
+                                    {getDaysLeft(cd.target_date)} days left
+                                  </p>
+                                  {cd.description && (
+                                    <p className='mt-1 wrap-break-words text-xs text-slate-400'>
+                                      {cd.description}
+                                    </p>
+                                  )}
                                 </div>
-                            </article>
+                                <button
+                                  type='button'
+                                  onClick={() => handleDeleteCountdown(cd.id)}
+                                  aria-label={`Delete countdown ${cd.title}`}
+                                  className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2'
+                                >
+                                  <span aria-hidden='true'>✕</span>
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
 
-                        ))}
-                    </div>
+                        {/* Inline Countdown Form */}
+                        {showCountdownForm && (
+                          <div className='mt-3 p-3 border rounded bg-white shadow-sm flex flex-col gap-2'>
+                            {/* Select Trip */}
+                            <select
+                              value={selectedTripId}
+                              onChange={(e) =>
+                                setSelectedTripId(e.target.value)
+                              }
+                              className='w-full px-2 py-1 border rounded text-sm'
+                            >
+                              <option value=''>Select Trip</option>
+                              {trips.map((trip) => (
+                                <option
+                                  key={trip.id}
+                                  value={trip.id.toString()}
+                                >
+                                  {trip.title}
+                                </option>
+                              ))}
+                            </select>
+
+                            {/* Countdown Title */}
+                            <input
+                              type='text'
+                              placeholder='Countdown Title'
+                              value={newCountdownTitle}
+                              onChange={(e) =>
+                                setNewCountdownTitle(e.target.value)
+                              }
+                              className='w-full px-2 py-1 border rounded text-sm'
+                            />
+
+                            {/* Countdown Date */}
+                            <input
+                              type='date'
+                              value={newCountdownDate}
+                              onChange={(e) =>
+                                setNewCountdownDate(e.target.value)
+                              }
+                              className='w-full px-2 py-1 border rounded text-sm'
+                            />
+
+                            {/* Submit Button */}
+                            <button
+                              type='button'
+                              className='shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                              onClick={handleCreateCountdown}
+                            >
+                              Create Countdown
+                            </button>
+
+                            {/* Error Message */}
+                            {countdownError && (
+                              <p className='text-red-600 text-xs'>
+                                {countdownError}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : section.title === 'Unanswered Polls' ? (
+                      polls.length === 0 ? (
+                        'You do not have any unanswered polls.'
+                      ) : (
+                        <ul className='space-y-2'>
+                          {polls.map((poll) => (
+                            <li
+                              key={poll.id}
+                              className='rounded-xl border border-slate-200 bg-white shadow-sm p-3 flex justify-between items-center'
+                            >
+                              <span className='text-sm text-slate-900'>
+                                <strong>
+                                  {
+                                    (
+                                      poll as Poll & {
+                                        tripTitle: string;
+                                        name: string;
+                                      }
+                                    ).tripTitle
+                                  }
+                                </strong>{' '}
+                                -{' '}
+                                {
+                                  (
+                                    poll as Poll & {
+                                      tripTitle: string;
+                                      name: string;
+                                    }
+                                  ).name
+                                }
+                              </span>
+                              <button
+                                type='button'
+                                className='shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                                onClick={() =>
+                                  router.push(`/trips/${poll.trip_id}/polling`)
+                                }
+                              >
+                                Vote
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    ) : section.title === 'Friend Request' ? (
+                      <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2'>
+                        {/* Friend request list or message */}
+                        <div className='w-full'>
+                          {friendRequests.length === 0 ? (
+                            'You do not have any requests.'
+                          ) : (
+                            <ul className='space-y-1'>
+                              {friendRequests.map((req) => (
+                                <li key={req.id} className='truncate'>
+                                  @{req.username}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+
+                        {/* button to go to friends page */}
+                        <button
+                          type='button'
+                          className='shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                          onClick={() => handleActionClick(section.title)}
+                        >
+                          View Requests
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {section.actionLabel && (
+                    <button
+                      type='button'
+                      className='shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                      onClick={() => handleActionClick(section.title)}
+                    >
+                      {section.actionLabel}
+                    </button>
+                  )}
                 </div>
-            </section>
-        </>
-    );
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
