@@ -51,7 +51,9 @@ export default function CreateTripPage() {
   const [locationInvalid, setLocationInvalid] = useState(false);
   const [locationValidating, setLocationValidating] = useState(false);
   const [startDateError, setStartDateError] = useState(false);
+  const [startDatePastError, setStartDatePastError] = useState(false);
   const [endDateError, setEndDateError] = useState(false);
+  const [endBeforeStartError, setEndBeforeStartError] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoLoadError, setPhotoLoadError] = useState(false);
@@ -133,12 +135,17 @@ export default function CreateTripPage() {
     const nameErr = !tripName.trim();
     const locErr = !location.trim();
     const startErr = !startDate;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const startPastErr = !!startDate && new Date(startDate) < today;
     const endErr = !endDate;
+    const endBeforeErr = !!startDate && !!endDate && new Date(endDate) < new Date(startDate);
     setTripNameError(nameErr);
     setLocationError(locErr);
     setStartDateError(startErr);
+    setStartDatePastError(startPastErr);
     setEndDateError(endErr);
-    if (nameErr || locErr || startErr || endErr) return;
+    setEndBeforeStartError(endBeforeErr);
+    if (nameErr || locErr || startErr || startPastErr || endErr || endBeforeErr) return;
 
     setSubmitting(true);
     setSubmitError('');
@@ -280,15 +287,22 @@ export default function CreateTripPage() {
             <input
               type='date'
               value={startDate}
-              onChange={(e) => { setStartDate(e.target.value); if (startDateError) setStartDateError(false); }}
-              onBlur={() => setStartDateError(!startDate)}
-              className={startDateError ? inputErrorClass : inputClass}
+              onChange={(e) => { setStartDate(e.target.value); setStartDateError(false); setStartDatePastError(false); setEndBeforeStartError(false); }}
+              onBlur={() => {
+                setStartDateError(!startDate);
+                if (startDate) {
+                  const today = new Date(); today.setHours(0, 0, 0, 0);
+                  setStartDatePastError(new Date(startDate) < today);
+                }
+              }}
+              className={startDateError || startDatePastError ? inputErrorClass : inputClass}
             />
-            {startDateError && (
+            {(startDateError || startDatePastError) && (
               <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
             )}
           </div>
-          {startDateError && <p className='mt-1 text-xs text-red-500'>Error please enter a start date</p>}
+          {startDateError && <p className='mt-1 text-xs text-red-500'>Please enter a start date.</p>}
+          {startDatePastError && <p className='mt-1 text-xs text-red-500'>Start date cannot be in the past.</p>}
         </div>
 
         <div>
@@ -297,15 +311,19 @@ export default function CreateTripPage() {
             <input
               type='date'
               value={endDate}
-              onChange={(e) => { setEndDate(e.target.value); if (endDateError) setEndDateError(false); }}
-              onBlur={() => setEndDateError(!endDate)}
-              className={endDateError ? inputErrorClass : inputClass}
+              onChange={(e) => { setEndDate(e.target.value); setEndDateError(false); setEndBeforeStartError(false); }}
+              onBlur={() => {
+                setEndDateError(!endDate);
+                if (endDate && startDate) setEndBeforeStartError(new Date(endDate) < new Date(startDate));
+              }}
+              className={endDateError || endBeforeStartError ? inputErrorClass : inputClass}
             />
-            {endDateError && (
+            {(endDateError || endBeforeStartError) && (
               <span className='absolute right-3 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold'>!</span>
             )}
           </div>
-          {endDateError && <p className='mt-1 text-xs text-red-500'>Error please enter an end date</p>}
+          {endDateError && <p className='mt-1 text-xs text-red-500'>Please enter an end date.</p>}
+          {endBeforeStartError && <p className='mt-1 text-xs text-red-500'>End date must be after the start date.</p>}
         </div>
 
         <div>
