@@ -150,6 +150,26 @@ export default function HomePage() {
         }
     };
 
+    
+    const handleDeleteCountdown = async (id: number) => {
+        try {
+            const res = await fetch(`http://localhost:8000/api/trips/countdowns/${id}/`, {
+                method: "DELETE",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
+                },
+                });
+                if (!res.ok) {
+                    alert("Failed to delete countdown.");
+                    return;
+                }
+                setCountdowns((prev) => prev.filter((c) => c.id !==id));
+        } catch {
+            alert("Error deleting countdown.");
+        }
+    };
+
     const handleActionClick = (sectionTitle: string) => {
         switch(sectionTitle) {
             case 'Upcoming Trips':
@@ -392,6 +412,9 @@ export default function HomePage() {
                                                                 {cd.description && (
                                                                     <p className="text-xs text-slate-400">{cd.description}</p>
                                                                 )}
+                                                                <button onClick={() => handleDeleteCountdown(cd.id)} className="relative rounded-xl border border-slate-200 bg-white shadow-lg p-3">
+                                                                    ✕
+                                                                </button>
                                                             </div>
                                                         ))}
                                                     </div>
