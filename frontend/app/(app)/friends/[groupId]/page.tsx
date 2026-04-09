@@ -170,104 +170,128 @@ export default function EditGroupPage() {
         <h1 className="text-3xl font-bold">{isLeader ? 'Edit Group' : 'View Group'}</h1>
       </div>
 
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Group Name</label>
-          {isLeader ? (
-            <input
-              type="text"
-              value={groupName}
-              onChange={(e) => setGroupName(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-            />
-          ) : (
-            <p className="text-sm text-slate-800 px-3 py-2 bg-slate-50 rounded-md border border-slate-200">{groupName}</p>
-          )}
-        </div>
+      <div className="flex flex-col lg:flex-row gap-6">
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-          {isLeader ? (
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-              rows={3}
-            />
-          ) : (
-            <p className="text-sm text-slate-800 px-3 py-2 bg-slate-50 rounded-md border border-slate-200 min-h-16">
-              {description || 'No description'}
-            </p>
-          )}
-        </div>
+        <div className="flex-1 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Group Name</label>
+            {isLeader ? (
+              <input
+                type="text"
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              />
+            ) : (
+              <p className="text-sm text-slate-800 px-3 py-2 bg-slate-50 rounded-md border border-slate-200">{groupName}</p>
+            )}
+          </div>
 
-        {isLeader && (
-          <>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Add Member by Username</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newMemberUsername}
-                  onChange={(e) => setNewMemberUsername(e.target.value)}
-                  placeholder="Enter username"
-                  className="flex-1 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddMember}
-                  className="rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-[#33d3c2]"
-                >
-                  Add
-                </button>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            {isLeader ? (
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                rows={3}
+              />
+            ) : (
+              <p className="text-sm text-slate-800 px-3 py-2 bg-slate-50 rounded-md border border-slate-200 min-h-16">
+                {description || 'No description'}
+              </p>
+            )}
+          </div>
+
+          {isLeader && (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Add Member by Username</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newMemberUsername}
+                    onChange={(e) => setNewMemberUsername(e.target.value)}
+                    placeholder="Enter username"
+                    className="flex-1 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddMember}
+                    className="rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-[#33d3c2]"
+                  >
+                    Add
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Remove Member</label>
-              <div className="flex gap-2">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Remove Member</label>
+                <div className="flex gap-2">
+                  <select
+                    value={removeMemberId ?? ''}
+                    onChange={(e) => setRemoveMemberId(Number(e.target.value))}
+                    className="flex-1 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm"
+                  >
+                    <option value="">Select a member</option>
+                    {members.filter(m => m.id !== group.leader.id).map((m) => (
+                      <option key={m.id} value={m.id}>{m.name || m.username}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleRemoveMember}
+                    className="rounded-lg bg-red-400 px-4 py-2 text-xs font-semibold text-white hover:bg-red-500"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Transfer Leadership</label>
                 <select
-                  value={removeMemberId ?? ''}
-                  onChange={(e) => setRemoveMemberId(Number(e.target.value))}
-                  className="flex-1 rounded-xl border border-slate-200 bg-[#f8f8f8] px-3 py-2 text-sm"
+                  value={leaderId ?? ''}
+                  onChange={(e) => setLeaderId(Number(e.target.value))}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                 >
-                  <option value="">Select a member</option>
-                  {members.filter(m => m.id !== group.leader.id).map((m) => (
+                  {members.map((m) => (
                     <option key={m.id} value={m.id}>{m.name || m.username}</option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  onClick={handleRemoveMember}
-                  className="rounded-lg bg-red-400 px-4 py-2 text-xs font-semibold text-white hover:bg-red-500"
-                >
-                  Remove
-                </button>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Transfer Leadership</label>
-              <select
-                value={leaderId ?? ''}
-                onChange={(e) => setLeaderId(Number(e.target.value))}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              <button
+                type="button"
+                onClick={handleSaveChanges}
+                className="w-full rounded-md bg-blue-600 text-white py-2 text-sm font-semibold hover:bg-blue-700 transition"
               >
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name || m.username}</option>
-                ))}
-              </select>
-            </div>
+                Save Changes
+              </button>
+            </>
+          )}
+        </div>
 
-            <button
-              type="button"
-              onClick={handleSaveChanges}
-              className="w-full rounded-md bg-blue-600 text-white py-2 text-sm font-semibold hover:bg-blue-700 transition"
-            >
-              Save Changes
-            </button>
-          </>
-        )}
+        <div className="lg:w-64">
+          <h2 className="text-sm font-medium text-gray-700 mb-2">Members ({members.length})</h2>
+          <div className="space-y-2">
+            {members.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+              >
+                <div>
+                  <p className="font-medium text-slate-800">{m.name || m.username}</p>
+                  <p className="text-xs text-slate-500">@{m.username}</p>
+                </div>
+                {m.id === group.leader.id && (
+                  <span className="text-xs bg-[#00c8b3] text-white px-2 py-0.5 rounded-full">Leader</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
       </div>
     </section>
   );
