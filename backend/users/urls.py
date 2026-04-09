@@ -13,7 +13,7 @@ urlpatterns = [
     path("auth/profile/update/", update_profile),
     path("auth/change-password/", change_password),
     path("auth/delete-account/", delete_account),
-    path("auth/forgot-password/", forgot_password)
+    path("auth/forgot-password/", forgot_password),
     path("users/search/", search_users),
     path("users/friends/", list_friends),
     path("users/friends/send/", send_friend_request),
@@ -21,5 +21,5 @@ urlpatterns = [
     path("users/friends/pending/", pending_requests),
     path("users/friends/sent/", sent_requests),
     path("users/friends/<int:user_id>/", unfriend),
-    path("users/contact/", contact_email)
+    path("users/contact/", contact_email),
 ]
