@@ -13,6 +13,7 @@ type Trip = {
   end_date: string;
   photo: string;
   background: string;
+  invite_code: string;
 };
 
 type Member = {
@@ -66,6 +67,16 @@ export default function TripDetailPage() {
       </p>
       <p className='text-sm font-semibold text-slate-800 mb-4'>
         {trip.location}
+      </p>
+      <p className='text-sm font-semibold text-slate-800 mb-4'>
+        Invite Code: {trip.invite_code}{' '}
+        <button
+          type='button'
+          onClick={() => navigator.clipboard.writeText(trip.invite_code).then(() => alert('Copied!'))}
+          className='text-teal-600 hover:text-teal-700 underline text-xs font-medium'
+        >
+          Copy
+        </button>
       </p>
       <p className='text-sm text-slate-600 mb-6'>
         Explore your current plans and make any changes.
