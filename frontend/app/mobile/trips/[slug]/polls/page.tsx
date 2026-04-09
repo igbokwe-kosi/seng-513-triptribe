@@ -44,6 +44,7 @@ export default function MobilePollsPage() {
     const apiBase = "http://localhost:8000/api";
     const params = useParams();
     const slug = params?.slug as string;
+    const [pollError, setPollError] = useState(false);
 
     useEffect(() => {
         if (!slug) return;
