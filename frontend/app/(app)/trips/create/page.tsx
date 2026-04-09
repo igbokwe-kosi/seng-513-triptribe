@@ -197,11 +197,7 @@ export default function CreateTripPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setSubmitError(
-          typeof data === 'object'
-            ? Object.values(data).flat().join(' ')
-            : 'Failed to create trip.',
-        );
+        setSubmitError(data.error || data.detail || 'Failed to create trip. Please check your inputs.');
         return;
       }
       router.push(`/trips/${data.id}`);
