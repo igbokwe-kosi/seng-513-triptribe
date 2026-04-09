@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 import { useRouter } from 'next/navigation';
 
 type DashboardSection = {
@@ -77,24 +78,17 @@ const dashboardSections: DashboardSection[] = [
 
 export default function HomePage() {
   // const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
-
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
-
+  const { toasts, showToast, dismissToast } = useToast();
   const apiBase = 'http://localhost:8000/api';
-
   const [trips, setTrips] = useState<Trip[]>([]);
-
   const [countdowns, setCountdowns] = useState<Countdown[]>([]);
-
   const [polls, setPolls] = useState<Poll[]>([]);
-
   const router = useRouter();
-
   const [showCountdownForm, setShowCountdownForm] = useState(false);
   const [newCountdownTitle, setNewCountdownTitle] = useState('');
   const [newCountdownDate, setNewCountdownDate] = useState('');
   const [countdownError, setCountdownError] = useState('');
-
   const [selectedTripId, setSelectedTripId] = useState<string>('');
 
   // helper function to get the countdown days
@@ -163,12 +157,12 @@ export default function HomePage() {
         },
       );
       if (!res.ok) {
-        alert('Failed to delete countdown.');
+        showToast('Failed to delete countdown.', 'error');
         return;
       }
       setCountdowns((prev) => prev.filter((c) => c.id !== id));
     } catch {
-      alert('Error deleting countdown.');
+      showToast('Error deleting countdown.', 'error');
     }
   };
 
