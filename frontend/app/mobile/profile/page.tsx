@@ -46,6 +46,70 @@ export default function MobileProfilePage() {
         fetchProfile();
     }, []);
 
+
+    const handleSaveChanges = async () => {
+        setError(null);
+        setSaveMessage(null);
+        try {
+            const res = await fetch("http://localhost:8000/api/auth/profile/update/", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+                },
+                body: JSON.stringify({
+                    name: user.name,
+                    email: user.email,
+                    username: user.username,
+                    location: user.location,
+                }),
+            });
+
+            const json = await res.json();
+            if (!res.ok) {
+                setError(json.error || "Failed to save changes.");
+                return;
+            }
+
+            setUser({
+                email: json.email || "",
+                name: json.name || "",
+                username: json.username || "",
+                location: json.location || "",
+            });
+            setSaveMessage("Profile updated successfully!");
+        } catch (err) {
+            setError("Error saving profile. Try again.");
+        }
+    };
+
+    
+    const handleDeleteAccount = async () => {
+        if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
+
+        try {
+            const res = await fetch("http://localhost:8000/api/auth/delete-account/", {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+                },
+            });
+
+            if (!res.ok) {
+                setError("Failed to delete account.");
+                return;
+            }
+
+            localStorage.clear();
+            router.push("/mobile/signin");
+        } catch (err) {
+            setError("Error deleting account. Try again.");
+        }
+    };
+
+    
+    if (loading) return <main className={styles.container}><p>Loading profile...</p></main>;
+
     return (
         <main className={styles.container}>
 
