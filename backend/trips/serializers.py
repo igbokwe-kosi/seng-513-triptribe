@@ -115,7 +115,7 @@ class AccommodationSerializer(serializers.ModelSerializer):
                 check_out = timezone.make_naive(check_out)
 
 
-            if check_in < trip_start or check_out > trip_end:
+            if check_in.date() < trip_start.date() or check_out.date() > trip_end.date():
                 raise serializers.ValidationError(
                     "check_in and check_out times must be within trip dates."
                 )
@@ -153,7 +153,7 @@ class RentalSerializer(serializers.ModelSerializer):
                 return_date = timezone.make_naive(return_date)
 
 
-            if pickup_date < trip_start or return_date > trip_end:
+            if pickup_date.date() < trip_start.date() or return_date.date() > trip_end.date():
                 raise serializers.ValidationError(
                     "Pickup and return times must be within trip dates."
                 )
