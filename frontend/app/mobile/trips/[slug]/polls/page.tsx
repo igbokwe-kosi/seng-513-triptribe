@@ -75,6 +75,9 @@ export default function MobilePollsPage() {
         });
     }, []);
 
+    const params = useParams();
+    const slug = params?.slug as string;
+    
     const getAuthHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("access_token")}`,
@@ -91,9 +94,6 @@ export default function MobilePollsPage() {
 
     const unansweredPolls = polls.filter((p) => !p.answered);
     const answeredPolls = polls.filter((p) => p.answered);
-
-    const params = useParams();
-    const slug = params?.slug as string;
 
     if (!slug) return null;
 
