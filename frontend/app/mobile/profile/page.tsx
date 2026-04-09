@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import styles from "./page.module.css";
-
 import Header from "@/components/mobile/mobileHeader";
+import { useRouter } from "next/router";
 
 export default function MobileProfilePage() {
+    const router = useRouter();
     const [user, setUser] = useState({
         email: "",
         name: "",
@@ -13,16 +14,36 @@ export default function MobileProfilePage() {
         location: "",
     });
 
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
     useEffect(() => {
-        // Mock fetch user data example
-        const data = {
-            email: "Email",
-            name: "Name",
-            username: "Username",
-            location: "Location",
+        const fetchProfile = async () => {
+            try {
+                const res = await fetch("http://localhost:8000/api/auth/profile/", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+                    },
+                });
+
+                if (!res.ok) throw new Error("Failed to fetch profile");
+                const data = await res.json();
+
+                setUser({
+                    email: data.email || "",
+                    name: data.name || "",
+                    username: data.username || "",
+                    location: data.location || "",
+                });
+            } catch (err) {
+                setError("Could not load profile.");
+            } finally {
+                setLoading(false);
+            }
         };
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setUser(data);
+
+        fetchProfile();
     }, []);
 
     return (
