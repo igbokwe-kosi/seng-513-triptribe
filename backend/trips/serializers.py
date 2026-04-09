@@ -8,16 +8,17 @@ class TripSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def validate(self, data):
+        from datetime import timedelta
         start_date = data.get("start_date")
         end_date = data.get("end_date")
 
-        if start_date and start_date < timezone.now():
+        if start_date and start_date.date() < (timezone.now().date() - timedelta(days=1)):
             raise serializers.ValidationError("start_date cannot be in the past.")
 
         if start_date and end_date and end_date <= start_date:
             raise serializers.ValidationError("end_date must be after start_date.")
 
-        if end_date and end_date < timezone.now():
+        if end_date and end_date.date() < (timezone.now().date() - timedelta(days=1)):
             raise serializers.ValidationError("end_date cannot be in the past.")
 
         return data

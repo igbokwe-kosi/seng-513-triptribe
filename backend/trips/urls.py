@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import (get_trips, get_trip,
+from .views import (get_trips, get_trip, share_trip,
                     trip_activities, trip_activity_detail,
                     trip_accommodations, trip_accommodation_detail,
                     trip_rentals, trip_rental_detail,
@@ -14,6 +14,7 @@ from .views import (get_trips, get_trip,
 urlpatterns = [
     path("", get_trips),
     path("join/", join_trip),
+    path("share_trip/", share_trip),
     path("<int:trip_id>/", get_trip),
     path("<int:trip_id>/activities/", trip_activities),
     path("<int:trip_id>/activities/<int:activity_id>/", trip_activity_detail),
