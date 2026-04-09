@@ -49,6 +49,11 @@ type Poll = {
     trip_id: number;
 };
 
+type DashboardPoll = Poll & {
+    tripTitle: string;
+    name: string;
+};
+
 const dashboardSections: DashboardSection[] = [
   {
     title: 'Upcoming Trips',
@@ -161,23 +166,103 @@ export default function HomePage() {
         }
     };
 
-      const loadDashboard = async () => {
-          const res = await fetch(`${apiBase}/dashboard/`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-            },
-          });
-          const data = await res.json();
-          setTrips(data.upcoming_trips ?? []);
-          setCountdowns(data.countdowns ?? []);
-          setPolls(data.unanswered_polls ?? []);
-          setFriendRequests(data.friend_requests ?? []);
-        };
+    const loadDashboard = async () => {
+        try {
+            // Fetch dashboard data
+            const dashboardRes = await fetch(`${apiBase}/dashboard/`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                },
+            });
+
+            const dashboardData = await dashboardRes.json();
+            console.log("Dashboard raw data:", dashboardData);
+
+            // Fetch full trip details data
+            const trips = await Promise.all(
+                (dashboardData.upcoming_trips ?? []).map(async (tripSummary: { id: any; }) => {
+                    const tripRes = await fetch(`${apiBase}/trips/${tripSummary.id}/`, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                        },
+                    });
+                    const trip = await tripRes.json();
+                    console.log("Trip fetched:", trip);
+
+                    // Use the image if exists
+                    // if not then null
+                    let imageUrl =
+                        trip.image ??
+                        trip.image_url ??
+                        trip.cover_image ??
+                        trip.photo ??
+                        null;
+
+                    if (imageUrl && imageUrl.startsWith("/")) {
+                        imageUrl = `${apiBase}${imageUrl}`;
+                    }
+
+                    return {
+                        id: trip.id,
+                        title: trip.title ?? trip.name ?? "Untitled Trip",
+                        start_date: trip.start_date,
+                        end_date: trip.end_date,
+                        image_url: imageUrl,
+                    };
+                })
+            );
+
+            // console.log("Trips after enrichment:", trips);
+
+            // Map trip ID to the title for polls
+            const tripTitleMap = Object.fromEntries(trips.map(t => [t.id, t.title]));
+
+            // Countdowns
+            const countdowns = (dashboardData.countdowns ?? []).map((c: { id: any; title: any; target_date: any; }) => ({
+                id: c.id,
+                title: c.title,
+                target_date: c.target_date,
+            }));
+
+            // Polls with trip title
+            const polls: DashboardPoll[] = (dashboardData.unanswered_polls ?? []).map((poll: { trip_id: any; trip: any; id: any; question: any; name: any; }) => {
+                const tripTitle = tripTitleMap[poll.trip_id ?? poll.trip] ?? "Unknown Trip";
+                return {
+                    id: poll.id,
+                    trip_id: poll.trip_id ?? poll.trip,
+                    question: poll.question,
+                    tripTitle,
+                    name: poll.name,
+                };
+            });
+
+            // Friend requests
+            // use from_name fallback to from_username
+            const friendRequests = (dashboardData.friend_requests ?? []).map((f: { id: any; from_name: string; from_username: any; }) => ({
+                id: f.id,
+                name: f.from_name?.trim() || f.from_username,
+                username: f.from_username,
+            }));
+
+            // Update state
+            setTrips(trips);
+            setCountdowns(countdowns);
+            setPolls(polls);
+            setFriendRequests(friendRequests);
+
+        } catch (err) {
+            console.error("Failed to load dashboard:", err);
+        }
+    };
+
 
     // FAKE DATA TO TEST
-    /**
-     const loadDashboard = async () => {
+
+        /**
+
+    const loadDashboard = async () => {
             // Mock data for testing
             const data = {
                 upcoming_trips: [
@@ -220,8 +305,7 @@ export default function HomePage() {
             // optional: store polls in state if you want to render them
             setPolls(data.unanswered_polls);
         };
-
-     **/
+        **/
 
     useEffect(() => {
         (async () => {
@@ -229,7 +313,7 @@ export default function HomePage() {
         })();
         }, []);
 
-  return (
+    return (
       <>
           <title>Dashboard | TripTribe</title>
 
@@ -266,16 +350,24 @@ export default function HomePage() {
                                                             className="rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden cursor-pointer hover:shadow-2xl transition"
                                                             onClick={() => router.push(`/trips/${trip.id}`)}
                                                         >
-                                                            <img
-                                                                src={trip.image_url}
-                                                                alt={trip.title}
-                                                                className="w-full h-40 object-cover"
-                                                            />
+                                                            {trip.image_url ? (
+                                                                <img
+                                                                    src={trip.image_url}
+                                                                    alt={trip.title}
+                                                                    className="w-full h-40 object-cover"
+                                                                />
+                                                            ) : (
+                                                                <div
+                                                                    className="w-full h-40"
+                                                                    // color if no pic
+                                                                    style={{ backgroundColor: '#00c8b3' }}
+                                                                />
+                                                            )}
                                                             <div className="p-3">
                                                                 <h3 className="text-sm font-semibold text-slate-900">{trip.title}</h3>
                                                                 <p className="text-xs text-slate-500">
-                                                                    {new Date(trip.start_date).toLocaleDateString()} -{' '}
-                                                                    {new Date(trip.end_date).toLocaleDateString()}
+                                                                    {new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} -{' '}
+                                                                    {new Date(trip.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                                                 </p>
                                                             </div>
                                                         </div>
@@ -362,8 +454,13 @@ export default function HomePage() {
                                             ) : (
                                                 <ul className="space-y-2">
                                                     {polls.map((poll) => (
-                                                        <li key={poll.id} className="rounded-xl border border-slate-200 bg-white shadow-sm p-3 flex justify-between items-center">
-                                                            <span className="text-sm text-slate-900">{poll.question}</span>
+                                                        <li
+                                                            key={poll.id}
+                                                            className="rounded-xl border border-slate-200 bg-white shadow-sm p-3 flex justify-between items-center"
+                                                        >
+                                                              <span className="text-sm text-slate-900">
+                                                              <strong>{(poll as Poll & { tripTitle: string; name: string }).tripTitle}</strong> - {(poll as Poll & { tripTitle: string; name: string }).name}
+                                                            </span>
                                                             <button
                                                                 type="button"
                                                                 className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
