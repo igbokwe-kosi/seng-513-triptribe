@@ -55,7 +55,7 @@ export default function MobilePollsPage() {
     const apiBase = "http://localhost:8000/api";
 
     useEffect(() => {
-    fetch(`${apiBase}/trip/${slug}/polls/`, {
+    fetch(`${apiBase}/trips/${slug}/polls/`, {
         headers: getAuthHeaders(),
     })
         .then((res) => res.json())
@@ -77,7 +77,7 @@ export default function MobilePollsPage() {
 
     const params = useParams();
     const slug = params?.slug as string;
-    
+
     const getAuthHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("access_token")}`,
