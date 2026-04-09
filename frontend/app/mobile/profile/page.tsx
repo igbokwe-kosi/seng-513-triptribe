@@ -18,6 +18,16 @@ export default function MobileProfilePage() {
     const [error, setError] = useState<string | null>(null);
     const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
+    const [passwordData, setPasswordData] = useState({
+        old_password: "",
+        new_password: "",
+        confirm_password: "",
+    });
+    
+    const [passwordError, setPasswordError] = useState<string | null>(null);
+    const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+    const [showPasswordSection, setShowPasswordSection] = useState(false);
+
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -107,7 +117,44 @@ export default function MobileProfilePage() {
         }
     };
 
-    
+
+    const handleChangePassword = async () => {
+        setPasswordError(null);
+        setPasswordSuccess(null);
+
+        if (passwordData.new_password !== passwordData.confirm_password) {
+            setPasswordError("New passwords do not match.");
+            return;
+        }
+
+        try {
+            const res = await fetch("http://localhost:8000/api/auth/change-password/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+                },
+                body: JSON.stringify({
+                    old_password: passwordData.old_password,
+                    new_password: passwordData.new_password,
+                }),
+            });
+
+            const json = await res.json();
+            if (!res.ok) {
+                setPasswordError(json.error || "Failed to change password.");
+                return;
+            }
+
+            setPasswordSuccess("Password changed successfully!");
+            setPasswordData({ old_password: "", new_password: "", confirm_password: "" });
+            setShowPasswordSection(false);
+        } catch (err) {
+            setPasswordError("Error changing password. Try again.");
+        }
+    };
+
+
     if (loading) return <main className={styles.container}><p>Loading profile...</p></main>;
 
 
@@ -156,10 +203,45 @@ export default function MobileProfilePage() {
 
                     <button className={styles.saveButton} onClick={handleSaveChanges}>
                         Save Changes
+                    </button>                    
+                    <button
+                        className={styles.changePasswordButton}
+                        onClick={() => setShowPasswordSection(!showPasswordSection)}
+                    >
+                        {showPasswordSection ? "Cancel" : "Change Password"}
                     </button>
-                    <button className={styles.changePasswordButton} onClick={() => alert("Change Password clicked")}>
-                        Change Password
-                    </button>
+
+                    {showPasswordSection && (
+                        <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                            {passwordError && <p style={{ color: "red", fontSize: "13px" }}>{passwordError}</p>}
+                            {passwordSuccess && <p style={{ color: "green", fontSize: "13px" }}>{passwordSuccess}</p>}
+
+                            <input
+                                type="password"
+                                placeholder="Current password"
+                                value={passwordData.old_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
+                            />
+                            <input
+                                type="password"
+                                placeholder="New password"
+                                value={passwordData.new_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
+                            />
+                            <input
+                                type="password"
+                                placeholder="Confirm new password"
+                                value={passwordData.confirm_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
+                            />
+                            <button
+                                className={styles.saveButton}
+                                onClick={handleChangePassword}
+                            >
+                                Save Password
+                            </button>
+                        </div>
+)}
                     <button className={styles.deleteButton} onClick={handleDeleteAccount}>
                         Delete Account
                     </button>
