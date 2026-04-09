@@ -7,7 +7,7 @@ import Link from "next/link";
 
 interface Trip {
     id: string;
-    title: string;
+    name: string;
     location: string;
     photo?: string;
     background?: string;
@@ -63,10 +63,10 @@ export default function MobileTripPage() {
                             >
                                 <img
                                     src={trip.photo || "/palmbackground.png"}
-                                    alt={trip.title}
+                                    alt={trip.name}
                                 />
                                 <div className={styles.cardOverlay}>
-                                    <h3>{trip.title}</h3>
+                                    <h3>{trip.name}</h3>
                                     <p>
                                         📍 {trip.location}
                                     </p>

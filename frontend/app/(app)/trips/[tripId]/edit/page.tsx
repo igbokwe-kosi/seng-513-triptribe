@@ -23,6 +23,7 @@ export default function EditTripPage() {
 
   const [loading, setLoading] = useState(true);
   const [tripName, setTripName] = useState('');
+  const [isLeader, setIsLeader] = useState(false);
   const [form, setForm] = useState({
     name: '',
     location: '',
@@ -35,15 +36,17 @@ export default function EditTripPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [locationInvalid, setLocationInvalid] = useState(false);
+  const [locationValidating, setLocationValidating] = useState(false);
 
   useEffect(() => {
     const fetchTrip = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-          },
-        });
+        const token = localStorage.getItem('access_token');
+        const headers = { Authorization: `Bearer ${token}` };
+
+        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers });
         if (!res.ok) throw new Error('Failed to fetch trip');
         const data = await res.json();
 
@@ -57,6 +60,15 @@ export default function EditTripPage() {
           photo: data.photo ?? '',
         });
         if (data.photo) setPhotoPreview(data.photo);
+
+        const membersRes = await fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers });
+        if (membersRes.ok) {
+          const membersData = await membersRes.json();
+          const payload = JSON.parse(atob(token!.split('.')[1]));
+          const currentUserId = Number(payload.user_id);
+          const me = membersData.find((m: any) => m.user_id === currentUserId);
+          setIsLeader(me?.role === 'leader');
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -66,10 +78,6 @@ export default function EditTripPage() {
 
     fetchTrip();
   }, [tripId]);
-
-  const [submitError, setSubmitError] = useState('');
-  const [locationInvalid, setLocationInvalid] = useState(false);
-  const [locationValidating, setLocationValidating] = useState(false);
 
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this trip? This cannot be undone.')) return;
@@ -106,8 +114,8 @@ export default function EditTripPage() {
         body: JSON.stringify({
           name: form.name,
           location: form.location,
-          start_date: form.start_date,
-          end_date: form.end_date,
+          start_date: `${form.start_date}T12:00:00Z`,
+          end_date: `${form.end_date}T12:00:00Z`,
           background: form.background,
           photo: photoUrl,
         }),
@@ -155,7 +163,6 @@ export default function EditTripPage() {
 
       <div className='bg-[#f0faf9] rounded-2xl shadow-md p-8 space-y-5'>
 
-        {/* Trip Name */}
         <div>
           <label className={labelClass}>Trip Name</label>
           <input
@@ -167,7 +174,6 @@ export default function EditTripPage() {
           />
         </div>
 
-        {/* Trip Location */}
         <div>
           <label className={labelClass}>Trip Location</label>
           <input
@@ -187,15 +193,10 @@ export default function EditTripPage() {
             className={locationInvalid ? 'w-full rounded-xl border border-red-500 bg-white px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-200' : inputClass}
             placeholder='Enter location'
           />
-          {locationValidating && (
-            <p className='mt-1 text-xs text-slate-400'>Checking location…</p>
-          )}
-          {locationInvalid && (
-            <p className='mt-1 text-xs text-red-500'>Location not found. Try a more specific name.</p>
-          )}
+          {locationValidating && <p className='mt-1 text-xs text-slate-400'>Checking location…</p>}
+          {locationInvalid && <p className='mt-1 text-xs text-red-500'>Location not found. Try a more specific name.</p>}
         </div>
 
-        {/* Start Date */}
         <div>
           <label className={labelClass}>Trip Start Date</label>
           <input
@@ -206,7 +207,6 @@ export default function EditTripPage() {
           />
         </div>
 
-        {/* End Date */}
         <div>
           <label className={labelClass}>Trip End Date</label>
           <input
@@ -217,12 +217,10 @@ export default function EditTripPage() {
           />
         </div>
 
-        {/* Photo Upload */}
         <div>
           <label className={labelClass}>Upload Trip Display Photo</label>
           {photoPreview ? (
             <div className='rounded-2xl border-4 border-[#00C7BE] bg-[#00C7BE] shadow-md p-3'>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photoPreview}
                 alt='Trip photo preview'
@@ -261,7 +259,6 @@ export default function EditTripPage() {
           )}
         </div>
 
-        {/* Background */}
         <div>
           <label className={labelClass}>Trip Page Background</label>
           <select
@@ -275,11 +272,8 @@ export default function EditTripPage() {
           </select>
         </div>
 
-        {submitError && (
-          <p className='text-red-500 text-sm'>{submitError}</p>
-        )}
+        {submitError && <p className='text-red-500 text-sm'>{submitError}</p>}
 
-        {/* Actions */}
         <div className='flex items-center justify-between pt-2'>
           <button
             type='button'
@@ -297,13 +291,15 @@ export default function EditTripPage() {
           </button>
         </div>
 
-        <button
-          type='button'
-          onClick={handleDelete}
-          className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
-        >
-          Delete Trip
-        </button>
+        {isLeader && (
+          <button
+            type='button'
+            onClick={handleDelete}
+            className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
+          >
+            Delete Trip
+          </button>
+        )}
       </div>
     </main>
   );

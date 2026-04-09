@@ -10,7 +10,7 @@ from django.contrib.auth.models import User
 @api_view(['GET', 'POST'])
 def groups(request):
     if request.method == 'GET':
-        all_groups = Group.objects.filter(members=request.user)
+        all_groups = Group.objects.filter(members=request.user, is_trip_group=False)
         serializer = GroupSerializer(all_groups, many=True)
         return Response(serializer.data)
 
@@ -108,7 +108,18 @@ def leave_trip(request, group_id):
         return Response({"error": "You are not a member of this group."}, status=status.HTTP_403_FORBIDDEN)
 
     if group.leader == request.user:
-        return Response({"error": "You must transfer leadership before leaving."}, status=status.HTTP_400_BAD_REQUEST)
+        other_members = group.members.exclude(id=request.user.id)
+        if not other_members.exists():
+            # Leader is last member — delete the group
+            group.delete()
+            return Response({"message": "Group deleted as you were the last member."}, status=status.HTTP_200_OK)
+        else:
+            # Transfer leadership to first other member
+            new_leader = other_members.first()
+            group.leader = new_leader
+            group.save()
+            group.members.remove(request.user)
+            return Response({"message": f"Leadership transferred to {new_leader.username}. You have left the group."}, status=status.HTTP_200_OK)
 
     group.members.remove(request.user)
     return Response({"message": "You have left the group."}, status=status.HTTP_200_OK)
