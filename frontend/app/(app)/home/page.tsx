@@ -161,9 +161,6 @@ export default function HomePage() {
         }
     };
 
-
-    /**
-
       const loadDashboard = async () => {
           const res = await fetch(`${apiBase}/dashboard/`, {
             headers: {
@@ -178,11 +175,9 @@ export default function HomePage() {
           setFriendRequests(data.friend_requests ?? []);
         };
 
-          **/
-
     // FAKE DATA TO TEST
-
-    const loadDashboard = async () => {
+    /**
+     const loadDashboard = async () => {
             // Mock data for testing
             const data = {
                 upcoming_trips: [
@@ -225,6 +220,8 @@ export default function HomePage() {
             // optional: store polls in state if you want to render them
             setPolls(data.unanswered_polls);
         };
+
+     **/
 
     useEffect(() => {
         (async () => {
