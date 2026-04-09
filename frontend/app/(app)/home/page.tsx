@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 type DashboardSection = {
   title: string;
   message: string;
@@ -16,11 +18,13 @@ type Friend = {
   profilePictureUrl?: string;
 };
 
+/**
 type PendingRequestApiResponse = {
   id: number;
   from_username: string;
   from_name: string;
 };
+ **/
 
 type Trip = {
     id: number; // trip id
@@ -67,68 +71,142 @@ const dashboardSections: DashboardSection[] = [
 
 
 export default function HomePage() {
-  const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
 
-  const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
+    // const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
 
-  const apiBase = 'http://localhost:8000/api';
+    const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
 
-  const[trips, setTrips] = useState<Trip[]>([]);
+    const apiBase = 'http://localhost:8000/api';
 
-  const [countdowns, setCountdowns] = useState<Countdown[]>([]);
+    const[trips, setTrips] = useState<Trip[]>([]);
 
-  const[polls, setPolls] = useState<Poll[]>([]);
+    const [countdowns, setCountdowns] = useState<Countdown[]>([]);
 
-  // helper function to
+    const[polls, setPolls] = useState<Poll[]>([]);
 
-  /**
-  const loadDashboard = async () => {
-      const res = await fetch(`${apiBase}/dashboard/`, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-        },
-      });
-      const data = await res.json();
-      setTrips(data.upcoming_trips ?? []);
-      setCountdowns(data.countdowns ?? []);
-      setPolls(data.unanswered_polls ?? []);
-      setFriendRequests(data.friend_requests ?? []);
+    const router = useRouter();
+
+    const [showCountdownForm, setShowCountdownForm] = useState(false);
+    const [newCountdownTitle, setNewCountdownTitle] = useState('');
+    const [newCountdownDate, setNewCountdownDate] = useState('');
+    const [countdownError, setCountdownError] = useState('');
+
+
+    // helper function to get the countdown days
+    const getDaysLeft = (targetDate: string) => {
+        const now = new Date();
+        const end = new Date(targetDate);
+        const diffTime = end.getTime() - now.getTime();
+        // convert to days
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        // ensure no negative days
+        return diffDays > 0 ? diffDays : 0;
     };
-   **/
+
+    const handleCreateCountdown = async () => {
+        if (!newCountdownTitle || !newCountdownDate) {
+            setCountdownError("Please enter both a title and a date");
+            return;
+        }
+
+        try {
+            const res = await fetch(`${apiBase}/trips/countdowns/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                },
+                body: JSON.stringify({
+                    title: newCountdownTitle,
+                    target_date: newCountdownDate,
+                }),
+            });
+
+            if (!res.ok) throw new Error("Failed to create countdown");
+
+            await loadDashboard(); // refresh dashboard with new countdown
+
+            // reset form and error
+            setNewCountdownTitle('');
+            setNewCountdownDate('');
+            setShowCountdownForm(false);
+            setCountdownError('');
+        } catch (err: any) {
+            console.error(err);
+            setCountdownError(err.message || "Error creating countdown");
+        }
+    };
+
+    const handleActionClick = (sectionTitle: string) => {
+        switch(sectionTitle) {
+            case 'Upcoming trips':
+                router.push('/trips');
+                break;
+            case 'Countdowns':
+                setShowCountdownForm(!showCountdownForm);
+                break;
+            case 'Friend Request':
+                router.push('/friends');
+                break;
+            default:
+                break;
+        }
+    };
 
 
-  // FAKE DATA TO TEST
-  const loadDashboard = async () => {
-      const data = {
-          upcoming_trips: [
-              { id: 1, title: "Beach Trip", start_date: "2026-04-15", end_date: "2026-04-20", image_url: "https://picsum.photos/200/150" },
-          ],
-          countdowns: [
-              { id: 1, title: "Summer Vacation", target_date: "2026-07-01T10:00:00Z" },
-          ],
-          unanswered_polls: [
-              { id: 1, question: "Where should we stay for Spring Break?" },
-          ],
-          friend_requests: [
-              { id: 1, name: "Alice Johnson", username: "alice123", initial: "A" },
-          ]
-      };
+    /**
 
-      setTrips(data.upcoming_trips);
+      const loadDashboard = async () => {
+          const res = await fetch(`${apiBase}/dashboard/`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+            },
+          });
+          const data = await res.json();
+          setTrips(data.upcoming_trips ?? []);
+          setCountdowns(data.countdowns ?? []);
+          setPolls(data.unanswered_polls ?? []);
+          setFriendRequests(data.friend_requests ?? []);
+        };
 
-      setCountdowns(data.countdowns);
+          **/
 
-      setPolls(data.unanswered_polls);
+    // FAKE DATA TO TEST
 
-      setFriendRequests(data.friend_requests);
-  };
+    const loadDashboard = async () => {
+        const data = {
+            upcoming_trips: [
+                { id: 1, title: "Beach Trip", start_date: "2026-04-15", end_date: "2026-04-20", image_url: "https://picsum.photos/200/150" },
+            ],
+            countdowns: [
+                { id: 1, title: "Summer Vacation", target_date: "2026-07-01T10:00:00Z" },
+            ],
+            unanswered_polls: [
+                { id: 1, question: "Where should we stay for Spring Break?"},
+            ],
+            friend_requests: [
+                { id: 1, name: "Alice Johnson", username: "alice123", initial: "A" },
+            ]
+        };
 
-  useEffect(() => {
-      (async () => {
-          await loadDashboard();
-      })();
-    }, []);
+        setTrips(data.upcoming_trips);
+
+        setCountdowns(data.countdowns);
+
+        setPolls(data.unanswered_polls);
+
+        setFriendRequests(data.friend_requests);
+    };
+
+
+
+    useEffect(() => {
+        (async () => {
+            await loadDashboard();
+        })();
+        }, []);
 
   const handleVote = async (pollId: number) => {
 
@@ -140,7 +218,6 @@ export default function HomePage() {
               'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           },
 
-
           // need to add this
           body: JSON.stringify({ /* vote data */ }),
 
@@ -148,7 +225,6 @@ export default function HomePage() {
 
       // await async refresh
       await loadDashboard();
-
   };
 
   return (
@@ -156,6 +232,7 @@ export default function HomePage() {
           <title>Dashboard | TripTribe</title>
 
             <section className="mx-auto w-full max-w-400 pb-16">
+
                 <h1 className="font-[Ibarra_Real_Nova,serif] text-5xl font-bold text-slate-900 tracking-[-0.1em]">
                     Dashboard
                 </h1>
@@ -163,6 +240,7 @@ export default function HomePage() {
                 <div className="mt-10 rounded-3xl border border-slate-200 bg-[#e8f2f4] p-4 sm:p-5 shadow-2xl">
 
                     <div className="space-y-4">
+
                         {dashboardSections.map((section) => (
                             <article
                                 key={section.title}
@@ -203,28 +281,62 @@ export default function HomePage() {
                                                 </div>
                                             )
                                         ) : section.title === 'Countdowns' ? (
-                                            countdowns.length === 0 ? (
-                                                'You do not have any countdowns.'
-                                            ) : (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                    {countdowns.map((cd) => (
-                                                        <div
-                                                            key={cd.id}
-                                                            className="rounded-xl border border-slate-200 bg-white shadow-lg p-3"
+                                            <div className="flex flex-col gap-2">
+                                                {countdowns.length === 0 ? (
+                                                    'You do not have any countdowns.'
+                                                ) : (
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                        {countdowns.map((cd) => (
+                                                            <div
+                                                                key={cd.id}
+                                                                className="rounded-xl border border-slate-200 bg-white shadow-lg p-3"
+                                                            >
+                                                                <h3 className="text-sm font-semibold text-slate-900">{cd.title}</h3>
+                                                                <p className="text-xs text-slate-500">
+                                                                    {getDaysLeft(cd.target_date)} days left
+                                                                </p>
+                                                                {cd.description && (
+                                                                    <p className="text-xs text-slate-400">{cd.description}</p>
+                                                                )}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {/* Inline Countdown Form */}
+
+                                                {showCountdownForm && (
+                                                    <div className="mt-3 p-3 border rounded bg-white shadow-sm">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Countdown Title"
+                                                            value={newCountdownTitle}
+                                                            onChange={(e) => setNewCountdownTitle(e.target.value)}
+                                                            className="w-full mb-2 px-2 py-1 border rounded text-sm"
+                                                        />
+                                                        <input
+                                                            type="date"
+                                                            value={newCountdownDate}
+                                                            onChange={(e) => setNewCountdownDate(e.target.value)}
+                                                            className="w-full mb-2 px-2 py-1 border rounded text-sm"
+                                                        />
+
+                                                        {/* Create Countdown button */}
+                                                        <button
+                                                            type="button"
+                                                            className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
+                                                            onClick={handleCreateCountdown}
                                                         >
-                                                            <h3 className="text-sm font-semibold text-slate-900">
-                                                                {cd.title}
-                                                            </h3>
-                                                            <p className="text-xs text-slate-500">
-                                                                {new Date(cd.target_date).toLocaleDateString()}
-                                                            </p>
-                                                            {cd.description && (
-                                                                <p className="text-xs text-slate-400">{cd.description}</p>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )
+                                                            Create Countdown
+                                                        </button>
+
+                                                        {countdownError && (
+                                                            <p className="text-red-600 text-sm mt-2">{countdownError}</p>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+
                                         ) : section.title === 'Unanswered Polls' ? (
                                             polls.length === 0 ? (
                                                 'You do not have any unanswered polls.'
@@ -268,10 +380,12 @@ export default function HomePage() {
                                         <button
                                             type="button"
                                             className="shrink-0 rounded-lg bg-[#00c8b3] px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
+                                            onClick={() => handleActionClick(section.title)}
                                         >
                                             {section.actionLabel}
                                         </button>
                                     )}
+
                                 </div>
                             </article>
 
