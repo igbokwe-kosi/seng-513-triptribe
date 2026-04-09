@@ -1,35 +1,198 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import styles from "./page.module.css";
-
 import Header from "@/components/mobile/mobileHeader";
 
-// FAKE FRIEND DATA
-// PLACEHOLDER UNTIL BACKEND
-const friends = [
-    { name: "John Doe", username: "johndoey" },
-    { name: "Jane Smith", username: "janesmithy" },
-    { name: "Bob Johnson", username: "bjohnson" },
-    { name: "Kim Williams", username: "kimmyw1" },
-];
 
-// FAKE GROUP DATA
-// PLACEHOLDER UNTIL BACKEND
-type Group = {
-    id: string;
+type Friend = {
+    id: number;
     name: string;
+    username: string;
 };
-const groups: Group[] = [];
+
+type FriendRequest = {
+    id: number;
+    name: string;
+    username: string;
+};
+
+type Group = {
+    id: number;
+    name: string;
+    leader?: { id: number };
+};
 
 export default function MobileFriendsPage() {
-    const [openDropdown, setOpenDropdown] = React.useState<string | null>(null);
+    const [friendList, setFriendList] = useState<Friend[]>([]);
+    const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+    const [groups, setGroups] = useState<Group[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [newGroupName, setNewGroupName] = useState("");
+    const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+    const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+    const apiBase = "http://localhost:8000/api";
+    
+    const getAuthHeaders = () => ({
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+    });
+    
+    const loadFriends = useCallback(async () => {
+        try {
+            const res = await fetch(`${apiBase}/users/friends/`, { headers: getAuthHeaders() });
+            const data = await res.json();
+            setFriendList(Array.isArray(data) ? data.map((f: any) => ({
+                id: f.id,
+                name: f.name,
+                username: f.username,
+            })) : []);
+        } catch {
+            setFriendList([]);
+        }
+    }, []);
+
+
+    const loadFriendRequests = useCallback(async () => {
+        try {
+            const res = await fetch(`${apiBase}/users/friends/pending/`, { headers: getAuthHeaders() });
+            const data = await res.json();
+            setFriendRequests(Array.isArray(data) ? data.map((r: any) => ({
+                id: r.id,
+                name: r.from_name,
+                username: r.from_username,
+            })) : []);
+        } catch {
+            setFriendRequests([]);
+        }
+    }, []);
+
+
+    const loadGroups = useCallback(async () => {
+        try {
+            const res = await fetch(`${apiBase}/groups/`, { headers: getAuthHeaders() });
+            const data = await res.json();
+            setGroups(Array.isArray(data) ? data : []);
+        } catch {
+            setGroups([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        setCurrentUserId(Number(localStorage.getItem("user_id")));
+        void Promise.all([loadFriends(), loadFriendRequests(), loadGroups()]);
+    }, [loadFriends, loadFriendRequests, loadGroups]);
+
+    const sendFriendRequest = async () => {
+        if (!searchQuery.trim()) return;
+        try {
+            const searchRes = await fetch(`${apiBase}/users/search/?q=${searchQuery}`, { headers: getAuthHeaders() });
+            const users = await searchRes.json();
+            if (!Array.isArray(users) || users.length === 0) {
+                alert("User not found.");
+                return;
+            }
+            const res = await fetch(`${apiBase}/users/friends/send/`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ user_id: users[0].id }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Failed to send request.");
+                return;
+            }
+            alert("Friend request sent!");
+            setSearchQuery("");
+        } catch {
+            alert("Unable to send request right now.");
+        }
+    };
+
+
+    const respondToRequest = async (requestId: number, action: "accept" | "decline") => {
+        try {
+            const res = await fetch(`${apiBase}/users/friends/respond/`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ request_id: requestId, action }),
+            });
+            if (!res.ok) return;
+            await loadFriendRequests();
+            await loadFriends();
+        } catch {
+            alert("Unable to respond right now.");
+        }
+    };
+
+
+    const removeFriend = async (friendId: number) => {
+        if (!confirm("Are you sure you want to remove this friend?")) return;
+        try {
+            const res = await fetch(`${apiBase}/users/friends/${friendId}/`, {
+                method: "DELETE",
+                headers: getAuthHeaders(),
+            });
+            if (!res.ok) return;
+            setFriendList((prev) => prev.filter((f) => f.id !== friendId));
+            setOpenDropdown(null);
+        } catch {
+            alert("Unable to remove friend right now.");
+        }
+    };
+
+
+    const handleCreateGroup = async () => {
+        if (!newGroupName.trim()) {
+            alert("Enter a group name.");
+            return;
+        }
+        try {
+            const res = await fetch(`${apiBase}/groups/`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ name: newGroupName }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Failed to create group.");
+                return;
+            }
+            setGroups((prev) => [...prev, data]);
+            setNewGroupName("");
+        } catch {
+            alert("Something went wrong.");
+        }
+    };
+
+
+    const handleLeaveGroup = async (groupId: number) => {
+        if (!confirm("Are you sure you want to leave this group?")) return;
+
+        try {
+            const res = await fetch(`${apiBase}/groups/${groupId}/leave/`, {
+                method: "POST",
+                headers: getAuthHeaders(),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.error || "Failed to leave group");
+                return;
+            }
+
+            setGroups((prev) => prev.filter((g) => g.id !== groupId));
+            alert("You have left the group.");
+        } catch {
+            alert("Something went wrong.");
+        }
+    };
+
 
     return (
         <main className={styles.container}>
-
             <Header />
-
 
             <div className={styles.cardsContainer}>
                 <h1 className={styles.pageTitle}>My Friends</h1>
@@ -37,59 +200,74 @@ export default function MobileFriendsPage() {
                 {/* New Friend Requests */}
                 <section className={styles.card}>
                     <h2>New Friend Requests</h2>
-                    <span className={styles.placeholderText}>
-                        You do not have any requests.
-                    </span>
+                    {friendRequests.length === 0 ? (
+                        <span className={styles.placeholderText}>
+                            You do not have any requests.
+                        </span>
+                    ) : (
+                        friendRequests.map((req) => (
+                            <div key={req.id} className={styles.friendItem}>
+                                <div className={styles.friendLeft}>
+                                    <div className={styles.friendAvatar}>{req.name.charAt(0)}</div>
+                                    <div className={styles.friendNames}>
+                                        <span className={styles.friendName}>{req.name}</span>
+                                        <span className={styles.friendUsername}>{req.username}</span>
+                                    </div>
+                                </div>
+                                <div style={{ display: "flex", gap: "8px" }}>
+                                    <button className={styles.button} onClick={() => respondToRequest(req.id, "accept")}>
+                                        Accept
+                                    </button>
+                                    <button className={styles.button} onClick={() => respondToRequest(req.id, "decline")}>
+                                        Decline
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </section>
 
                 {/* Current Friends */}
                 <section className={styles.card}>
                     <h2>Current Friends</h2>
-
-                    {friends.map(({ name, username }) => (
-                        <div key={username} className={styles.friendItem}>
-                            <div className={styles.friendLeft}>
-                                <div className={styles.friendAvatar}>
-                                    {name.charAt(0)}
-                                </div>
-                                <div className={styles.friendNames}>
-                                    <span className={styles.friendName}>{name}</span>
-                                    <span className={styles.friendUsername}>
-                                        {username}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Dropdown */}
-                            <div className={styles.dropdownWrapper}>
-                                <button
-                                    className={styles.button}
-                                    onClick={() =>
-                                        setOpenDropdown(
-                                            openDropdown === username ? null : username
-                                        )
-                                    }
-                                >
-                                    Friend
-                                    <span
-                                        className={`${styles.arrow} ${
-                                            openDropdown === username ? styles.open : ""
-                                        }`}
-                                    >
-                                        ▼
-                                    </span>
-                                </button>
-
-                                {openDropdown === username && (
-                                    <div className={styles.dropdownMenu}>
-                                        <button className={styles.dropdownItem}>
-                                            Remove Friend
-                                        </button>
+                    {friendList.length === 0 ? (
+                        <span className={styles.placeholderText}>You do not have any friends yet.</span>
+                    ) : (
+                        friendList.map((friend) => (
+                            <div key={friend.id} className={styles.friendItem}>
+                                <div className={styles.friendLeft}>
+                                    <div className={styles.friendAvatar}>{friend.name.charAt(0)}</div>
+                                    <div className={styles.friendNames}>
+                                        <span className={styles.friendName}>{friend.name}</span>
+                                        <span className={styles.friendUsername}>{friend.username}</span>
                                     </div>
-                                )}
+                                </div>
+
+                                <div className={styles.dropdownWrapper}>
+                                    <button
+                                        className={styles.button}
+                                        onClick={() => setOpenDropdown(openDropdown === friend.id ? null : friend.id)}
+                                    >
+                                        Friend
+                                        <span className={`${styles.arrow} ${openDropdown === friend.id ? styles.open : ""}`}>
+                                            ▼
+                                        </span>
+                                    </button>
+
+                                    {openDropdown === friend.id && (
+                                        <div className={styles.dropdownMenu}>
+                                            <button
+                                                className={styles.dropdownItem}
+                                                onClick={() => removeFriend(friend.id)}
+                                            >
+                                                Remove Friend
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))
+                    )}
                 </section>
 
                 {/* Add New Friends */}
@@ -100,8 +278,12 @@ export default function MobileFriendsPage() {
                             className={styles.inputField}
                             type="text"
                             placeholder="Search by username or email address"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
                         />
-                        <button className={styles.button}>Send Invite ✉</button>
+                        <button className={styles.button} onClick={sendFriendRequest}>
+                            Send Invite ✉
+                        </button>
                     </div>
                 </section>
 
@@ -110,26 +292,39 @@ export default function MobileFriendsPage() {
                     <h2>Groups</h2>
 
                     {groups.length === 0 ? (
-                        <div className={styles.inputContainer}>
-                            <span className={styles.placeholderText} style={{ flex: 1 }}>
-                                You do not have any groups.
-                            </span>
-                            <button className={styles.button}>
-                                Create Group
-                            </button>
-                        </div>
+                        <span className={styles.placeholderText}>You do not have any groups.</span>
                     ) : (
-                        <>
-                            {groups.map((group) => (
-                                <div key={group.id} className={styles.groupItem}>
-                                    {group.name}
-                                </div>
-                            ))}
-                            <button className={styles.button}>
-                                Create Group
-                            </button>
-                        </>
+                        groups.map((group) => (
+                            <div key={group.id} className={styles.friendItem}>
+                                <span className={styles.friendName}>{group.name}</span>
+                                    {currentUserId === group.leader?.id ? (
+                                        <span className={styles.button} style={{ opacity: 0.6 }}>
+                                            Leader
+                                        </span>
+                                    ) : (
+                                        <button
+                                            className={styles.button}
+                                            onClick={() => handleLeaveGroup(group.id)}
+                                        >
+                                            Leave
+                                        </button>
+                                    )}
+                            </div>
+                        ))
                     )}
+
+                    <div className={styles.inputContainer} style={{ marginTop: "12px" }}>
+                        <input
+                            className={styles.inputField}
+                            type="text"
+                            placeholder="Group name"
+                            value={newGroupName}
+                            onChange={(e) => setNewGroupName(e.target.value)}
+                        />
+                        <button className={styles.button} onClick={handleCreateGroup}>
+                            Create Group
+                        </button>
+                    </div>
                 </section>
             </div>
         </main>
