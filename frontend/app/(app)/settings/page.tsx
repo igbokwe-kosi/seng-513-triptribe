@@ -2,6 +2,8 @@
 import Image from 'next/image';
 import { PencilSquareIcon, ArrowUpCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect, useRef } from 'react';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 import Head from 'next/head';
 import { useRouter } from 'next/navigation';
 import { uploadFile } from '@/lib/uploadFile';
@@ -35,6 +37,7 @@ export default function SettingsPage() {
     confirm_password: '',
   });
   const [passwordError, setPasswordError] = useState('');
+  const { toasts, showToast, dismissToast } = useToast();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -108,7 +111,7 @@ export default function SettingsPage() {
       const json = await res.json()
       if (!res.ok) {
         console.error('Backend error.', json);
-        alert(json.error || 'Failed to save profile');
+        showToast(json.error || 'Failed to save profile', 'error');
         return;
       }
 
@@ -120,10 +123,10 @@ export default function SettingsPage() {
         profileImageUrl: json.profile_picture,
       });
 
-      alert('Profile updated successfully!');
+      showToast('Profile updated successfully!');
     } catch (err) {
       console.error(err);
-      alert('Error saving profile. Try again.');
+      showToast('Error saving profile. Try again.', 'error');
     }
   };
 
@@ -152,7 +155,7 @@ export default function SettingsPage() {
         return;
       }
 
-      alert('Password changed successfully!');
+      showToast('Password changed successfully!');
       setShowPasswordModal(false);
       setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
     } catch (err) {
@@ -256,6 +259,7 @@ export default function SettingsPage() {
 
   return (
     <>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <Head>
         <title>Settings | TripTribe</title>
       </Head>

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type User = {
   id: number;
@@ -30,6 +32,7 @@ export default function EditGroupPage() {
   const [removeMemberId, setRemoveMemberId] = useState<number | null>(null);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [isLeader, setIsLeader] = useState(false);
+  const { toasts, showToast, dismissToast } = useToast();
 
   const apiBase = 'http://localhost:8000/api';
   const getAuthHeaders = () => ({
@@ -59,7 +62,7 @@ export default function EditGroupPage() {
         username: m.username,
       })));
     } catch {
-      alert('Something went wrong loading the group.');
+      showToast('Something went wrong loading the group.', 'error');
     }
   };
 
@@ -81,7 +84,7 @@ export default function EditGroupPage() {
         body: JSON.stringify({ name: groupName, description }),
       });
       if (!res.ok) {
-        alert('Failed to update group.');
+        showToast('Failed to update group.', 'error');
         return;
       }
 
@@ -92,27 +95,30 @@ export default function EditGroupPage() {
           body: JSON.stringify({ user_id: leaderId }),
         });
         if (!leadRes.ok) {
-          alert('Failed to transfer leadership.');
+          showToast('Failed to transfer leadership.', 'error');
           return;
         }
       }
 
-      alert('Group updated successfully!');
+      showToast('Group updated successfully!');
       void fetchGroup();
     } catch {
-      alert('Something went wrong.');
+      showToast('Something went wrong.', 'error');
     }
   };
 
   const handleAddMember = async () => {
-    if (!newMemberUsername.trim()) return alert('Please enter a username');
+    if (!newMemberUsername.trim()) {
+      showToast('Please enter a username', 'error');
+      return;
+    }
     try {
       const searchRes = await fetch(`${apiBase}/users/search/?q=${newMemberUsername}`, {
         headers: getAuthHeaders(),
       });
       const users = await searchRes.json();
       if (!Array.isArray(users) || users.length === 0) {
-        alert('User not found');
+        showToast('User not found', 'error');
         return;
       }
       const userId = users[0].id;
@@ -123,19 +129,22 @@ export default function EditGroupPage() {
       });
       if (!res.ok) {
         const errData = await res.json();
-        alert(errData.error || 'Failed to add member');
+        showToast(errData.error || 'Failed to add member', 'error');
         return;
       }
-      alert('Member added!');
+      showToast('Member added!');
       setNewMemberUsername('');
       void fetchGroup();
     } catch {
-      alert('Something went wrong while adding the member.');
+      showToast('Something went wrong while adding the member.', 'error');
     }
   };
 
   const handleRemoveMember = async () => {
-    if (!removeMemberId) return alert('Please select a member to remove');
+    if (!removeMemberId) {
+      showToast('Please select a member to remove', 'error');
+      return;
+    }
     try {
       const res = await fetch(`${apiBase}/groups/${groupId}/members/`, {
         method: 'DELETE',
@@ -144,14 +153,14 @@ export default function EditGroupPage() {
       });
       if (!res.ok) {
         const errData = await res.json();
-        alert(errData.error || 'Failed to remove member');
+        showToast(errData.error || 'Failed to remove member', 'error');
         return;
       }
-      alert('Member removed!');
+      showToast('Member removed!');
       setRemoveMemberId(null);
       void fetchGroup();
     } catch {
-      alert('Something went wrong while removing the member.');
+      showToast('Something went wrong while removing the member.', 'error');
     }
   };
 
@@ -159,6 +168,7 @@ export default function EditGroupPage() {
 
   return (
     <section className="mx-auto w-full max-w-2xl p-6">
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <div className="flex items-center gap-4 mb-6">
         <button
           type="button"
