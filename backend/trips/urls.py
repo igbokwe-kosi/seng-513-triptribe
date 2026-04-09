@@ -7,7 +7,8 @@ from .views import (get_trips, get_trip,
                     countries, country_detail,
                     locations, location_detail,
                     trip_invite_code, join_trip,
-                    trip_members, trip_member_role, trip_member_remove, countdowns, countdown_detail
+                    trip_members, trip_member_role, trip_member_remove, countdowns, countdown_detail,
+                    trip_pins,
 )
 
 urlpatterns = [
@@ -32,4 +33,5 @@ urlpatterns = [
     path("<int:trip_id>/members/<int:user_id>/", trip_member_remove),
     path("countdowns/", countdowns),
     path("countdowns/<int:countdown_id>/", countdown_detail),
+    path("<int:trip_id>/pins/", trip_pins),
 ]
