@@ -58,7 +58,6 @@ export default function MobilePollsPage() {
                 return res.json();
             })
             .then((data) => {
-                console.log("POLL DATA:", data); // added for debugging
         if (Array.isArray(data)) {
             const formatted = data.map((p: any) => ({
                 id: p.id,
