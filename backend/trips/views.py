@@ -24,6 +24,7 @@ def get_trips(request):
 
             members_data = request.data.get('members', [])
             member_ids = request.data.get('member_ids', [])
+            group_ids = request.data.get('group_ids', [])
             existing_group_id = request.data.get('group_id', None)
             photo = request.data.get('photo', '')
             background = request.data.get('background', 'none')
@@ -51,9 +52,10 @@ def get_trips(request):
                     except AuthUser.DoesNotExist:
                         pass
 
-            if existing_group_id:
+            all_group_ids = group_ids if group_ids else ([existing_group_id] if existing_group_id else [])
+            for gid in all_group_ids:
                 try:
-                    existing_group = Group.objects.get(id=existing_group_id)
+                    existing_group = Group.objects.get(id=gid)
                     for member in existing_group.members.all():
                         group.members.add(member)
                 except Group.DoesNotExist:
@@ -81,9 +83,9 @@ def get_trips(request):
                     except AuthUser.DoesNotExist:
                         pass
 
-            if existing_group_id:
+            for gid in all_group_ids:
                 try:
-                    existing_group = Group.objects.get(id=existing_group_id)
+                    existing_group = Group.objects.get(id=gid)
                     for member in existing_group.members.all():
                         if member != request.user:
                             TripMembership.objects.get_or_create(trip=trip, user=member, defaults={"role": "member"})
@@ -430,6 +432,7 @@ def join_trip(request):
         "role": "member",
     })
 
+
 @api_view(['GET'])
 def trip_members(request, trip_id):
     try:
@@ -514,6 +517,7 @@ def trip_member_remove(request, trip_id, user_id):
     membership.delete()
 
     return Response({"message": "Member removed from trip."})
+
 
 @api_view(['GET', 'POST'])
 def countdowns(request):
@@ -600,7 +604,7 @@ def countdown_detail(request, countdown_id):
     if request.method == 'PUT':
         countdown.title = request.data.get('title', countdown.title)
         countdown.description = request.data.get('description', countdown.description)
-        
+
         new_target_date = request.data.get('target_date')
         if new_target_date:
             parsed_date = parse_datetime(new_target_date)
@@ -624,7 +628,7 @@ def countdown_detail(request, countdown_id):
     if request.method == 'DELETE':
         countdown.delete()
         return Response({"message": "Countdown deleted."}, status=status.HTTP_200_OK)
-    
+
 
 @api_view(['POST'])
 def share_trip(request):

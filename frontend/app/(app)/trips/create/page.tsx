@@ -141,60 +141,59 @@ export default function CreateTripPage() {
   };
 
   const handleSubmit = async () => {
-    console.log('submit clicked');
-    const nameErr = !tripName.trim();
-    const locErr = !location.trim();
-    const startErr = !startDate;
-    const endErr = !endDate;
-    setTripNameError(nameErr);
-    setLocationError(locErr);
-    setStartDateError(startErr);
-    setEndDateError(endErr);
-    if (nameErr || locErr || startErr || endErr) return;
+  console.log('submit clicked');
+  const nameErr = !tripName.trim();
+  const locErr = !location.trim();
+  const startErr = !startDate;
+  const endErr = !endDate;
+  setTripNameError(nameErr);
+  setLocationError(locErr);
+  setStartDateError(startErr);
+  setEndDateError(endErr);
+  if (nameErr || locErr || startErr || endErr) return;
 
-    setSubmitting(true);
-    setSubmitError('');
+  setSubmitting(true);
+  setSubmitError('');
 
-    try {
-      let photoUrl = '';
-      if (photoFile) {
-        photoUrl = await uploadFile('trip-photos', photoFile);
-      }
-
-      const res = await fetch('http://localhost:8000/api/trips/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-        },
-        body: JSON.stringify({
-          name: tripName.trim(),
-          location: location.trim(),
-          start_date: `${startDate}T00:00:00Z`,
-          end_date: `${endDate}T23:59:59Z`,
-          background: BACKGROUND_KEY[background] ?? 'none',
-          photo: photoUrl,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setSubmitError(
-          typeof data === 'object'
-            ? Object.values(data).flat().join(' ')
-            : 'Failed to create trip.',
-        );
-        return;
-      }
-      if (selectedFriends.length > 0) {
-        await updateFriends(data.invite_code);
-      }
-      router.push(`/trips/${data.id}`);
-    } catch {
-      setSubmitError('Could not connect to server.');
-    } finally {
-      setSubmitting(false);
+  try {
+    let photoUrl = '';
+    if (photoFile) {
+      photoUrl = await uploadFile('trip-photos', photoFile);
     }
-  };
+
+    const res = await fetch('http://localhost:8000/api/trips/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+      },
+      body: JSON.stringify({
+        name: tripName.trim(),
+        location: location.trim(),
+        start_date: `${startDate}T12:00:00Z`,
+        end_date: `${endDate}T12:00:00Z`,
+        background: BACKGROUND_KEY[background] ?? 'none',
+        photo: photoUrl,
+        member_ids: selectedFriends.map(id => parseInt(id)),
+        group_ids: selectedGroups.map(id => parseInt(id)),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setSubmitError(
+        typeof data === 'object'
+          ? Object.values(data).flat().join(' ')
+          : 'Failed to create trip.',
+      );
+      return;
+    }
+    router.push(`/trips/${data.id}`);
+  } catch {
+    setSubmitError('Could not connect to server.');
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   const updateFriends = async (inviteCode: string) => {
     for (const friendId of selectedFriends) {
