@@ -248,6 +248,27 @@ export default function FriendsPage() {
     }
   };
 
+  const handleDeleteGroup  = async (group: any) => {
+    if (!confirm(`Are you sure you want to delete the group "${group.name}"? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`${apiBase}/groups/${group.id}/`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+      if (res.status === 204) {
+        setGroups((prev) => prev.filter((g) => g.id !== group.id));
+        alert("Group deleted succesfully.");
+      } else {
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Failed to delete group.");
+        }
+      }
+  } catch {
+    alert("Something went wrong.");
+  }
+}
+
   useEffect(() => {
   const init = async () => {
 
@@ -421,6 +442,24 @@ useEffect(() => {
             >
               <span>{g.name}</span>            
               <div className="flex items-center gap-2">
+                {currentUserId === g.leader?.id ? (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteGroup(g)}
+                    className="text-xs rounded-md bg-rose-100 px-2 py-1 text-rose-600 hover:bg-rose-200"
+                  >
+                    Delete Group
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleLeaveGroup(g)}
+                    className="text-xs rounded-md bg-rose-100 px-2 py-1 text-rose-600 hover:bg-rose-200"
+                  >
+                    Leave Group
+                  </button>
+                )}
+
                 {currentUserId === g.leader?.id && (
                   <button
                     type="button"
@@ -430,14 +469,6 @@ useEffect(() => {
                     Edit
                   </button>
                 )}
-            
-                <button
-                  type="button"
-                  onClick={() => handleLeaveGroup(g)}
-                  className="text-xs rounded-md bg-rose-100 px-2 py-1 text-rose-600 hover:bg-rose-200"
-                >
-                  Leave
-                </button>
               </div>
             </div>
             ))}
