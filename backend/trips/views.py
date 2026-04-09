@@ -120,6 +120,9 @@ def get_trip(request, trip_id):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     if request.method == 'DELETE':
+        membership = TripMembership.objects.filter(trip=trip, user=request.user).first()
+        if not membership or membership.role != "leader":
+            return Response({"error": "Only the leader can delete this trip."}, status=status.HTTP_403_FORBIDDEN)
         trip.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
