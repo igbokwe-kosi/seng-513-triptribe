@@ -1,11 +1,15 @@
-from rest_framework.decorators import api_view
+from django.http import JsonResponse
 from rest_framework.response import Response
 from rest_framework import status
-from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer
+from .serializers import TripSerializer, ActivitySerializer, AccommodationSerializer, RentalSerializer, FlightSerializer, CountrySerializer, LocationSerializer, MapPinSerializer
 from django.contrib.auth.models import User as AuthUser
-from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown
+from .models import Trip, Activity, Accommodation, Rental, Flight, Country, Location, TripMembership, Countdown, MapPin
 from django.utils import timezone as tz
 from django.utils.dateparse import parse_datetime
+from rest_framework.decorators import api_view, permission_classes
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 @api_view(['GET', 'POST'])
 def get_trips(request):
@@ -20,6 +24,7 @@ def get_trips(request):
 
             members_data = request.data.get('members', [])
             member_ids = request.data.get('member_ids', [])
+            group_ids = request.data.get('group_ids', [])
             existing_group_id = request.data.get('group_id', None)
             photo = request.data.get('photo', '')
             background = request.data.get('background', 'none')
@@ -47,9 +52,10 @@ def get_trips(request):
                     except AuthUser.DoesNotExist:
                         pass
 
-            if existing_group_id:
+            all_group_ids = group_ids if group_ids else ([existing_group_id] if existing_group_id else [])
+            for gid in all_group_ids:
                 try:
-                    existing_group = Group.objects.get(id=existing_group_id)
+                    existing_group = Group.objects.get(id=gid)
                     for member in existing_group.members.all():
                         group.members.add(member)
                 except Group.DoesNotExist:
@@ -77,9 +83,9 @@ def get_trips(request):
                     except AuthUser.DoesNotExist:
                         pass
 
-            if existing_group_id:
+            for gid in all_group_ids:
                 try:
-                    existing_group = Group.objects.get(id=existing_group_id)
+                    existing_group = Group.objects.get(id=gid)
                     for member in existing_group.members.all():
                         if member != request.user:
                             TripMembership.objects.get_or_create(trip=trip, user=member, defaults={"role": "member"})
@@ -426,6 +432,7 @@ def join_trip(request):
         "role": "member",
     })
 
+
 @api_view(['GET'])
 def trip_members(request, trip_id):
     try:
@@ -510,6 +517,7 @@ def trip_member_remove(request, trip_id, user_id):
     membership.delete()
 
     return Response({"message": "Member removed from trip."})
+
 
 @api_view(['GET', 'POST'])
 def countdowns(request):
@@ -596,7 +604,7 @@ def countdown_detail(request, countdown_id):
     if request.method == 'PUT':
         countdown.title = request.data.get('title', countdown.title)
         countdown.description = request.data.get('description', countdown.description)
-        
+
         new_target_date = request.data.get('target_date')
         if new_target_date:
             parsed_date = parse_datetime(new_target_date)
@@ -620,3 +628,75 @@ def countdown_detail(request, countdown_id):
     if request.method == 'DELETE':
         countdown.delete()
         return Response({"message": "Countdown deleted."}, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+def share_trip(request):
+    if request.method != "POST":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+
+    invite_code = request.data.get("invite_code")
+    username = request.data.get("username")
+
+    if not invite_code or not username:
+        return Response({"error": "Both invite_code and username are required."}, status=400)
+
+    try:
+        trip = Trip.objects.get(invite_code=invite_code.upper())
+    except Trip.DoesNotExist:
+        return Response({"error": "Invalid invite code."}, status=404)
+
+    try:
+        membership = TripMembership.objects.get(trip=trip, user=request.user)
+        if membership.role != "leader":
+            return Response({"error": "Only the leader can share this trip."}, status=403)
+    except TripMembership.DoesNotExist:
+        return Response({"error": "You are not a member of this trip."}, status=403)
+
+    try:
+        user_to_add = User.objects.get(username=username)
+    except User.DoesNotExist:
+        return Response({"error": f"User '{username}' not found."}, status=404)
+
+    if TripMembership.objects.filter(trip=trip, user=user_to_add).exists():
+        return Response({"error": f"User '{username}' is already a member."}, status=400)
+
+    trip.group.members.add(user_to_add)
+    TripMembership.objects.create(trip=trip, user=user_to_add, role="member")
+    return Response({
+        "message": f"User '{username}' added successfully.",
+        "trip_id": trip.id,
+        "trip_name": trip.name,
+    })
+
+
+@api_view(['GET', 'POST'])
+def trip_pins(request, trip_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == 'GET':
+        pins = MapPin.objects.filter(trip=trip)
+        serializer = MapPinSerializer(pins, many=True)
+        return Response(serializer.data)
+    if request.method == 'POST':
+        serializer = MapPinSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(trip=trip)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['DELETE'])
+def trip_pin_detail(request, trip_id, pin_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+        pin = MapPin.objects.get(id=pin_id, trip=trip)
+    except (Trip.DoesNotExist, MapPin.DoesNotExist):
+        return Response({"error": "Not found"}, status=status.HTTP_404_NOT_FOUND)
+    if trip.group and request.user not in trip.group.members.all():
+        return Response({"error": "You are not a member of this trip."}, status=status.HTTP_403_FORBIDDEN)
+    pin.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
