@@ -13,41 +13,30 @@ import Header from "@/components/mobile/mobileHeader";
 // FAKE POLL DATA
 // REPLACE LATER FOR BACKEND STUFF
 // Poll data type
+type Option = {
+    id: number;
+    text: string;
+    votes: number;
+};
+
 type Poll = {
+    id: number;
     question: string;
-    options: { text: string; votes: number }[];
+    options: Option[];
     answered: boolean;
 };
 
 const initialPolls: Poll[] = [
     {
+        id: 1,
         question: "Where should we eat?",
         options: [
-            { text: "Italian", votes: 3 },
-            { text: "Mexican", votes: 1 },
-            { text: "Sushi", votes: 2 },
-            { text: "BBQ", votes: 0 },
+            { id: 1, text: "Italian", votes: 3 },
+            { id: 2, text: "Mexican", votes: 1 },
         ],
         answered: false,
-    },
-    {
-        question: "Should we go to the beach with turtles?",
-        options: [
-            { text: "Yes", votes: 1 },
-            { text: "No", votes: 0 },
-        ],
-        answered: false,
-    },
-    {
-        question: "Are you sure you guys want to go to Mexico?",
-        options: [
-            { text: "Yes", votes: 4 },
-            { text: "No", votes: 2 },
-        ],
-        answered: true,
     },
 ];
-
 export default function MobilePollsPage() {
     const [polls, setPolls] = useState<Poll[]>([]);
     const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
@@ -63,8 +52,13 @@ export default function MobilePollsPage() {
         .then((data) => {
         if (Array.isArray(data)) {
             const formatted = data.map((p: any) => ({
+                id: p.id,
                 question: p.question,
-                options: p.options || [],
+                options: (p.options || []).map((o: any) => ({
+                    id: o.id,
+                    text: o.text,
+                    votes: o.votes || 0,
+                })),
                 answered: p.answered || false,
             }));
 
@@ -86,9 +80,22 @@ export default function MobilePollsPage() {
 
     const handleVote = (optionIndex: number) => {
         if (activePollIndex === null) return;
+
+        const poll = polls[activePollIndex];
+        const option = poll.options[optionIndex];
+
+        fetch(`${apiBase}/polls/${poll.id}/votes/`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                option_id: option.id,
+            }),
+        }).catch((err) => console.log("vote failed", err));
+
         const newPolls = [...polls];
         newPolls[activePollIndex].options[optionIndex].votes += 1;
         newPolls[activePollIndex].answered = true;
+
         setPolls(newPolls);
         setSelectedOptionIndex(optionIndex);
     };
