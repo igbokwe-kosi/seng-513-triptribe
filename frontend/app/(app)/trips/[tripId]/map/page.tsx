@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 const MapClient = dynamic(() => import('./MapClient'), {
   ssr: false,
@@ -152,9 +153,11 @@ export default function TripMapPage() {
 
   return (
     <div className='text-black'>
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
-        {trip.name}
-      </h1>
+      <Link href={`/trips/${tripId}`} className='hover:underline'>
+        <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
+          {trip.name}
+        </h1>
+      </Link>
       <h2 className='text-lg font-bold text-slate-800 mb-6'>Map Details</h2>
 
       <MapClient center={center} initialPins={initialPins} tripId={tripId} token={token} />

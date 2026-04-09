@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { PaperAirplaneIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { useToast } from '@/lib/useToast';
 import { ToastContainer } from '@/components/Toast';
+import Link from 'next/link';
 
 type Role = 'leader' | 'member' | 'viewer';
 
@@ -255,7 +256,11 @@ export default function MembersPage() {
   return (
     <div className='text-black'>
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
-      <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2'>{tripName}</h1>
+      <Link href={`/trips/${tripId}`} className='hover:underline'>
+        <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
+          {tripName}
+        </h1>
+      </Link>
       <h2 className='text-lg font-bold text-slate-800 mb-8'>Members Details</h2>
 
       <div className='max-w-xl mx-auto bg-[#F5FEFD] flex flex-col gap-4 rounded-2xl shadow-sm border border-gray-100 p-6'>
