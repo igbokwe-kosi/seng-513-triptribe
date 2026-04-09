@@ -63,16 +63,33 @@ export default function MapClient({ center, initialPins, tripId, token }: MapCli
     }
   }
 
-  function addPin(result: NominatimResult) {
+  async function addPin(result: NominatimResult) {
     const shortName = result.display_name.split(',')[0].trim();
-    setPins((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        name: shortName,
-        position: [parseFloat(result.lat), parseFloat(result.lon)],
-      },
-    ]);
+    const lat = parseFloat(result.lat);
+    const lng = parseFloat(result.lon);
+
+    try {
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/pins/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: shortName, lat, lng }),
+      });
+      const data = await res.json();
+      setPins((prev) => [
+        ...prev,
+        { id: `pin-${data.id}`, name: data.name, position: [data.lat, data.lng] },
+      ]);
+    } catch {
+      // Fall back to local-only pin if backend is unreachable
+      setPins((prev) => [
+        ...prev,
+        { id: crypto.randomUUID(), name: shortName, position: [lat, lng] },
+      ]);
+    }
+
     setResults([]);
     setQuery('');
   }
