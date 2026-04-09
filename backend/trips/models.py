@@ -117,6 +117,17 @@ class TripMembership(models.Model):
         return f"{self.user.username} - {self.trip.name} ({self.role})"
 
 
+class MapPin(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='map_pins')
+    name = models.CharField(max_length=200)
+    lat = models.FloatField()
+    lng = models.FloatField()
+    description = models.TextField(blank=True, default='')
+
+    def __str__(self):
+        return self.name
+
+
 class Countdown(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="countdowns")
     title = models.CharField(max_length=100)

@@ -7,6 +7,8 @@ import BackButton from "../../../../../components/mobile/BackButton";
 
 import { useParams } from "next/navigation";
 
+import Header from "@/components/mobile/mobileHeader";
+
 
 // Map permanent for the icons of the little images
 const iconMap: Record<string, string> = {
@@ -86,9 +88,12 @@ export default function MobileHotelFlightsPage() {
 
     return (
         <main className={styles.container}>
+
+            <Header />
+
             <div className={styles.cardsContainer}>
                 {/* Page title */}
-                <h1 className={styles.title}>Flights & Accommodations Overview</h1>
+                <h1 className={styles.pageTitle}>Flights & Accommodations Overview</h1>
 
                 <BackButton to={`/mobile/trips/${slug}`} />
 

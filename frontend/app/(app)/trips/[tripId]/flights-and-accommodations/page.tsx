@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { validateAddress } from '@/lib/validateAddress';
 import {
   ChevronDownIcon,
   ClockIcon,
@@ -91,6 +92,13 @@ export default function FlightsAndAccommodationsPage() {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
 
+  // Address validation state — add modal
+  const [addAccAddressError, setAddAccAddressError] = useState(false);
+  const [addRentalPickupError, setAddRentalPickupError] = useState(false);
+  // Address validation state — edit modal
+  const [editAccAddressError, setEditAccAddressError] = useState(false);
+  const [editRentalPickupError, setEditRentalPickupError] = useState(false);
+
   const [entryPendingDelete, setEntryPendingDelete] = useState<UnifiedEntry | null>(null);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
@@ -130,6 +138,8 @@ export default function FlightsAndAccommodationsPage() {
     setTypeOpen(false);
     setShowModal(false);
     setSubmitError('');
+    setAddAccAddressError(false);
+    setAddRentalPickupError(false);
   }
 
   async function handleSubmit() {
@@ -147,11 +157,13 @@ export default function FlightsAndAccommodationsPage() {
         kind = 'flight';
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
+        if (addAccAddressError) { setSubmitError('Please enter a valid address.'); return; }
         url = `http://localhost:8000/api/trips/${tripId}/accommodations/`;
         body = { name: accommodationForm.name, address: accommodationForm.address, check_in: accommodationForm.check_in, check_out: accommodationForm.check_out };
         kind = 'accommodation';
       } else {
         if (!rentalForm.type.trim() || !rentalForm.pickup_date || !rentalForm.return_date) return;
+        if (addRentalPickupError) { setSubmitError('Please enter a valid pickup location.'); return; }
         url = `http://localhost:8000/api/trips/${tripId}/rentals/`;
         body = { type: rentalForm.type, company: rentalForm.company, pickup_date: rentalForm.pickup_date, return_date: rentalForm.return_date, pickup_location: rentalForm.pickup_location };
         kind = 'rental';
@@ -177,6 +189,8 @@ export default function FlightsAndAccommodationsPage() {
   function openEdit(entry: UnifiedEntry) {
     setEditingEntry(entry);
     setEditError('');
+    setEditAccAddressError(false);
+    setEditRentalPickupError(false);
   }
 
   async function confirmEdit() {
@@ -191,9 +205,11 @@ export default function FlightsAndAccommodationsPage() {
         url = `http://localhost:8000/api/trips/${tripId}/flights/${editingEntry.id}/`;
         body = { carrier: editFlightForm.carrier, flight_number: editFlightForm.flight_number, date: editFlightForm.date, departing: editFlightForm.departing };
       } else if (editingEntry.kind === 'accommodation') {
+        if (editAccAddressError) { setEditError('Please enter a valid address.'); return; }
         url = `http://localhost:8000/api/trips/${tripId}/accommodations/${editingEntry.id}/`;
         body = { name: editAccommodationForm.name, address: editAccommodationForm.address, check_in: editAccommodationForm.check_in, check_out: editAccommodationForm.check_out };
       } else {
+        if (editRentalPickupError) { setEditError('Please enter a valid pickup location.'); return; }
         url = `http://localhost:8000/api/trips/${tripId}/rentals/${editingEntry.id}/`;
         body = { type: editRentalForm.type, company: editRentalForm.company, pickup_date: editRentalForm.pickup_date, return_date: editRentalForm.return_date, pickup_location: editRentalForm.pickup_location };
       }
@@ -327,10 +343,20 @@ export default function FlightsAndAccommodationsPage() {
                 <FlightFields form={editFlightForm} onChange={setEditFlightForm} />
               )}
               {editingEntry.kind === 'accommodation' && (
-                <AccommodationFields form={editAccommodationForm} onChange={setEditAccommodationForm} />
+                <AccommodationFields
+                  form={editAccommodationForm}
+                  onChange={(f) => { if (f.address !== editAccommodationForm.address) setEditAccAddressError(false); setEditAccommodationForm(f); }}
+                  addressError={editAccAddressError}
+                  onAddressBlur={async () => { if (!editAccommodationForm.address.trim()) return; setEditAccAddressError(!(await validateAddress(editAccommodationForm.address))); }}
+                />
               )}
               {editingEntry.kind === 'rental' && (
-                <RentalFields form={editRentalForm} onChange={setEditRentalForm} />
+                <RentalFields
+                  form={editRentalForm}
+                  onChange={(f) => { if (f.pickup_location !== editRentalForm.pickup_location) setEditRentalPickupError(false); setEditRentalForm(f); }}
+                  pickupError={editRentalPickupError}
+                  onPickupBlur={async () => { if (!editRentalForm.pickup_location.trim()) return; setEditRentalPickupError(!(await validateAddress(editRentalForm.pickup_location))); }}
+                />
               )}
             </div>
 
@@ -386,8 +412,22 @@ export default function FlightsAndAccommodationsPage() {
               </Field>
 
               {entryType === 'Flight' && <FlightFields form={flightForm} onChange={setFlightForm} />}
-              {entryType === 'Hotels and Accommodation' && <AccommodationFields form={accommodationForm} onChange={setAccommodationForm} />}
-              {entryType === 'Car Rental' && <RentalFields form={rentalForm} onChange={setRentalForm} />}
+              {entryType === 'Hotels and Accommodation' && (
+                <AccommodationFields
+                  form={accommodationForm}
+                  onChange={(f) => { if (f.address !== accommodationForm.address) setAddAccAddressError(false); setAccommodationForm(f); }}
+                  addressError={addAccAddressError}
+                  onAddressBlur={async () => { if (!accommodationForm.address.trim()) return; setAddAccAddressError(!(await validateAddress(accommodationForm.address))); }}
+                />
+              )}
+              {entryType === 'Car Rental' && (
+                <RentalFields
+                  form={rentalForm}
+                  onChange={(f) => { if (f.pickup_location !== rentalForm.pickup_location) setAddRentalPickupError(false); setRentalForm(f); }}
+                  pickupError={addRentalPickupError}
+                  onPickupBlur={async () => { if (!rentalForm.pickup_location.trim()) return; setAddRentalPickupError(!(await validateAddress(rentalForm.pickup_location))); }}
+                />
+              )}
             </div>
 
             <div className='mt-6 flex items-center justify-end gap-2'>
@@ -436,14 +476,14 @@ function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange:
   );
 }
 
-function AccommodationFields({ form, onChange }: { form: typeof EMPTY_ACCOMMODATION; onChange: (f: typeof EMPTY_ACCOMMODATION) => void }) {
+function AccommodationFields({ form, onChange, addressError, onAddressBlur }: { form: typeof EMPTY_ACCOMMODATION; onChange: (f: typeof EMPTY_ACCOMMODATION) => void; addressError?: boolean; onAddressBlur?: () => void }) {
   return (
     <>
       <Field label='Accommodation Name'>
         <input type='text' value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })} placeholder='e.g. Marriott Hotel' className={inputCls} />
       </Field>
-      <Field label='Address'>
-        <input type='text' value={form.address} onChange={(e) => onChange({ ...form, address: e.target.value })} placeholder='Enter address' className={inputCls} />
+      <Field label='Address' error={addressError ? 'Address not found. Try a more specific search.' : undefined}>
+        <input type='text' value={form.address} onChange={(e) => onChange({ ...form, address: e.target.value })} onBlur={onAddressBlur} placeholder='Enter address' className={addressError ? inputErrorCls : inputCls} />
       </Field>
       <Field label='Check-in'>
         <input type='datetime-local' value={form.check_in} onChange={(e) => onChange({ ...form, check_in: e.target.value })} className={inputCls} />
@@ -455,7 +495,7 @@ function AccommodationFields({ form, onChange }: { form: typeof EMPTY_ACCOMMODAT
   );
 }
 
-function RentalFields({ form, onChange }: { form: typeof EMPTY_RENTAL; onChange: (f: typeof EMPTY_RENTAL) => void }) {
+function RentalFields({ form, onChange, pickupError, onPickupBlur }: { form: typeof EMPTY_RENTAL; onChange: (f: typeof EMPTY_RENTAL) => void; pickupError?: boolean; onPickupBlur?: () => void }) {
   return (
     <>
       <Field label='Vehicle Type'>
@@ -470,20 +510,22 @@ function RentalFields({ form, onChange }: { form: typeof EMPTY_RENTAL; onChange:
       <Field label='Return Date & Time'>
         <input type='datetime-local' value={form.return_date} onChange={(e) => onChange({ ...form, return_date: e.target.value })} className={inputCls} />
       </Field>
-      <Field label='Pick-up Location'>
-        <input type='text' value={form.pickup_location} onChange={(e) => onChange({ ...form, pickup_location: e.target.value })} placeholder='Enter pick-up location' className={inputCls} />
+      <Field label='Pick-up Location' error={pickupError ? 'Location not found. Try a more specific search.' : undefined}>
+        <input type='text' value={form.pickup_location} onChange={(e) => onChange({ ...form, pickup_location: e.target.value })} onBlur={onPickupBlur} placeholder='Enter pick-up location' className={pickupError ? inputErrorCls : inputCls} />
       </Field>
     </>
   );
 }
 
 const inputCls = 'w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]';
+const inputErrorCls = 'w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none border border-red-400 focus:ring-2 focus:ring-red-200';
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
   return (
     <div>
       <label className='block text-sm font-medium text-slate-800 mb-1'>{label}</label>
       {children}
+      {error && <p className='mt-1 text-xs text-red-500'>{error}</p>}
     </div>
   );
 }

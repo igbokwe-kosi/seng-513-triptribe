@@ -30,12 +30,12 @@ html, body {
 }
 
 /* Page title */
-.title {
-    font-size: 28px;
-    font-weight: 700;
+.pageTitle {
+    font-size: 28px !important;
+    font-weight: 400;
     color: #25415c;
-    margin-bottom: 24px;
-    text-align: center;
+    margin-bottom: 16px;
+    text-align: left;
 }
 
 /* Cards */

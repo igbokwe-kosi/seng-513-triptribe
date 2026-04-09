@@ -3,6 +3,7 @@
 // Still need implementation of new backend / frontend connections!
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import {
   PaperAirplaneIcon,
@@ -38,9 +39,10 @@ export default function FriendsPage() {
   );
   const [groups, setGroups] = useState<any[]>([]);
   const [newGroupName, setNewGroupName] = useState("");
-
   const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const router = useRouter();
 
   const apiBase = 'http://localhost:8000/api';
   const getAuthHeaders = () => ({
@@ -227,6 +229,24 @@ export default function FriendsPage() {
       console.log("ERROR:", err);
     }
   };
+  
+  const handleLeaveGroup = async (group: any) => {
+    try {
+      const res = await fetch(`${apiBase}/groups/${group.id}/leave/`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Failed to leave group");
+        return;
+      }
+      setGroups((prev) => prev.filter((g) => g.id !== group.id));
+      alert("Left group successfully.");
+    } catch {
+      alert("Something went wrong!");
+    }
+  };
 
   useEffect(() => {
   const init = async () => {
@@ -245,6 +265,11 @@ export default function FriendsPage() {
 
   void init();
 }, [loadFriends, loadFriendRequests]);
+
+useEffect(() => {
+  const userId = Number(localStorage.getItem('user_id'));
+  setCurrentUserId(userId);
+}, []);
 
   return (
     <section className='mx-auto w-full max-w-400 pb-20'>
@@ -391,11 +416,30 @@ export default function FriendsPage() {
           <div className="space-y-2">
             {groups.map((g, index) => (
               <div
-                key={g.id || index}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
-              >
-                {g.name}
+              key={g.id || index}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+            >
+              <span>{g.name}</span>            
+              <div className="flex items-center gap-2">
+                {currentUserId === g.leader?.id && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/friends/${g.id}`)}
+                    className="text-xs rounded-md bg-blue-100 px-2 py-1 text-blue-700 hover:bg-blue-200"
+                  >
+                    Edit
+                  </button>
+                )}
+            
+                <button
+                  type="button"
+                  onClick={() => handleLeaveGroup(g)}
+                  className="text-xs rounded-md bg-rose-100 px-2 py-1 text-rose-600 hover:bg-rose-200"
+                >
+                  Leave
+                </button>
               </div>
+            </div>
             ))}
           </div>
         )}
