@@ -55,7 +55,7 @@ export default function MobilePollsPage() {
     const apiBase = "http://localhost:8000/api";
 
     useEffect(() => {
-    fetch(`${apiBase}/polls/`, {
+    fetch(`${apiBase}/trip/${slug}/polls/`, {
         headers: getAuthHeaders(),
     })
         .then((res) => res.json())
