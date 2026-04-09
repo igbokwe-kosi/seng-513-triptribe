@@ -75,7 +75,6 @@ const dashboardSections: DashboardSection[] = [
   },
 ];
 
-
 export default function HomePage() {
 
     // const [friendPendingDelete, setFriendPendingDelete] = useState<Friend | null>(null,);
@@ -98,6 +97,9 @@ export default function HomePage() {
     const [countdownError, setCountdownError] = useState("");
 
     const [selectedTripId, setSelectedTripId] = useState<string>("");
+
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [countdownToDelete, setCountdownToDelete] = useState(null);
 
     // helper function to get the countdown days
     const getDaysLeft = (targetDate: string) => {
@@ -147,6 +149,22 @@ export default function HomePage() {
         } catch (err: any) {
             console.error(err);
             setCountdownError(err.message || "Error creating countdown");
+        }
+    };
+
+    const handleDeleteCountdown = async (id) => {
+        try {
+            const res = await fetch(`/api/trips/countdowns/${id}/`, {
+                method: 'DELETE',
+            });
+
+            if (!res.ok) {
+                throw new Error('Failed to delete from server');
+            }
+
+            setCountdowns((prev) => prev.filter((cd) => cd.id !== id));
+        } catch (error) {
+            console.error('Delete failed:', error);
         }
     };
 
@@ -379,16 +397,33 @@ export default function HomePage() {
                                                 {countdowns.length === 0 ? (
                                                     'You do not have any countdowns.'
                                                 ) : (
+
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                         {countdowns.map((cd) => (
                                                             <div
                                                                 key={cd.id}
-                                                                className="rounded-xl border border-slate-200 bg-white shadow-lg p-3"
+                                                                className="rounded-xl border border-slate-200 bg-white shadow-lg p-3 flex flex-col gap-2"
                                                             >
-                                                                <h3 className="text-sm font-semibold text-slate-900">{cd.title}</h3>
-                                                                <p className="text-xs text-slate-500">
-                                                                    {getDaysLeft(cd.target_date)} days left
-                                                                </p>
+                                                                <div className="flex justify-between items-start">
+                                                                    <div>
+                                                                        <h3 className="text-sm font-semibold text-slate-900">{cd.title}</h3>
+                                                                        <p className="text-xs text-slate-500">
+                                                                            {getDaysLeft(cd.target_date)} days left
+                                                                        </p>
+                                                                    </div>
+
+                                                                    {/* DELETE BUTTON */}
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            setCountdownToDelete(cd.id);
+                                                                            setShowDeleteModal(true);
+                                                                        }}
+                                                                        className="text-xs text-red-500 hover:text-red-700 font-semibold"
+                                                                    >
+                                                                        🗑
+                                                                    </button>
+                                                                </div>
+
                                                                 {cd.description && (
                                                                     <p className="text-xs text-slate-400">{cd.description}</p>
                                                                 )}
@@ -510,6 +545,44 @@ export default function HomePage() {
                                         >
                                             {section.actionLabel}
                                         </button>
+                                    )}
+
+                                    {showDeleteModal && (
+                                        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+                                            <div className="bg-white rounded-xl shadow-lg p-5 w-[300px] flex flex-col gap-3">
+                                                <h2 className="text-sm font-semibold text-slate-900">
+                                                    Delete Countdown
+                                                </h2>
+                                                <p className="text-xs text-slate-500">
+                                                    Are you sure you want to delete this countdown?
+                                                </p>
+
+                                                <div className="flex justify-end gap-2 mt-2">
+                                                    {/* Cancel */}
+                                                    <button
+                                                        onClick={() => {
+                                                            setShowDeleteModal(false);
+                                                            setCountdownToDelete(null);
+                                                        }}
+                                                        className="px-3 py-1 text-xs rounded border"
+                                                    >
+                                                        Cancel
+                                                    </button>
+
+                                                    {/* Confirm Delete */}
+                                                    <button
+                                                        onClick={() => {
+                                                            handleDeleteCountdown(countdownToDelete);
+                                                            setShowDeleteModal(false);
+                                                            setCountdownToDelete(null);
+                                                        }}
+                                                        className="px-3 py-1 text-xs rounded bg-red-500 text-white hover:bg-red-600"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
                                     )}
 
                                 </div>
