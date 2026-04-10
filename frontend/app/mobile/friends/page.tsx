@@ -259,7 +259,10 @@ export default function MobileFriendsPage() {
                                         <div className={styles.dropdownMenu}>
                                             <button
                                                 className={styles.dropdownItem}
-                                                onClick={() => removeFriend(friend.id)}
+                                                onClick={() => {
+                                                    setFriendToRemove(friend.id);
+                                                    setShowRemoveModal(true);
+                                                }}
                                             >
                                                 Remove Friend
                                             </button>
