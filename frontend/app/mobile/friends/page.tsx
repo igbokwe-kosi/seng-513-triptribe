@@ -83,6 +83,8 @@ export default function MobileFriendsPage() {
         void Promise.all([loadFriends(), loadFriendRequests(), loadGroups()]);
     }, [loadFriends, loadFriendRequests, loadGroups]);
 
+    const [showInviteModal, setShowInviteModal] = useState(false);
+    const [inviteMessage, setInviteMessage] = useState("");
     const sendFriendRequest = async () => {
         if (!searchQuery.trim()) return;
         try {
