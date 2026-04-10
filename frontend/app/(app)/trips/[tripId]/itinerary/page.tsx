@@ -1,4 +1,3 @@
-// calendar grid layout inspired by https://www.youtube.com/watch?v=fBJgzK9DV64 (Google Calendar Clone with Reactjs | Nextjs)
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -41,6 +40,13 @@ type ItineraryEvent = {
   location: string;
   details: string;
   color: string;
+};
+
+type PositionedEvent = ItineraryEvent & {
+  top: number;
+  height: number;
+  left: number;
+  width: number;
 };
 
 type Trip = {
@@ -129,6 +135,70 @@ function formatHour(h: number): string {
   if (h === 12) return '12 PM';
   if (h < 12) return `${h} AM`;
   return `${h - 12} PM`;
+}
+
+function layoutDayEvents(dayEvents: ItineraryEvent[]): PositionedEvent[] {
+  if (dayEvents.length === 0) return [];
+
+  const withPos = dayEvents
+    .map((e) => {
+      const startMin = timeToMinutes(e.startTime || '00:00');
+      const rawEnd = e.endTime ? timeToMinutes(e.endTime) : startMin + 60;
+      const endMin = Math.max(rawEnd, startMin + 30);
+      return {
+        ...e,
+        startMin,
+        endMin,
+        top: minutesToPx(startMin),
+        height: Math.max(minutesToPx(endMin - startMin), 24),
+      };
+    })
+    .sort((a, b) => a.startMin - b.startMin);
+
+  const groups: typeof withPos[] = [];
+  let group: typeof withPos = [];
+  let groupEndMin = -1;
+
+  for (const ev of withPos) {
+    if (ev.startMin >= groupEndMin) {
+      if (group.length) groups.push(group);
+      group = [ev];
+      groupEndMin = ev.endMin;
+    } else {
+      group.push(ev);
+      groupEndMin = Math.max(groupEndMin, ev.endMin);
+    }
+  }
+  if (group.length) groups.push(group);
+
+  const positioned: PositionedEvent[] = [];
+
+  for (const g of groups) {
+    const colEnds: number[] = [];
+    const colIdx: number[] = [];
+
+    for (const ev of g) {
+      let c = colEnds.findIndex((end) => ev.startMin >= end);
+      if (c === -1) {
+        c = colEnds.length;
+        colEnds.push(ev.endMin);
+      } else {
+        colEnds[c] = ev.endMin;
+      }
+      colIdx.push(c);
+    }
+
+    const numCols = colEnds.length;
+    g.forEach((ev, i) => {
+      positioned.push({
+        ...ev,
+        left: colIdx[i] / numCols,
+        width: 1 / numCols,
+      });
+    });
+  }
+
+  return positioned;
 }
 
 export default function ItineraryPage() {
@@ -297,7 +367,6 @@ export default function ItineraryPage() {
           className='overflow-auto rounded-xl border border-gray-200'
           style={{ maxHeight: '70vh' }}
         >
-          {/* Day headers */}
           <div
             className='sticky top-0 z-20 flex bg-white border-b border-gray-200'
             style={{ minWidth: TIME_COL_WIDTH + tripDates.length * DAY_COL_WIDTH }}
@@ -322,12 +391,10 @@ export default function ItineraryPage() {
             })}
           </div>
 
-          {/* Grid body */}
           <div
             className='relative flex'
             style={{ height: totalHeight, minWidth: TIME_COL_WIDTH + tripDates.length * DAY_COL_WIDTH }}
           >
-            {/* Time column */}
             <div
               className='sticky left-0 z-10 bg-white border-r border-gray-200 shrink-0'
               style={{ width: TIME_COL_WIDTH, minWidth: TIME_COL_WIDTH }}
@@ -343,10 +410,10 @@ export default function ItineraryPage() {
               ))}
             </div>
 
-            {/* Day columns */}
             {tripDates.map((date) => {
               const isToday = date === today;
               const dayEvents = events.filter((e) => e.date === date);
+              const positioned = layoutDayEvents(dayEvents);
 
               return (
                 <div
@@ -362,34 +429,35 @@ export default function ItineraryPage() {
                     />
                   ))}
 
-                  {dayEvents.map((ev) => {
-                    const startMin = timeToMinutes(ev.startTime || '00:00');
-                    const top = minutesToPx(startMin);
-                    return (
-                      <button
-                        key={ev.id}
-                        type='button'
-                        className='absolute rounded-lg px-2 py-1 overflow-hidden hover:opacity-90 transition text-white text-left text-xs cursor-pointer focus:outline-none'
-                        style={{
-                          top: top + 1,
-                          height: 40,
-                          left: 3,
-                          right: 3,
-                          backgroundColor: ev.color,
-                        }}
-                        onClick={() => {
-                          setEditingEvent(ev);
-                          setEditForm({ name: ev.name, startTime: ev.startTime, endTime: ev.endTime, location: ev.location, details: ev.details });
-                          setEditError('');
-                        }}
-                      >
-                        <p className='font-semibold leading-tight truncate'>{ev.name}</p>
-                        {ev.startTime && (
-                          <p className='opacity-80 leading-tight truncate'>{ev.startTime}</p>
-                        )}
-                      </button>
-                    );
-                  })}
+                  {positioned.map((ev) => (
+                    <button
+                      key={ev.id}
+                      type='button'
+                      className='absolute rounded-lg px-2 py-1 overflow-hidden hover:opacity-90 hover:brightness-95 transition text-white text-left text-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1'
+                      style={{
+                        top: ev.top + 1,
+                        height: ev.height - 2,
+                        left: `calc(${ev.left * 100}% + 3px)`,
+                        width: `calc(${ev.width * 100}% - 6px)`,
+                        backgroundColor: ev.color,
+                      }}
+                      onClick={() => {
+                        setEditingEvent(ev);
+                        setEditForm({ name: ev.name, startTime: ev.startTime, endTime: ev.endTime, location: ev.location, details: ev.details });
+                        setEditError('');
+                      }}
+                    >
+                      <p className='font-semibold leading-tight truncate'>{ev.name}</p>
+                      {ev.startTime && (
+                        <p className='opacity-80 leading-tight truncate'>
+                          {ev.startTime}{ev.endTime ? ` – ${ev.endTime}` : ''}
+                        </p>
+                      )}
+                      {ev.location && ev.height >= 56 && (
+                        <p className='opacity-70 leading-tight truncate text-[10px]'>{ev.location}</p>
+                      )}
+                    </button>
+                  ))}
                 </div>
               );
             })}
@@ -397,7 +465,6 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {/* Delete Confirmation */}
       {eventPendingDelete ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
@@ -443,7 +510,6 @@ export default function ItineraryPage() {
         </div>
       ) : null}
 
-      {/* Edit Activity Modal */}
       {editingEvent ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
@@ -478,14 +544,25 @@ export default function ItineraryPage() {
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
-              <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>Time</label>
-                <input
-                  type='time'
-                  value={editForm.startTime}
-                  onChange={(e) => setEditForm({ ...editForm, startTime: e.target.value })}
-                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                />
+              <div className='grid grid-cols-2 gap-3'>
+                <div>
+                  <label className='block text-sm font-medium text-slate-800 mb-1'>Start Time</label>
+                  <input
+                    type='time'
+                    value={editForm.startTime}
+                    onChange={(e) => setEditForm({ ...editForm, startTime: e.target.value })}
+                    className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  />
+                </div>
+                <div>
+                  <label className='block text-sm font-medium text-slate-800 mb-1'>End Time</label>
+                  <input
+                    type='time'
+                    value={editForm.endTime}
+                    onChange={(e) => setEditForm({ ...editForm, endTime: e.target.value })}
+                    className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  />
+                </div>
               </div>
               <div>
                 <label className='block text-sm font-medium text-slate-800 mb-1'>Event Location</label>
@@ -530,7 +607,6 @@ export default function ItineraryPage() {
         </div>
       ) : null}
 
-      {/* New Activity Modal */}
       {showModal ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
@@ -580,14 +656,25 @@ export default function ItineraryPage() {
                 />
               </div>
 
-              <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>Start Time</label>
-                <input
-                  type='time'
-                  value={form.startTime}
-                  onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
-                />
+              <div className='grid grid-cols-2 gap-3'>
+                <div>
+                  <label className='block text-sm font-medium text-slate-800 mb-1'>Start Time</label>
+                  <input
+                    type='time'
+                    value={form.startTime}
+                    onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                    className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  />
+                </div>
+                <div>
+                  <label className='block text-sm font-medium text-slate-800 mb-1'>End Time</label>
+                  <input
+                    type='time'
+                    value={form.endTime}
+                    onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                    className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  />
+                </div>
               </div>
 
               <div>
