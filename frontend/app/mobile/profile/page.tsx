@@ -172,6 +172,12 @@ export default function MobileProfilePage() {
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
+                    <label>Email</label>
+                    <input
+                    type="email"
+                    value={user.email}
+                    disabled
+                    />
 
                     <label>Name</label>
                     <input
