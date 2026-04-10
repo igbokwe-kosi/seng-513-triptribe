@@ -134,15 +134,19 @@ export default function PollingPage() {
   }
 
   async function handleDecide(pollId: number, decision: 'approved' | 'vetoed') {
-    const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ decision }),
-    });
-    if (res.ok) {
-      setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
-    }
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ decision }),
+      });
+      if (res.ok) {
+          if (decision === 'vetoed') {
+              setPolls((prev) => prev.filter((p) => p.id !== pollId));
+          } else {
+              setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
+          }
+      }
   }
 
   async function handleSubmitNewPoll() {
