@@ -1,14 +1,12 @@
+// calendar grid layout inspired by https://www.youtube.com/watch?v=fBJgzK9DV64 (Google Calendar Clone with Reactjs | Nextjs)
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   XMarkIcon,
   ChevronDownIcon,
-  ClockIcon,
-  MapPinIcon,
-  PencilIcon,
   TrashIcon,
 } from '@heroicons/react/20/solid';
 
@@ -27,11 +25,19 @@ function colorForId(id: number): string {
   return COLOR_PALETTE[id % COLOR_PALETTE.length];
 }
 
+const HOUR_HEIGHT = 64;
+const START_HOUR = 0;
+const END_HOUR = 24;
+const TOTAL_HOURS = END_HOUR - START_HOUR;
+const DAY_COL_WIDTH = 180;
+const TIME_COL_WIDTH = 56;
+
 type ItineraryEvent = {
   id: number;
-  date: string; // YYYY-MM-DD
+  date: string;
   name: string;
-  time: string;
+  startTime: string;
+  endTime: string;
   location: string;
   details: string;
   color: string;
@@ -56,7 +62,8 @@ type Activity = {
 const EMPTY_FORM = {
   date: '',
   name: '',
-  time: '',
+  startTime: '',
+  endTime: '',
   location: '',
   details: '',
 };
@@ -75,7 +82,6 @@ function generateTripDates(start: string, end: string): string[] {
 function parseDesc(desc: string): { location: string; details: string } {
   const trimmed = (desc ?? '').trim();
   if (!trimmed) return { location: '', details: '' };
-
   const [firstLine, ...rest] = trimmed.split('\n');
   if (firstLine?.startsWith('Location: ')) {
     return {
@@ -94,25 +100,35 @@ function buildDesc(location: string, details: string): string {
   return det;
 }
 
-function sortEvents(evts: ItineraryEvent[]): ItineraryEvent[] {
-  return [...evts].sort((a, b) => {
-    const keyA = `${a.date}T${a.time || '00:00'}`;
-    const keyB = `${b.date}T${b.time || '00:00'}`;
-    return keyA.localeCompare(keyB);
-  });
-}
-
 function toEvent(raw: Activity): ItineraryEvent {
   const { location, details } = parseDesc(raw.desc);
   return {
     id: raw.id,
     date: raw.date?.slice(0, 10) ?? '',
     name: raw.name,
-    time: (raw.start_time ?? '').slice(0, 5),
+    startTime: (raw.start_time ?? '').slice(0, 5),
+    endTime: (raw.end_time ?? '').slice(0, 5),
     location,
     details,
     color: colorForId(raw.id),
   };
+}
+
+function timeToMinutes(time: string): number {
+  if (!time) return 0;
+  const [h, m] = time.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function minutesToPx(minutes: number): number {
+  return (minutes / 60) * HOUR_HEIGHT;
+}
+
+function formatHour(h: number): string {
+  if (h === 0) return '12 AM';
+  if (h === 12) return '12 PM';
+  if (h < 12) return `${h} AM`;
+  return `${h - 12} PM`;
 }
 
 export default function ItineraryPage() {
@@ -128,35 +144,33 @@ export default function ItineraryPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  const [editingEvent, setEditingEvent] = useState<{
-    event: ItineraryEvent;
-    dayNum: number;
-  } | null>(null);
-  const [editForm, setEditForm] = useState({ name: '', time: '', location: '', details: '' });
+  const [editingEvent, setEditingEvent] = useState<ItineraryEvent | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', startTime: '', endTime: '', location: '', details: '' });
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
-  const [eventPendingDelete, setEventPendingDelete] =
-    useState<ItineraryEvent | null>(null);
+
+  const [eventPendingDelete, setEventPendingDelete] = useState<ItineraryEvent | null>(null);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const token =
     typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
   const headers = { Authorization: `Bearer ${token}` };
 
+  const today = new Date().toISOString().split('T')[0];
+
   useEffect(() => {
     Promise.all([
       fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/activities/`, {
-        headers,
-      }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/activities/`, { headers }),
     ])
       .then(async ([tripRes, actRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
         const tripData: Trip = await tripRes.json();
         const activities: Activity[] = actRes.ok ? await actRes.json() : [];
-
         setTrip(tripData);
         setTripDates(generateTripDates(tripData.start_date, tripData.end_date));
-        setEvents(sortEvents(activities.map(toEvent)));
+        setEvents(activities.map(toEvent));
       })
       .catch(() => setError('Could not load itinerary.'))
       .finally(() => setLoading(false));
@@ -165,9 +179,6 @@ export default function ItineraryPage() {
 
   async function handleSubmit() {
     if (!form.date || !form.name.trim()) return;
-    const desc = buildDesc(form.location, form.details);
-    if (!desc) return;
-
     setSubmitting(true);
     setSubmitError('');
     try {
@@ -175,29 +186,24 @@ export default function ItineraryPage() {
         `http://localhost:8000/api/trips/${tripId}/activities/`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({
             name: form.name.trim(),
-            desc,
+            desc: buildDesc(form.location, form.details),
             date: `${form.date}T00:00:00`,
-            start_time: form.time || null,
-            end_time: null,
+            start_time: form.startTime || null,
+            end_time: form.endTime || null,
           }),
         },
       );
       const data = await res.json();
       if (!res.ok) {
         setSubmitError(
-          typeof data === 'object'
-            ? Object.values(data).flat().join(' ')
-            : 'Failed to add activity.',
+          typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to add activity.',
         );
         return;
       }
-      setEvents((prev) => sortEvents([...prev, toEvent(data as Activity)]));
+      setEvents((prev) => [...prev, toEvent(data as Activity)]);
       handleClose();
     } finally {
       setSubmitting(false);
@@ -216,9 +222,7 @@ export default function ItineraryPage() {
       `http://localhost:8000/api/trips/${tripId}/activities/${eventPendingDelete.id}/`,
       { method: 'DELETE', headers },
     );
-    if (res.ok) {
-      setEvents((prev) => prev.filter((e) => e.id !== eventPendingDelete.id));
-    }
+    if (res.ok) setEvents((prev) => prev.filter((e) => e.id !== eventPendingDelete.id));
     setEventPendingDelete(null);
   }
 
@@ -227,37 +231,28 @@ export default function ItineraryPage() {
     setEditSubmitting(true);
     setEditError('');
     try {
-      const existing = editingEvent.event;
-      const desc = buildDesc(editForm.location, editForm.details);
       const res = await fetch(
-        `http://localhost:8000/api/trips/${tripId}/activities/${existing.id}/`,
+        `http://localhost:8000/api/trips/${tripId}/activities/${editingEvent.id}/`,
         {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({
             name: editForm.name.trim(),
-            desc,
-            date: `${existing.date}T00:00:00`,
-            start_time: editForm.time || null,
-            end_time: null,
+            desc: buildDesc(editForm.location, editForm.details),
+            date: `${editingEvent.date}T00:00:00`,
+            start_time: editForm.startTime || null,
+            end_time: editForm.endTime || null,
           }),
         },
       );
       const data = await res.json();
       if (!res.ok) {
         setEditError(
-          typeof data === 'object'
-            ? Object.values(data).flat().join(' ')
-            : 'Failed to update.',
+          typeof data === 'object' ? Object.values(data).flat().join(' ') : 'Failed to update.',
         );
         return;
       }
-      setEvents((prev) =>
-        sortEvents(prev.map((e) => (e.id === existing.id ? toEvent(data as Activity) : e))),
-      );
+      setEvents((prev) => prev.map((e) => (e.id === editingEvent.id ? toEvent(data as Activity) : e)));
       setEditingEvent(null);
     } finally {
       setEditSubmitting(false);
@@ -265,17 +260,13 @@ export default function ItineraryPage() {
   }
 
   if (loading) return <p className='text-slate-600'>Loading...</p>;
-  if (error || !trip)
-    return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
+  if (error || !trip) return <p className='text-slate-600'>{error || 'Trip not found.'}</p>;
 
-  const startDate = new Date(trip.start_date).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-  });
-  const endDate = new Date(trip.end_date).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-  });
+  const startDateLabel = new Date(trip.start_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const endDateLabel = new Date(trip.end_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+  const hours = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i);
+  const totalHeight = TOTAL_HOURS * HOUR_HEIGHT;
 
   return (
     <div className='text-black'>
@@ -284,15 +275,10 @@ export default function ItineraryPage() {
           {trip.name}
         </h1>
       </Link>
-      <h2 className='text-lg font-bold text-slate-800 mb-1'>
-        Itinerary Details
-      </h2>
-      <p className='text-sm text-slate-500 mb-8'>
-        {startDate} - {endDate}
-      </p>
+      <h2 className='text-lg font-bold text-slate-800 mb-1'>Itinerary Details</h2>
+      <p className='text-sm text-slate-500 mb-8'>{startDateLabel} – {endDateLabel}</p>
 
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-        {/* Create new event row */}
         <div className='flex items-center gap-3 mb-6'>
           <span className='flex-1 text-sm text-slate-400 border border-gray-200 rounded-lg px-3 py-2'>
             Create New Event
@@ -306,75 +292,109 @@ export default function ItineraryPage() {
           </button>
         </div>
 
-        {/* Event list or empty state */}
-        {events.length === 0 ? (
-          <p className='text-sm text-slate-500'>
-            No events yet — add one above to get started.
-          </p>
-        ) : (
-          <ul className='space-y-3'>
-            {events.map((event) => {
-              const dayNum = tripDates.indexOf(event.date) + 1;
+        <div
+          ref={scrollRef}
+          className='overflow-auto rounded-xl border border-gray-200'
+          style={{ maxHeight: '70vh' }}
+        >
+          {/* Day headers */}
+          <div
+            className='sticky top-0 z-20 flex bg-white border-b border-gray-200'
+            style={{ minWidth: TIME_COL_WIDTH + tripDates.length * DAY_COL_WIDTH }}
+          >
+            <div style={{ width: TIME_COL_WIDTH, minWidth: TIME_COL_WIDTH }} />
+            {tripDates.map((date, i) => {
+              const isToday = date === today;
+              const d = new Date(date + 'T00:00:00');
+              const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
               return (
-                <li
-                  key={event.id}
-                  className='flex rounded-xl border border-gray-200 overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'
+                <div
+                  key={date}
+                  style={{ width: DAY_COL_WIDTH, minWidth: DAY_COL_WIDTH }}
+                  className={`flex flex-col items-center py-2 border-l border-gray-200 text-xs font-semibold select-none ${
+                    isToday ? 'bg-[#e6faf8] text-[#00c8b3]' : 'text-slate-600'
+                  }`}
                 >
-                  {/* Left stub — now colored per event */}
-                  <div
-                    className='relative flex w-14 shrink-0 items-center justify-center'
-                    style={{
-                      backgroundColor: event.color,
-                      backgroundImage: `radial-gradient(circle at -5px 50%, transparent 9px, ${event.color} 9px)`,
-                    }}
-                  >
-                    <span className='-rotate-90 whitespace-nowrap text-xs font-semibold text-white'>
-                      {dayNum > 0 ? `Day ${dayNum}` : event.date}
-                    </span>
-                    <div className='absolute right-0 top-0 h-full border-r-2 border-dashed border-white/40' />
-                  </div>
-
-                  {/* Content */}
-                  <div className='flex flex-1 flex-col justify-center gap-2 px-4 py-9.75'>
-                    <div className='grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-4'>
-                      <span className='text-sm font-medium text-slate-700'>
-                        {event.name}
-                      </span>
-                      <span className='flex items-center gap-1 text-sm text-slate-500'>
-                        <ClockIcon className='h-4 w-4 shrink-0' />
-                        {event.time || '—'}
-                      </span>
-                      <span className='flex items-center gap-1 text-sm text-slate-500'>
-                        <MapPinIcon className='h-4 w-4 shrink-0' />
-                        {event.location || '—'}
-                      </span>
-                      <div className='flex items-center gap-2'>
-                        <button
-                          type='button'
-                          onClick={() => {
-                            setEditingEvent({ event, dayNum });
-                            setEditForm({ name: event.name, time: event.time, location: event.location, details: event.details });
-                            setEditError('');
-                          }}
-                          className='text-slate-400 hover:text-slate-600 transition'
-                        >
-                          <PencilIcon className='h-4 w-4' />
-                        </button>
-                        <button
-                          type='button'
-                          onClick={() => setEventPendingDelete(event)}
-                          className='text-slate-400 hover:text-rose-500 transition'
-                        >
-                          <TrashIcon className='h-4 w-4' />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </li>
+                  <span>Day {i + 1}</span>
+                  <span className='font-normal text-slate-400'>{label}</span>
+                </div>
               );
             })}
-          </ul>
-        )}
+          </div>
+
+          {/* Grid body */}
+          <div
+            className='relative flex'
+            style={{ height: totalHeight, minWidth: TIME_COL_WIDTH + tripDates.length * DAY_COL_WIDTH }}
+          >
+            {/* Time column */}
+            <div
+              className='sticky left-0 z-10 bg-white border-r border-gray-200 shrink-0'
+              style={{ width: TIME_COL_WIDTH, minWidth: TIME_COL_WIDTH }}
+            >
+              {hours.map((h) => (
+                <div
+                  key={h}
+                  className='absolute w-full flex items-start justify-end pr-2 pt-0.5'
+                  style={{ top: (h - START_HOUR) * HOUR_HEIGHT, height: HOUR_HEIGHT }}
+                >
+                  <span className='text-[10px] text-slate-400 leading-none'>{formatHour(h)}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Day columns */}
+            {tripDates.map((date) => {
+              const isToday = date === today;
+              const dayEvents = events.filter((e) => e.date === date);
+
+              return (
+                <div
+                  key={date}
+                  className={`relative border-l border-gray-200 shrink-0 ${isToday ? 'bg-[#f0fdfb]' : ''}`}
+                  style={{ width: DAY_COL_WIDTH, height: totalHeight }}
+                >
+                  {hours.map((h) => (
+                    <div
+                      key={h}
+                      className='absolute w-full border-t border-gray-100'
+                      style={{ top: (h - START_HOUR) * HOUR_HEIGHT }}
+                    />
+                  ))}
+
+                  {dayEvents.map((ev) => {
+                    const startMin = timeToMinutes(ev.startTime || '00:00');
+                    const top = minutesToPx(startMin);
+                    return (
+                      <button
+                        key={ev.id}
+                        type='button'
+                        className='absolute rounded-lg px-2 py-1 overflow-hidden hover:opacity-90 transition text-white text-left text-xs cursor-pointer focus:outline-none'
+                        style={{
+                          top: top + 1,
+                          height: 40,
+                          left: 3,
+                          right: 3,
+                          backgroundColor: ev.color,
+                        }}
+                        onClick={() => {
+                          setEditingEvent(ev);
+                          setEditForm({ name: ev.name, startTime: ev.startTime, endTime: ev.endTime, location: ev.location, details: ev.details });
+                          setEditError('');
+                        }}
+                      >
+                        <p className='font-semibold leading-tight truncate'>{ev.name}</p>
+                        {ev.startTime && (
+                          <p className='opacity-80 leading-tight truncate'>{ev.startTime}</p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Delete Confirmation */}
@@ -434,9 +454,7 @@ export default function ItineraryPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className='flex items-center justify-between mb-2'>
-              <h3 className='text-xl font-bold text-slate-900'>
-                Edit Activity
-              </h3>
+              <h3 className='text-xl font-bold text-slate-900'>Edit Activity</h3>
               <button
                 type='button'
                 onClick={() => setEditingEvent(null)}
@@ -445,66 +463,46 @@ export default function ItineraryPage() {
                 <XMarkIcon className='h-5 w-5' />
               </button>
             </div>
-            <p className='text-sm text-slate-700 mb-5'>
-              Day {editingEvent.dayNum} - {editingEvent.event.date}
-            </p>
+            <p className='text-sm text-slate-700 mb-5'>{editingEvent.date}</p>
 
-            {editError && (
-              <p className='text-xs text-red-600 mb-3'>{editError}</p>
-            )}
+            {editError && <p className='text-xs text-red-600 mb-3'>{editError}</p>}
 
             <div className='space-y-4'>
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Event Name
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Event Name</label>
                 <input
                   type='text'
                   value={editForm.name}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, name: e.target.value })
-                  }
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                   placeholder='Enter event name'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Time
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Time</label>
                 <input
                   type='time'
-                  value={editForm.time}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, time: e.target.value })
-                  }
-                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  value={editForm.startTime}
+                  onChange={(e) => setEditForm({ ...editForm, startTime: e.target.value })}
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Event Location
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Event Location</label>
                 <input
                   type='text'
                   value={editForm.location}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, location: e.target.value })
-                  }
+                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
                   placeholder='Enter Location'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Additional Details
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Additional Details</label>
                 <input
                   type='text'
                   value={editForm.details}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, details: e.target.value })
-                  }
+                  onChange={(e) => setEditForm({ ...editForm, details: e.target.value })}
                   placeholder='Enter Details'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
@@ -539,10 +537,9 @@ export default function ItineraryPage() {
           onClick={handleClose}
         >
           <div
-            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[70vh] overflow-y-auto'
+            className='w-full max-w-md rounded-2xl bg-[#AED6D2] p-6 shadow-xl max-h-[80vh] overflow-y-auto'
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-xl font-bold text-slate-900'>New Activity</h3>
               <button
@@ -555,35 +552,25 @@ export default function ItineraryPage() {
             </div>
 
             <div className='space-y-4'>
-              {/* Choose Event Date */}
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Choose Event Date
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Choose Event Date</label>
                 <div className='relative'>
                   <select
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
                     className='w-full appearance-none rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                   >
-                    <option value='' disabled>
-                      Select a date
-                    </option>
+                    <option value='' disabled>Select a date</option>
                     {tripDates.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
+                      <option key={d} value={d}>{d}</option>
                     ))}
                   </select>
                   <ChevronDownIcon className='pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500' />
                 </div>
               </div>
 
-              {/* Event Name */}
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Event Name
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Event Name</label>
                 <input
                   type='text'
                   value={form.name}
@@ -593,58 +580,41 @@ export default function ItineraryPage() {
                 />
               </div>
 
-              {/* Time */}
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Time
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Start Time</label>
                 <input
                   type='time'
-                  value={form.time}
-                  onChange={(e) => setForm({ ...form, time: e.target.value })}
-                  placeholder='Enter Time'
-                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                  value={form.startTime}
+                  onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
 
-              {/* Event Location */}
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Event Location
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Event Location</label>
                 <input
                   type='text'
                   value={form.location}
-                  onChange={(e) =>
-                    setForm({ ...form, location: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, location: e.target.value })}
                   placeholder='Enter Location'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
 
-              {/* Additional Details */}
               <div>
-                <label className='block text-sm font-medium text-slate-800 mb-1'>
-                  Additional Details
-                </label>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>Additional Details</label>
                 <input
                   type='text'
                   value={form.details}
-                  onChange={(e) =>
-                    setForm({ ...form, details: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, details: e.target.value })}
                   placeholder='Enter Details'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
             </div>
 
-            {submitError && (
-              <p className='text-xs text-red-600 mt-3'>{submitError}</p>
-            )}
+            {submitError && <p className='text-xs text-red-600 mt-3'>{submitError}</p>}
 
-            {/* Actions */}
             <div className='mt-6 flex items-center justify-end gap-2'>
               <button
                 type='button'
