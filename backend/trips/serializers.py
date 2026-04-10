@@ -133,7 +133,7 @@ class AccommodationSerializer(serializers.ModelSerializer):
             
         if check_in and check_out and check_out <= check_in:
             raise serializers.ValidationError(
-                "check_out must be after check_in."
+                "Check-out must be after check-in."
             )
 
         return data
