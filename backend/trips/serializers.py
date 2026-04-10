@@ -84,7 +84,7 @@ class ActivitySerializer(serializers.ModelSerializer):
             elif timezone.is_aware(activity_date) and timezone.is_naive(trip_start):
                 activity_date = timezone.make_naive(activity_date)
 
-            if activity_date < trip_start or activity_date > trip_end:
+            if activity_date.date() < trip_start.date() or activity_date.date() > trip_end.date():
                 raise serializers.ValidationError(
                     "Activity date must be within the trip dates."
                 )
