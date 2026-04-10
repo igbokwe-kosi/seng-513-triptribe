@@ -302,6 +302,56 @@ export default function PollingPage() {
         )}
       </div>
 
+      {/* Display accepted trips*/}
+      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
+        <div className='flex items-center justify-between mb-6'>
+          <p className='text-base font-semibold text-slate-800'>View Accepted Polls</p>
+        </div>
+
+        {polls.length === 0 ? (
+          <p className='text-sm text-slate-500'>There are currently no polls.</p>
+        ) : (
+          <div className='space-y-4'>
+            {polls.map((poll) => {
+              const unanswered = Math.max(0, memberCount - poll.yes_count - poll.no_count);
+              const myVote = userVotes[poll.id];
+              const hasVoted = poll.id in userVotes;
+
+              return (
+                <div key={poll.id} className='rounded-xl border border-gray-200 p-5'>
+                  <div className='flex items-start justify-between gap-4 mb-1'>
+                    <h3 className='text-base font-bold text-slate-900'>{poll.name}</h3>
+                  </div>
+
+                  <p className='text-sm text-slate-500 mb-3'>{poll.desc}</p>
+
+                  <div className='flex items-center gap-4 text-sm text-slate-500 mb-4'>
+                    <span className='flex items-center gap-1'>
+                      <CalendarIcon className='h-4 w-4' />
+                      {poll.date}
+                    </span>
+                    {poll.start_time && (
+                      <span className='flex items-center gap-1'>
+                        <ClockIcon className='h-4 w-4' />
+                        {poll.start_time}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className='border-t border-gray-100 pt-4'>
+                    {poll.status === 'open' && hasVoted && (
+                      <p className='mt-3 text-sm text-slate-500'>
+                        You voted <span className='font-semibold'>{myVote ? 'Yes' : 'No'}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* New Poll Modal */}
       {showNewPoll && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4' onClick={handleCloseNewPoll}>
