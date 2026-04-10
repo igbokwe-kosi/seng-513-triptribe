@@ -15,6 +15,9 @@ export default function HelpPage() {
 
     const exampleImages = ["/palmbackground.png", "/triptribelogo.png", "/palmbackground.png"];
 
+    const tripImages = ["/help/trips1.2.png", "/help/trips2.1.png", "/help/trips3.png","/help/trips4.png"];
+
+
     return (
 
 
@@ -88,7 +91,7 @@ export default function HelpPage() {
                         {/* Image */}
                         <div className={styles.imageBox}>
                             <Image
-                                src="/palmbackground.png"
+                                src="/help/roles.png"
                                 alt="Roles screenshot"
                                 fill
                                 className={styles.image}
@@ -98,7 +101,34 @@ export default function HelpPage() {
                         {/* Text */}
                         <div className={styles.textBox}>
                             <h2>Roles</h2>
-                            <p>Explanation about roles goes here...</p>
+                            <p>Roles
+                                While using TripTribe creating a trip allows you to assign different roles to friends added to trips.
+                            </p>
+                            <br />
+                            <br />
+
+                            <p>Leader</p>
+
+                            <p>
+                                Leaders have ultimate power, allowing them to veto votes in polls, create itinerary plans without polling, edit trip details, change roles of members, and much more.
+                            </p>
+                            <br />
+                            <br />
+
+                            <p>Member</p>
+
+                            <p>
+                                Members have the ability to add polls and itinerary plans but must be polled and approved by leader.
+
+                            </p>
+                            <br />
+                            <br />
+
+                            <p>Viewer</p>
+
+                            <p>
+                                Viewers are given view only abilities, allowing them to view planning without making any edits or polls.
+                            </p>
                         </div>
 
                     </div>
@@ -107,20 +137,45 @@ export default function HelpPage() {
                 {activeTab === "creating a trip" && (
                     <div className={styles.card}>
 
-                        {/* Image */}
                         <div className={styles.imageBox}>
+
+                            {/* only show arrows if multiple images */}
+                            {tripImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev - 1 + tripImages.length) % tripImages.length
+                                    )
+                                }>
+                                    {"<"}
+                                </button>
+                            )}
+
                             <Image
-                                src="/palmbackground.png"
-                                alt="Roles screenshot"
+                                src={tripImages[activeImageIndex]}
+                                alt="screenshot"
                                 fill
                                 className={styles.image}
                             />
+
+                            {tripImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev + 1) % tripImages.length
+                                    )
+                                }>
+                                    {">"}
+                                </button>
+                            )}
+
                         </div>
 
-                        {/* Text */}
                         <div className={styles.textBox}>
-                            <h2>Roles</h2>
-                            <p>Explanation goes here...</p>
+                            <h2>Creating a Trip</h2>
+                            <p>Navigate to the trips tab on the top navigation bar. Once at the Trips page, navigate to the "Create Trip" button located on the upper left hand side. Once clicked you will be brought to a form to fill out your trip details. Once the form is submitted you will be brought to your trips own page. Enjoy planning!
+                                <br />
+                                <br />
+                            </p>
+                            <p>Note: Creating a trip, you are assigned Leader role by default, to change this negative to "Members" on your trip page to change your role and assign a new Leader in your place.</p>
                         </div>
 
                     </div>
@@ -132,7 +187,7 @@ export default function HelpPage() {
                         {/* Image */}
                         <div className={styles.imageBox}>
                             <Image
-                                src="/help/friends.png"
+                                src="/help/friends1.png"
                                 alt="Friends screenshot"
                                 fill
                                 className={styles.image}

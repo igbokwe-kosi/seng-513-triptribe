@@ -1,6 +1,6 @@
 .container {
     padding: 24px;
-    max-width: 800px;
+    max-width: 1200px;
     margin: 0 auto;
 
 }
@@ -53,7 +53,7 @@
 .card {
     display: flex;
     gap: 20px;
-    align-items: center;
+    align-items: flex-start;
     padding: 20px;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -62,7 +62,7 @@
 
 /* image must NOT block buttons */
 .image {
-    object-fit: cover;
+    object-fit: contain;
     z-index: 1;
 }
 
@@ -97,12 +97,17 @@
 
 .textBox h2 {
     font-weight: 700;
+    font-size: 28px;
+}
+
+.textBox p {
+    font-size: 22px;
 }
 
 .imageBox {
     position: relative;
-    width: 500px;
-    height: 400px;
+    width: 400px;
+    height: 600px;
     overflow: hidden;
 }
 
