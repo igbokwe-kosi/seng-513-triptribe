@@ -66,7 +66,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
   };
 }
 
-const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true };
+const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true, departure_location: '', arrival_location: '' };
 const EMPTY_ACCOMMODATION = { name: '', address: '', check_in: '', check_out: '' };
 const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', pickup_location: '' };
 
