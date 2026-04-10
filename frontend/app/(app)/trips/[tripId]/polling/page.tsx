@@ -216,8 +216,8 @@ export default function PollingPage() {
         </div>
       )}
 
-      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-        <div className='flex items-center justify-between mb-6'>
+      {/* Active Polls Display */}
+      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6'>        <div className='flex items-center justify-between mb-6'>
           <p className='text-base font-semibold text-slate-800'>Create a New Poll</p>
           <button
             type='button'
@@ -361,6 +361,21 @@ export default function PollingPage() {
                   </div>
 
                   <div className='border-t border-gray-100 pt-4'>
+                    <div className='flex items-center gap-4 text-sm font-medium'>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbUpIcon className='h-5 w-5 text-[#00c8b3]' />
+                        {poll.yes_count}
+                      </span>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbDownIcon className='h-5 w-5 text-rose-400' />
+                        {poll.no_count}
+                      </span>
+                      {unanswered > 0 && (
+                        <span className='text-slate-500'>
+                          Unanswered <span className='font-semibold text-slate-700'>{unanswered}</span>
+                        </span>
+                      )}
+                    </div>
                     {poll.status === 'open' && hasVoted && (
                       <p className='mt-3 text-sm text-slate-500'>
                         You voted <span className='font-semibold'>{myVote ? 'Yes' : 'No'}</span>
