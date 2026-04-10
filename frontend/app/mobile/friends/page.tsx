@@ -89,7 +89,7 @@ export default function MobileFriendsPage() {
             const searchRes = await fetch(`${apiBase}/users/search/?q=${searchQuery}`, { headers: getAuthHeaders() });
             const users = await searchRes.json();
             if (!Array.isArray(users) || users.length === 0) {
-                alert("User not found.");
+                console.log("User not found")
                 return;
             }
             const res = await fetch(`${apiBase}/users/friends/send/`, {
