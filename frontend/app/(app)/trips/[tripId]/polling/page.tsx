@@ -66,6 +66,7 @@ export default function PollingPage() {
   const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
   const [memberCount, setMemberCount] = useState(0);
   const [isLeader, setIsLeader] = useState(false);
+  const [isViewer, setIsViewer] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -98,6 +99,7 @@ export default function PollingPage() {
 
         const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === Number(uid));
         setIsLeader(me?.role === 'leader');
+        setIsViewer(me?.role === 'viewer');
 
         // fetch votes for each poll to determine current user's vote
         const voteMap: Record<number, boolean> = {};
@@ -251,14 +253,16 @@ export default function PollingPage() {
       {/* Active Polls Display */}
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6'>        <div className='flex items-center justify-between mb-6'>
           <p className='text-base font-semibold text-slate-800'>Create a New Poll</p>
-          <button
-            type='button'
-            onClick={() => setShowNewPoll(true)}
-            className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
-          >
-            <span className='text-lg leading-none'>+</span>
-            Create Poll
-          </button>
+          {!isViewer && (
+            <button
+              type='button'
+              onClick={() => setShowNewPoll(true)}
+              className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'
+            >
+              <span className='text-lg leading-none'>+</span>
+              Create Poll
+            </button>
+          )}
         </div>
 
         {polls.length === 0 ? (
@@ -310,7 +314,7 @@ export default function PollingPage() {
                     </div>
 
                     {/* Voting buttons */}
-                    {poll.status === 'open' && !hasVoted && (
+                    {poll.status === 'open' && !hasVoted && !isViewer &&(
                       <div className='flex items-center gap-3 mt-4'>
                         <button type='button' onClick={() => handleVote(poll.id, true)}
                           className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
