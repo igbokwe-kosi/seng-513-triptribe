@@ -27,7 +27,7 @@ type UnifiedEntry = {
 };
 
 // Raw backend shapes
-type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean };
+type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean; departure_location?: string;arrival_location?: string; };
 type Accommodation = { id: number; name: string; address: string; check_in: string; check_out: string };
 type Rental = { id: number; type: string; company: string; pickup_date: string; return_date: string; pickup_location: string };
 
@@ -41,7 +41,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
       details: `Flight #${f.flight_number}`,
       time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: dt.toLocaleDateString(),
-      location: f.departing ? 'Departure flight' : 'Return flight',
+      location: `${f.departing ? 'From' : 'To'} airport`,
     };
   }
   if (kind === 'accommodation') {
