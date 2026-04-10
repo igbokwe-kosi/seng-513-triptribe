@@ -370,11 +370,6 @@ export default function PollingPage() {
                         <ThumbDownIcon className='h-5 w-5 text-rose-400' />
                         {poll.no_count}
                       </span>
-                      {unanswered > 0 && (
-                        <span className='text-slate-500'>
-                          Unanswered <span className='font-semibold text-slate-700'>{unanswered}</span>
-                        </span>
-                      )}
                     </div>
                     {poll.status === 'open' && hasVoted && (
                       <p className='mt-3 text-sm text-slate-500'>
