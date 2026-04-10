@@ -9,7 +9,10 @@ export default function MobileSignInPage() {
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [showModal, setShowModal] = useState(false);
-    const [modalMessage, setModalMessage] = useState("");
+    const [forgotEmail, setForgotEmail] = useState("");
+    const [forgotStep, setForgotStep] = useState<"input" | "confirm" | "done">("input");
+    const [forgotError, setForgotError] = useState("");
+    const [forgotLoading, setForgotLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const router = useRouter();
@@ -23,10 +26,7 @@ export default function MobileSignInPage() {
             const res = await fetch("http://localhost:8000/api/auth/login/", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    username: identifier,
-                    password: password,
-                }),
+                body: JSON.stringify({ username: identifier, password }),
             });
 
             const json = await res.json();
@@ -50,17 +50,51 @@ export default function MobileSignInPage() {
         setLoading(false);
     };
 
-    const handleForgotPassword = (e: React.MouseEvent) => {
-        e.preventDefault();
-        if (identifier.trim() !== "") {
-            setModalMessage("Instructions on how to reset your password have been sent to your email.");
-        } else {
-            setModalMessage("Please enter your email first.");
+    const isValidEmail = (email: string) => {
+        const atIndex = email.indexOf("@");
+        return atIndex > 0 && email.indexOf(".", atIndex) > atIndex + 1;
+    };
+
+    const handleForgotSubmit = async () => {
+        setForgotError("");
+        setForgotLoading(true);
+
+        try {
+            const res = await fetch("http://localhost:8000/api/auth/forgot-password/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: forgotEmail }),
+            });
+
+            const json = await res.json();
+            if (!res.ok) {
+                setForgotError(json.error || "Something went wrong.");
+                setForgotLoading(false);
+                return;
+            }
+
+            setForgotStep("done");
+        } catch {
+            setForgotError("Could not connect to server.");
         }
+
+        setForgotLoading(false);
+    };
+
+    const openForgotModal = (e: React.MouseEvent) => {
+        e.preventDefault();
+        setForgotEmail("");
+        setForgotStep("input");
+        setForgotError("");
         setShowModal(true);
     };
 
-    const closeModal = () => setShowModal(false);
+    const closeModal = () => {
+        setShowModal(false);
+        setForgotEmail("");
+        setForgotStep("input");
+        setForgotError("");
+    };
 
     return (
         <main className={styles.container}>
@@ -82,7 +116,6 @@ export default function MobileSignInPage() {
                     required
                     className={styles.input}
                 />
-
                 <input
                     type="password"
                     placeholder="Password"
@@ -99,17 +132,84 @@ export default function MobileSignInPage() {
                 </button>
             </form>
 
-            <a href="#" className={styles.forgotPassword} onClick={handleForgotPassword}>
+            <a href="#" className={styles.forgotPassword} onClick={openForgotModal}>
                 Forgot password?
             </a>
 
+            {/* Forgot Password Modal */}
             {showModal && (
                 <div className={styles.modalOverlay} onClick={closeModal}>
                     <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-                        <p>{modalMessage}</p>
-                        <button onClick={closeModal} className={styles.closeButton}>
-                            Close
-                        </button>
+
+                        {forgotStep === "input" && (
+                            <>
+                                <p style={{ fontWeight: 600, marginBottom: "8px" }}>Reset your password</p>
+                                <p style={{ fontSize: "13px", color: "#666", marginBottom: "12px" }}>
+                                    Enter your email and we'll send you a temporary password.
+                                </p>
+                                <input
+                                    type="text"
+                                    placeholder="Enter your email address"
+                                    value={forgotEmail}
+                                    onChange={(e) => setForgotEmail(e.target.value)}
+                                    style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "8px", border: "1px solid #ccc", fontSize: "13px" }}
+                                />
+                                {forgotError && <p style={{ color: "red", fontSize: "12px", marginBottom: "8px" }}>{forgotError}</p>}
+                                <div style={{ display: "flex", gap: "8px" }}>
+                                    <button
+                                        onClick={() => {
+                                            if (!isValidEmail(forgotEmail)) {
+                                                setForgotError("Please enter a valid email address.");
+                                                return;
+                                            }
+                                            setForgotError("");
+                                            setForgotStep("confirm");
+                                        }}
+                                        className={styles.signInButton}
+                                    >
+                                        Next
+                                    </button>
+                                    <button onClick={closeModal} className='rounded-xl bg-slate-200 px-5 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-300 transition'>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </>
+                        )}
+
+                        {forgotStep === "confirm" && (
+                            <>
+                                <p style={{ fontWeight: 600, marginBottom: "8px" }}>Are you sure?</p>
+                                <p style={{ fontSize: "13px", color: "#666", marginBottom: "12px" }}>
+                                    We'll reset the password for <strong>{forgotEmail}</strong> and send a temporary password to that address.
+                                </p>
+                                {forgotError && <p style={{ color: "red", fontSize: "12px", marginBottom: "8px" }}>{forgotError}</p>}
+                                <div style={{ display: "flex", gap: "8px" }}>
+                                    <button
+                                        onClick={handleForgotSubmit}
+                                        disabled={forgotLoading}
+                                        className={styles.signInButton}
+                                    >
+                                        {forgotLoading ? "Sending..." : "Yes, reset it"}
+                                    </button>
+                                    <button onClick={() => setForgotStep("input")} className='rounded-xl bg-slate-200 px-5 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-300 transition'>
+                                        Back
+                                    </button>
+                                </div>
+                            </>
+                        )}
+
+                        {forgotStep === "done" && (
+                            <>
+                                <p style={{ fontWeight: 600, marginBottom: "8px" }}>Check your email</p>
+                                <p style={{ fontSize: "13px", color: "#666", marginBottom: "12px" }}>
+                                    If an account exists for <strong>{forgotEmail}</strong>, a temporary password has been sent. Log in with it and change your password from your profile page.
+                                </p>
+                                <button onClick={closeModal} className='rounded-xl bg-slate-200 px-5 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-300 transition'>
+                                    Back to login
+                                </button>
+                            </>
+                        )}
+
                     </div>
                 </div>
             )}
