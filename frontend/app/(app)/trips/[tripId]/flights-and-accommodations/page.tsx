@@ -41,7 +41,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
       details: `Flight #${f.flight_number}`,
       time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: dt.toLocaleDateString(),
-      location: '',
+      location: f.departing ? 'Departure flight' : 'Return flight',
     };
   }
   if (kind === 'accommodation') {
