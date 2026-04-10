@@ -15,6 +15,7 @@ type Poll = {
   start_time: string | null;
   end_time: string | null;
   status: PollStatus;
+  tied_to_activity: Boolean;
   yes_count: number;
   no_count: number;
   creator: number;
