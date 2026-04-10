@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type PollStatus = 'open' | 'approved' | 'vetoed';
 
@@ -15,6 +17,7 @@ type Poll = {
   start_time: string | null;
   end_time: string | null;
   status: PollStatus;
+  tied_to_activity: boolean;
   yes_count: number;
   no_count: number;
   creator: number;
@@ -23,6 +26,7 @@ type Poll = {
 const EMPTY_NEW_POLL = {
   name: '',
   desc: '',
+  tied: false,
   date: '',
   start_time: '',
   end_time: '',
@@ -51,17 +55,20 @@ function generateTripDates(start: string, end: string): string[] {
 }
 
 export default function PollingPage() {
+  const { toasts, showToast, dismissToast } = useToast();
   const { tripId } = useParams<{ tripId: string }>();
   const [tripName, setTripName] = useState('');
   const [tripDates, setTripDates] = useState<string[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
+  const activePolls = polls.filter((p) => p.status === 'open');
+  const acceptedPolls = polls.filter((p) => p.status === 'approved');
+  const vetoedPolls = polls.filter((p) => p.status === 'vetoed');
   const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
   const [memberCount, setMemberCount] = useState(0);
   const [isLeader, setIsLeader] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
   const [showNewPoll, setShowNewPoll] = useState(false);
   const [newPoll, setNewPoll] = useState(EMPTY_NEW_POLL);
   const [dateOpen, setDateOpen] = useState(false);
@@ -89,7 +96,7 @@ export default function PollingPage() {
         setPolls(pollsData);
         setMemberCount(membersData.length);
 
-        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === uid);
+        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === Number(uid));
         setIsLeader(me?.role === 'leader');
 
         // fetch votes for each poll to determine current user's vote
@@ -99,7 +106,7 @@ export default function PollingPage() {
             const vRes = await fetch(`http://localhost:8000/api/polls/${poll.id}/votes/`, { headers });
             if (vRes.ok) {
               const votes = await vRes.json();
-              const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === uid);
+              const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === Number(uid));
               if (myVote !== undefined) voteMap[poll.id] = myVote.choice;
             }
           })
@@ -130,42 +137,82 @@ export default function PollingPage() {
   }
 
   async function handleDecide(pollId: number, decision: 'approved' | 'vetoed') {
-    const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ decision }),
-    });
-    if (res.ok) {
-      setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
-    }
+      const token = localStorage.getItem('access_token');
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ decision }),
+      });
+      if (res.ok) {
+          if (decision === 'vetoed') {
+              setPolls((prev) => prev.filter((p) => p.id !== pollId));
+              showToast('Poll rejected and deleted.');
+          } else {
+              setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
+              showToast('Poll approved!');
+          }
+      } else {
+          showToast('Failed to update poll.', 'error');
+      }
   }
 
   async function handleSubmitNewPoll() {
-    if (!newPoll.name.trim() || !newPoll.date) return;
-    setSubmitting(true);
+      if (!newPoll.name.trim() || !newPoll.date) return;
+
+      if (newPoll.tied) {
+          if (!newPoll.start_time || !newPoll.end_time) {
+              showToast('Start time and end time are required for activity-tied polls.', 'error');
+              return;
+          }
+          if (newPoll.start_time >= newPoll.end_time) {
+              showToast('Start time must be before end time.', 'error');
+              return;
+          }
+      }
+
+      setSubmitting(true);
+      const token = localStorage.getItem('access_token');
+      const body: Record<string, string | number | boolean | null> = {
+          name: newPoll.name.trim(),
+          desc: newPoll.desc.trim(),
+          tied_to_activity: newPoll.tied,
+          date: newPoll.date,
+          creator: currentUserId,
+          start_time: newPoll.start_time || null,
+          end_time: newPoll.end_time || null,
+      };
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+      });
+        if (res.ok) {
+            const created: Poll = await res.json();
+            setPolls((prev) => [...prev, created]);
+            setNewPoll(EMPTY_NEW_POLL);
+            setShowNewPoll(false);
+            showToast('Poll created successfully!');
+        } else {
+            const json = await res.json();
+            showToast(json.error || 'Failed to create poll.', 'error');
+        }
+      setSubmitting(false);
+  }
+
+  const [pollPendingDelete, setPollPendingDelete] = useState<number | null>(null);
+
+  async function handleDeletePoll(pollId: number) {
     const token = localStorage.getItem('access_token');
-    const body: Record<string, string | number | null> = {
-      name: newPoll.name.trim(),
-      desc: newPoll.desc.trim(),
-      date: newPoll.date,
-      creator: currentUserId,
-      start_time: newPoll.start_time || null,
-      end_time: newPoll.end_time || null,
-    };
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
+    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/delete/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
-      const created: Poll = await res.json();
-      setPolls((prev) => [...prev, created]);
-      setNewPoll(EMPTY_NEW_POLL);
-      setShowNewPoll(false);
+        setPolls((prev) => prev.filter((p) => p.id !== pollId));
     }
-    setSubmitting(false);
+    setPollPendingDelete(null);
   }
+
 
   function handleCloseNewPoll() {
     setNewPoll(EMPTY_NEW_POLL);
@@ -176,7 +223,10 @@ export default function PollingPage() {
   if (loading) return <p className='text-slate-600'>Loading...</p>;
   if (error) return <p className='text-slate-600'>{error}</p>;
 
+
   return (
+    <>
+    <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     <div className='text-black'>
       <Link href={`/trips/${tripId}`} className='hover:underline'>
         <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
@@ -198,8 +248,8 @@ export default function PollingPage() {
         </div>
       )}
 
-      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-        <div className='flex items-center justify-between mb-6'>
+      {/* Active Polls Display */}
+      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6'>        <div className='flex items-center justify-between mb-6'>
           <p className='text-base font-semibold text-slate-800'>Create a New Poll</p>
           <button
             type='button'
@@ -215,7 +265,7 @@ export default function PollingPage() {
           <p className='text-sm text-slate-500'>There are currently no polls.</p>
         ) : (
           <div className='space-y-4'>
-            {polls.map((poll) => {
+            {activePolls.map((poll) => {
               const unanswered = Math.max(0, memberCount - poll.yes_count - poll.no_count);
               const myVote = userVotes[poll.id];
               const hasVoted = poll.id in userVotes;
@@ -280,19 +330,82 @@ export default function PollingPage() {
 
                     {/* Leader controls */}
                     {isLeader && poll.status === 'open' && (
-                      <div className='mt-4'>
-                        <p className='text-xs font-semibold text-slate-600 mb-2'>Leader Controls</p>
-                        <div className='flex items-center gap-3'>
-                          <button type='button' onClick={() => handleDecide(poll.id, 'approved')}
-                            className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
-                            <CheckCircleIcon className='h-4 w-4' /> Approve
-                          </button>
-                          <button type='button' onClick={() => handleDecide(poll.id, 'vetoed')}
-                            className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
-                            <XCircleIcon className='h-4 w-4' /> Veto
-                          </button>
+                        <div className='mt-4'>
+                            <p className='text-xs font-semibold text-slate-600 mb-2'>Leader Controls</p>
+                            <div className='flex items-center gap-3'>
+                                <button
+                                    type='button'
+                                    onClick={() => handleDecide(poll.id, 'approved')}
+                                    className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
+                                    <CheckCircleIcon className='h-4 w-4' /> Approve
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => setPollPendingDelete(poll.id)}
+                                    className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
+                                    <XCircleIcon className='h-4 w-4' /> Reject
+                                </button>
+                            </div>
                         </div>
-                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Display accepted trips*/}
+      <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
+        <div className='flex items-center justify-between mb-6'>
+          <p className='text-base font-semibold text-slate-800'>View Accepted Polls</p>
+        </div>
+
+        {acceptedPolls.length === 0 ? (
+          <p className='text-sm text-slate-500'>There are currently no polls.</p>
+        ) : (
+          <div className='space-y-4'>
+            {acceptedPolls.map((poll) => {
+              const myVote = userVotes[poll.id];
+              const hasVoted = poll.id in userVotes;
+
+              return (
+                <div key={poll.id} className='rounded-xl border border-gray-200 p-5'>
+                  <div className='flex items-start justify-between gap-4 mb-1'>
+                    <h3 className='text-base font-bold text-slate-900'>{poll.name}</h3>
+                  </div>
+
+                  <p className='text-sm text-slate-500 mb-3'>{poll.desc}</p>
+
+                  <div className='flex items-center gap-4 text-sm text-slate-500 mb-4'>
+                    <span className='flex items-center gap-1'>
+                      <CalendarIcon className='h-4 w-4' />
+                      {poll.date}
+                    </span>
+                    {poll.start_time && (
+                      <span className='flex items-center gap-1'>
+                        <ClockIcon className='h-4 w-4' />
+                        {poll.start_time}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className='border-t border-gray-100 pt-4'>
+                    <div className='flex items-center gap-4 text-sm font-medium'>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbUpIcon className='h-5 w-5 text-[#00c8b3]' />
+                        {poll.yes_count}
+                      </span>
+                      <span className='flex items-center gap-1.5 text-slate-700'>
+                        <ThumbDownIcon className='h-5 w-5 text-rose-400' />
+                        {poll.no_count}
+                      </span>
+                    </div>
+                    {poll.status === 'open' && hasVoted && (
+                      <p className='mt-3 text-sm text-slate-500'>
+                        You voted <span className='font-semibold'>{myVote ? 'Yes' : 'No'}</span>
+                      </p>
                     )}
                   </div>
                 </div>
@@ -327,6 +440,21 @@ export default function PollingPage() {
                   placeholder='Enter Details' className={inputCls} />
               </Field>
 
+              <Field label='Is this activity tied to an activity?'>
+                <div className='space-y-4'>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="tied" checked={newPoll.tied === true}
+                    onChange={() => setNewPoll({ ...newPoll, tied: true})} />
+                    Yes
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="tied" checked={newPoll.tied === false}
+                    onChange={() => setNewPoll({ ...newPoll, tied: false})} />
+                    No
+                  </label>
+                </div>
+              </Field>
+
               <Field label='Event Date'>
                 <div className='relative'>
                   <button type='button' onClick={() => setDateOpen((v) => !v)}
@@ -348,16 +476,30 @@ export default function PollingPage() {
                 </div>
               </Field>
 
-              <Field label='Start Time (optional)'>
-                <input type='time' value={newPoll.start_time}
-                  onChange={(e) => setNewPoll({ ...newPoll, start_time: e.target.value })}
-                  className={inputCls} />
+              <Field label='Start Time (optional if not tied to activity)'>
+                  <input
+                      type='time'
+                      value={newPoll.start_time}
+                      onChange={(e) => setNewPoll({ ...newPoll, start_time: e.target.value })}
+                      required={newPoll.tied}
+                      className={inputCls}
+                  />
+                  {newPoll.tied && !newPoll.start_time && (
+                      <p className='text-xs text-red-500 mt-1'>Required for activity-tied polls</p>
+                  )}
               </Field>
 
-              <Field label='End Time (optional)'>
-                <input type='time' value={newPoll.end_time}
-                  onChange={(e) => setNewPoll({ ...newPoll, end_time: e.target.value })}
-                  className={inputCls} />
+              <Field label='End Time (optional if not tied to activity)'>
+                  <input
+                      type='time'
+                      value={newPoll.end_time}
+                      onChange={(e) => setNewPoll({ ...newPoll, end_time: e.target.value })}
+                      required={newPoll.tied}
+                      className={inputCls}
+                  />
+                  {newPoll.tied && !newPoll.end_time && (
+                      <p className='text-xs text-red-500 mt-1'>Required for activity-tied polls</p>
+                  )}
               </Field>
             </div>
 
@@ -374,7 +516,52 @@ export default function PollingPage() {
           </div>
         </div>
       )}
+
+      {pollPendingDelete !== null && (
+          <div
+              className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+              onClick={() => setPollPendingDelete(null)}
+          >
+              <div
+                  className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
+                  onClick={(e) => e.stopPropagation()}
+              >
+                  <div className='flex items-start justify-between gap-4'>
+                      <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                          Are you sure you want to reject this poll?
+                      </h3>
+                      <button
+                          type='button'
+                          onClick={() => setPollPendingDelete(null)}
+                          className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
+                      >
+                          <XMarkIcon className='h-4 w-4' />
+                      </button>
+                  </div>
+                  <p className='mt-4 text-sm text-slate-700'>
+                      This poll will be permanently deleted and cannot be undone.
+                  </p>
+                  <div className='mt-5 flex items-center justify-end gap-2'>
+                      <button
+                          type='button'
+                          onClick={() => setPollPendingDelete(null)}
+                          className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+                      >
+                          Cancel
+                      </button>
+                      <button
+                          type='button'
+                          onClick={() => handleDeletePoll(pollPendingDelete)}
+                          className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+                      >
+                          Yes, delete it
+                      </button>
+                  </div>
+              </div>
+          </div>
+      )}
     </div>
+    </>
   );
 }
 
