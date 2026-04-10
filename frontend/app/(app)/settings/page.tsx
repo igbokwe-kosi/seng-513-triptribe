@@ -42,7 +42,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/', {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/`, {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
@@ -94,7 +94,7 @@ export default function SettingsPage() {
   const handleSaveChanges = async () => {
     if (!profileData) return;
     try {
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/update/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/update/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -137,7 +137,7 @@ export default function SettingsPage() {
       return;
     }
     try {
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/change-password/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/change-password/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -188,7 +188,7 @@ export default function SettingsPage() {
     try {
       const publicUrl = await uploadFile('profile-pictures', photoFile);
 
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/update/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/update/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -223,7 +223,7 @@ export default function SettingsPage() {
       return;
     }
     try {
-      const verifyRes = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/login/', {
+      const verifyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -237,7 +237,7 @@ export default function SettingsPage() {
         return;
       }
 
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/delete-account/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/delete-account/`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('access_token')}`,

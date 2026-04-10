@@ -23,7 +23,7 @@ export default function MobileSignInPage() {
         setLoading(true);
 
         try {
-            const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/login/", {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username: identifier, password }),
@@ -60,7 +60,7 @@ export default function MobileSignInPage() {
         setForgotLoading(true);
 
         try {
-            const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password/", {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: forgotEmail }),

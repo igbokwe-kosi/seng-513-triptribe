@@ -20,7 +20,7 @@ export default function ContactUsPage() {
 
         // Fetch profile email first
         try {
-            const resProfile = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/', {
+            const resProfile = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/`, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
@@ -32,7 +32,7 @@ export default function ContactUsPage() {
             setProfileEmail({ email: data.email });
 
             // Send contact message
-            const resContact = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/users/contact/", {
+            const resContact = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/contact/`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

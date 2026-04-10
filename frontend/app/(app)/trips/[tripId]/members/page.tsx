@@ -205,7 +205,7 @@ export default function MembersPage() {
     }
     try {
       const token = localStorage.getItem('access_token');
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/share_trip/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/share_trip/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ invite_code: inviteCode, username: invite.trim() }),

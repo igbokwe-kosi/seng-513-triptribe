@@ -34,7 +34,7 @@ export default function TripsPage() {
   useEffect(() => {
     const fetchTrips = async () => {
       try {
-        const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/', {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/`, {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -58,7 +58,7 @@ export default function TripsPage() {
     setJoinError('');
     setJoining(true);
     try {
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/join/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/join/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

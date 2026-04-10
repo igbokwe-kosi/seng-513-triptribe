@@ -177,7 +177,7 @@ export default function CreateTripPage() {
         })),
       ];
 
-      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -210,7 +210,7 @@ export default function CreateTripPage() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const groupRes = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/groups/', {
+        const groupRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/groups/`, {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage.getItem('access_token')}`,
