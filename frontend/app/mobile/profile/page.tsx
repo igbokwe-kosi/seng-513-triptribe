@@ -166,6 +166,7 @@ export default function MobileProfilePage() {
             <div className={styles.cardsContainer}>
 
             <h1 className={styles.pageTitle}>My Profile</h1>
+            <p style={{ fontSize: "14px", color: "#666", marginBottom: "8px" }}>{user.email}</p>
 
             {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
             {saveMessage && <p style={{ color: "green", fontSize: "13px" }}>{saveMessage}</p>}
@@ -185,13 +186,6 @@ export default function MobileProfilePage() {
                         type="text"
                         value={user.username}
                         onChange={(e) => setUser({ ...user, username: e.target.value })}
-                    />
-
-                    <label>Email</label>
-                    <input
-                        type="email"
-                        value={user.email}
-                        onChange={(e) => setUser({ ...user, email: e.target.value })}
                     />
 
                     <label>Location</label>
