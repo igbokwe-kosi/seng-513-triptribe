@@ -27,13 +27,14 @@ type UnifiedEntry = {
 };
 
 // Raw backend shapes
-type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean };
+type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean; departure_location?: string;arrival_location?: string; };
 type Accommodation = { id: number; name: string; address: string; check_in: string; check_out: string };
 type Rental = { id: number; type: string; company: string; pickup_date: string; return_date: string; pickup_location: string };
 
 function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): UnifiedEntry {
   if (kind === 'flight') {
     const f = raw as Flight;
+    console.log("FLIGHT DATA:", f);
     const dt = new Date(f.date);
     return {
       id: f.id, kind,
@@ -41,7 +42,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
       details: `Flight #${f.flight_number}`,
       time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: dt.toLocaleDateString(),
-      location: '',
+     location: f.arrival_location || f.departure_location || '—',
     };
   }
   if (kind === 'accommodation') {
@@ -66,7 +67,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
   };
 }
 
-const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true };
+const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true, departure_location: '', arrival_location: '' };
 const EMPTY_ACCOMMODATION = { name: '', address: '', check_in: '', check_out: '' };
 const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', pickup_location: '' };
 
@@ -77,6 +78,7 @@ export default function FlightsAndAccommodationsPage() {
   const [entries, setEntries] = useState<UnifiedEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isLeader, setIsLeader] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
@@ -118,13 +120,21 @@ export default function FlightsAndAccommodationsPage() {
       fetch(`http://localhost:8000/api/trips/${tripId}/flights/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
     ])
-      .then(async ([tripRes, flightsRes, accRes, rentalsRes]) => {
+      .then(async ([tripRes, flightsRes, accRes, rentalsRes, membersRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
         const tripData = await tripRes.json();
         const flights: Flight[] = flightsRes.ok ? await flightsRes.json() : [];
         const accommodations: Accommodation[] = accRes.ok ? await accRes.json() : [];
         const rentals: Rental[] = rentalsRes.ok ? await rentalsRes.json() : [];
+
+        const membersData = membersRes.ok ? await membersRes.json() : [];
+        const token = localStorage.getItem('access_token');
+        const payload = JSON.parse(atob(token!.split('.')[1]));
+        const uid = payload.user_id;
+        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === Number(uid));
+        setIsLeader(me?.role === 'leader');
 
         setTripName(tripData.name);
         if (tripData.start_date && tripData.end_date) {
@@ -169,7 +179,7 @@ export default function FlightsAndAccommodationsPage() {
       if (entryType === 'Flight') {
         if (!flightForm.carrier.trim() || !flightForm.flight_number.trim() || !flightForm.date) return;
         url = `http://localhost:8000/api/trips/${tripId}/flights/`;
-        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing };
+        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing, departure_location: flightForm.departure_location, arrival_location: flightForm.arrival_location };
         kind = 'flight';
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
@@ -303,10 +313,12 @@ export default function FlightsAndAccommodationsPage() {
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
         <div className='flex items-center gap-3 border-b border-gray-100 pb-4 mb-2'>
           <span className='flex-1 text-sm text-slate-400'>Add Entry of Flight and Accommodations Details</span>
-          <button type='button' onClick={() => setShowModal(true)}
-            className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'>
-            Add
-          </button>
+          {isLeader && (
+            <button type='button' onClick={() => setShowModal(true)}
+              className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'>
+              Add
+            </button>
+          )}
         </div>
 
         {entries.length === 0 ? (
@@ -326,16 +338,18 @@ export default function FlightsAndAccommodationsPage() {
                   <MapPinIcon className='h-4 w-4 shrink-0 text-slate-400' />
                   {entry.location || '—'}
                 </span>
-                <div className='flex items-center gap-2'>
-                  <button type='button' onClick={() => openEdit(entry)}
-                    className='text-slate-400 hover:text-slate-600 transition'>
-                    <PencilIcon className='h-4 w-4' />
-                  </button>
-                  <button type='button' onClick={() => setEntryPendingDelete(entry)}
-                    className='text-slate-400 hover:text-rose-500 transition'>
-                    <TrashIcon className='h-4 w-4' />
-                  </button>
-                </div>
+                {isLeader && (
+                  <div className='flex items-center gap-2'>
+                    <button type='button' onClick={() => openEdit(entry)}
+                      className='text-slate-400 hover:text-slate-600 transition'>
+                      <PencilIcon className='h-4 w-4' />
+                    </button>
+                    <button type='button' onClick={() => setEntryPendingDelete(entry)}
+                      className='text-slate-400 hover:text-rose-500 transition'>
+                      <TrashIcon className='h-4 w-4' />
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -507,6 +521,25 @@ function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange:
       </Field>
       <Field label='Flight Number (max 6 chars)'>
         <input type='text' value={form.flight_number} maxLength={6} onChange={(e) => onChange({ ...form, flight_number: e.target.value })} placeholder='e.g. AC567' className={inputCls} />
+      </Field>
+      <Field label='Departure Location'>
+        <input
+          type='text'
+          value={form.departure_location}
+          onChange={(e) => onChange({ ...form, departure_location: e.target.value })}
+          placeholder='e.g. Calgary'
+          className={inputCls}
+        />
+      </Field>
+
+      <Field label='Arrival Location'>
+        <input
+          type='text'
+          value={form.arrival_location}
+          onChange={(e) => onChange({ ...form, arrival_location: e.target.value })}
+          placeholder='e.g. Paris'
+          className={inputCls}
+        />
       </Field>
       <Field label='Date & Time'>
         <input type='datetime-local' value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} className={inputCls} />

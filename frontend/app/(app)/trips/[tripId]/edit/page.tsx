@@ -40,6 +40,7 @@ export default function EditTripPage() {
   const [locationInvalid, setLocationInvalid] = useState(false);
   const [locationValidating, setLocationValidating] = useState(false);
   const [endBeforeStartError, setEndBeforeStartError] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     const fetchTrip = async () => {
@@ -81,7 +82,6 @@ export default function EditTripPage() {
   }, [tripId]);
 
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this trip? This cannot be undone.')) return;
     try {
       const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
         method: 'DELETE',
@@ -90,6 +90,7 @@ export default function EditTripPage() {
         },
       });
       if (!res.ok) throw new Error('Failed to delete trip');
+      setShowDeleteModal(false);
       router.push('/trips');
     } catch (err) {
       console.error(err);
@@ -302,13 +303,41 @@ export default function EditTripPage() {
         {isLeader && (
           <button
             type='button'
-            onClick={handleDelete}
+            onClick={() => setShowDeleteModal(true)}
             className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
           >
             Delete Trip
           </button>
         )}
       </div>
+      {showDeleteModal && (
+      <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm shadow-lg">
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">
+            Delete Trip
+          </h2>
+          <p className="text-sm text-slate-600 mb-4">
+            Are you sure you want to delete this trip? This cannot be undone.
+          </p>
+
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setShowDeleteModal(false)}
+              className="px-4 py-2 text-sm rounded-xl border border-slate-300 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={handleDelete}
+              className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </main>
   );
 }

@@ -30,6 +30,7 @@ export default function TripDetailPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -45,6 +46,16 @@ export default function TripDetailPage() {
         const membersData = membersRes.ok ? await membersRes.json() : [];
         setTrip(tripData);
         setMembers(membersData);
+
+        const token = localStorage.getItem('access_token');
+        const payload = token ? JSON.parse(atob(token.split('.')[1])) : null;
+        const currentUserId = payload?.user_id;
+
+        const me = membersData.find(
+          (m: Member) => m.user_id === Number(currentUserId)
+        );
+
+        setUserRole(me?.role || null);
       })
       .catch(() => setError('Could not load trip.'))
       .finally(() => setLoading(false));
@@ -81,12 +92,14 @@ export default function TripDetailPage() {
       <p className='text-sm text-slate-600 mb-6'>
         Explore your current plans and make any changes.
       </p>
-      <Link
-        href={`/trips/${tripId}/edit`}
-        className='inline-block rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] mb-10'
-      >
-        Edit Trip Details
-      </Link>
+      {userRole === 'leader' && (
+        <Link
+          href={`/trips/${tripId}/edit`}
+          className='inline-block rounded-full bg-[#00c8b3] px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-[#33d3c2] mb-10'
+        >
+          Edit Trip Details
+        </Link>
+      )}
 
       {/* Photo + Plan Overview */}
       <div className='flex flex-col sm:flex-row gap-6 sm:gap-10 items-start'>

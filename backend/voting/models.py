@@ -16,6 +16,7 @@ class Poll(models.Model):
     end_time = models.TimeField(null=True, blank=True)
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name="created_polls")
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="open")
+    tied_to_activity = models.BooleanField(default=False)
     activity = models.OneToOneField(
         Activity, null=True, blank=True,
         on_delete=models.SET_NULL, related_name="poll"
