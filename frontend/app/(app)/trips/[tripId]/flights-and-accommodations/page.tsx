@@ -78,6 +78,7 @@ export default function FlightsAndAccommodationsPage() {
   const [entries, setEntries] = useState<UnifiedEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isLeader, setIsLeader] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
@@ -119,13 +120,21 @@ export default function FlightsAndAccommodationsPage() {
       fetch(`http://localhost:8000/api/trips/${tripId}/flights/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
     ])
-      .then(async ([tripRes, flightsRes, accRes, rentalsRes]) => {
+      .then(async ([tripRes, flightsRes, accRes, rentalsRes, membersRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
         const tripData = await tripRes.json();
         const flights: Flight[] = flightsRes.ok ? await flightsRes.json() : [];
         const accommodations: Accommodation[] = accRes.ok ? await accRes.json() : [];
         const rentals: Rental[] = rentalsRes.ok ? await rentalsRes.json() : [];
+
+        const membersData = membersRes.ok ? await membersRes.json() : [];
+        const token = localStorage.getItem('access_token');
+        const payload = JSON.parse(atob(token!.split('.')[1]));
+        const uid = payload.user_id;
+        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === Number(uid));
+        setIsLeader(me?.role === 'leader');
 
         setTripName(tripData.name);
         if (tripData.start_date && tripData.end_date) {
@@ -304,10 +313,12 @@ export default function FlightsAndAccommodationsPage() {
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
         <div className='flex items-center gap-3 border-b border-gray-100 pb-4 mb-2'>
           <span className='flex-1 text-sm text-slate-400'>Add Entry of Flight and Accommodations Details</span>
-          <button type='button' onClick={() => setShowModal(true)}
-            className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'>
-            Add
-          </button>
+          {isLeader && (
+            <button type='button' onClick={() => setShowModal(true)}
+              className='rounded-lg border border-gray-200 px-4 py-1.5 text-sm text-slate-700 hover:bg-gray-50 transition'>
+              Add
+            </button>
+          )}
         </div>
 
         {entries.length === 0 ? (
@@ -327,16 +338,18 @@ export default function FlightsAndAccommodationsPage() {
                   <MapPinIcon className='h-4 w-4 shrink-0 text-slate-400' />
                   {entry.location || '—'}
                 </span>
-                <div className='flex items-center gap-2'>
-                  <button type='button' onClick={() => openEdit(entry)}
-                    className='text-slate-400 hover:text-slate-600 transition'>
-                    <PencilIcon className='h-4 w-4' />
-                  </button>
-                  <button type='button' onClick={() => setEntryPendingDelete(entry)}
-                    className='text-slate-400 hover:text-rose-500 transition'>
-                    <TrashIcon className='h-4 w-4' />
-                  </button>
-                </div>
+                {isLeader && (
+                  <div className='flex items-center gap-2'>
+                    <button type='button' onClick={() => openEdit(entry)}
+                      className='text-slate-400 hover:text-slate-600 transition'>
+                      <PencilIcon className='h-4 w-4' />
+                    </button>
+                    <button type='button' onClick={() => setEntryPendingDelete(entry)}
+                      className='text-slate-400 hover:text-rose-500 transition'>
+                      <TrashIcon className='h-4 w-4' />
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
