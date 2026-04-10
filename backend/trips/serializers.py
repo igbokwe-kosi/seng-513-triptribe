@@ -106,9 +106,14 @@ class AccommodationSerializer(serializers.ModelSerializer):
             )
 
         # check-in cannot be in the past
-        if check_in and check_in < timezone.now():
+        if check_in < timezone.now():
             raise serializers.ValidationError(
                 "Check-in cannot be in the past."
+            )
+        
+        if check_out <= check_in:
+            raise serializers.ValidationError(
+                "Check-out must be after check-in."
             )
 
         if trip:
@@ -135,11 +140,6 @@ class AccommodationSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     "Check-out must be before trip end date."
                 )
-            
-        if check_out <= check_in:
-            raise serializers.ValidationError(
-                "Check-out must be after check-in."
-            )
 
         return data
     
