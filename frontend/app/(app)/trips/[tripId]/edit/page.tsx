@@ -40,6 +40,7 @@ export default function EditTripPage() {
   const [locationInvalid, setLocationInvalid] = useState(false);
   const [locationValidating, setLocationValidating] = useState(false);
   const [endBeforeStartError, setEndBeforeStartError] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     const fetchTrip = async () => {
