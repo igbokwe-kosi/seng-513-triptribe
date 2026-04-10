@@ -104,10 +104,12 @@ export default function MobileFriendsPage() {
                 alert(data.error || "Failed to send request.");
                 return;
             }
-            alert("Friend request sent!");
+            setInviteMessage("Invite sent successfully!");
+            setShowInviteModal(true);
             setSearchQuery("");
         } catch {
-            alert("Unable to send request right now.");
+            setInviteMessage("User not found.");
+            setShowInviteModal(true);
         }
     };
 
