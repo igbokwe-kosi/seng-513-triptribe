@@ -82,7 +82,6 @@ export default function EditTripPage() {
   }, [tripId]);
 
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this trip? This cannot be undone.')) return;
     try {
       const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
         method: 'DELETE',
