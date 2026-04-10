@@ -399,6 +399,24 @@ export default function MobileFriendsPage() {
                 </div>
             </div>
             )}
+            {showInviteModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center px-4 z-50">
+                    <div className="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+                    <h3 className="text-lg font-semibold">
+                        {inviteMessage}
+                    </h3>
+
+                    <div className="mt-4 flex justify-end">
+                        <button
+                        onClick={() => setShowInviteModal(false)}
+                        className="border px-4 py-2 rounded"
+                        >
+                        OK
+                        </button>
+                    </div>
+                    </div>
+                </div>
+                )}
         </main>
     );
 }
