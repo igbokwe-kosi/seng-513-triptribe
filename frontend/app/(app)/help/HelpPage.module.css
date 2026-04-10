@@ -1,0 +1,136 @@
+.container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Tabs row */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+/* Buttons */
+.tabButton {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: rgba(38, 213, 153, 0.2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tabButton:hover {
+    background-color: rgb(89, 195, 178);
+}
+
+/* Active tab */
+.active {
+    background-color: rgba(89, 195, 178, 0.7);
+    color: white;
+}
+
+/* Content box */
+.content {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f9fafb;
+}
+
+.content h2 {
+    margin-bottom: 10px;
+}
+
+.card {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+/* image must NOT block buttons */
+.image {
+    object-fit: contain;
+    z-index: 1;
+}
+
+/* arrows MUST be above image */
+.imageBox button {
+    position: absolute;
+    bottom: 8px;
+    z-index: 10;
+
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* left arrow */
+.imageBox button:first-of-type {
+    right: 45px;
+}
+
+/* right arrow */
+.imageBox button:last-of-type {
+    right: 8px;
+}
+
+/* RIGHT text */
+.textBox {
+    flex: 1;
+}
+
+.textBox h2 {
+    font-weight: 700;
+    font-size: 28px;
+}
+
+.textBox p {
+    font-size: 22px;
+}
+
+.imageBox {
+    position: relative;
+    width: 400px;
+    height: 600px;
+    overflow: hidden;
+}
+
+/* shared arrow style */
+.arrow {
+    position: absolute;
+    bottom: 8px;
+    z-index: 10;
+
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* right arrow */
+.rightArrow {
+    right: 8px;
+}
+
+/* left arrow (to the left of right arrow) */
+.leftArrow {
+    right: 45px;
+}

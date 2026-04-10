@@ -32,6 +32,12 @@ export default function BottomBar() {
             >
               About Us
             </Link>
+              <Link
+                  href='/help'
+                  className='text-md font-medium text-slate-500 transition hover:text-[#00c8b3]'
+              >
+                  Help
+              </Link>
             <Link
               href='/contactus'
               className='text-md font-medium text-slate-500 transition hover:text-[#00c8b3]'
