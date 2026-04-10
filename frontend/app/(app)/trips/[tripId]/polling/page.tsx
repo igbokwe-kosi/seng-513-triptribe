@@ -15,7 +15,7 @@ type Poll = {
   start_time: string | null;
   end_time: string | null;
   status: PollStatus;
-  tied_to_activity: Boolean;
+  tied_to_activity: boolean;
   yes_count: number;
   no_count: number;
   creator: number;
@@ -56,13 +56,15 @@ export default function PollingPage() {
   const [tripName, setTripName] = useState('');
   const [tripDates, setTripDates] = useState<string[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
+  const activePolls = polls.filter((p) => p.status === 'open');
+  const acceptedPolls = polls.filter((p) => p.status === 'approved');
+  const vetoedPolls = polls.filter((p) => p.status === 'vetoed');
   const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
   const [memberCount, setMemberCount] = useState(0);
   const [isLeader, setIsLeader] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
   const [showNewPoll, setShowNewPoll] = useState(false);
   const [newPoll, setNewPoll] = useState(EMPTY_NEW_POLL);
   const [dateOpen, setDateOpen] = useState(false);
@@ -192,8 +194,6 @@ export default function PollingPage() {
   if (loading) return <p className='text-slate-600'>Loading...</p>;
   if (error) return <p className='text-slate-600'>{error}</p>;
 
- 
-
 
   return (
     <div className='text-black'>
@@ -234,7 +234,7 @@ export default function PollingPage() {
           <p className='text-sm text-slate-500'>There are currently no polls.</p>
         ) : (
           <div className='space-y-4'>
-            {polls.map((poll) => {
+            {activePolls.map((poll) => {
               const unanswered = Math.max(0, memberCount - poll.yes_count - poll.no_count);
               const myVote = userVotes[poll.id];
               const hasVoted = poll.id in userVotes;
@@ -331,12 +331,11 @@ export default function PollingPage() {
           <p className='text-base font-semibold text-slate-800'>View Accepted Polls</p>
         </div>
 
-        {polls.length === 0 ? (
+        {acceptedPolls.length === 0 ? (
           <p className='text-sm text-slate-500'>There are currently no polls.</p>
         ) : (
           <div className='space-y-4'>
-            {polls.map((poll) => {
-              const unanswered = Math.max(0, memberCount - poll.yes_count - poll.no_count);
+            {acceptedPolls.map((poll) => {
               const myVote = userVotes[poll.id];
               const hasVoted = poll.id in userVotes;
 
