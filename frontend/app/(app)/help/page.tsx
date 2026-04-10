@@ -8,7 +8,6 @@ import Image from "next/image";
 
 export default function HelpPage() {
 
-
     const [activeTab, setActiveTab] = useState("");
 
     // for multiple pics
