@@ -121,10 +121,15 @@ class AccommodationSerializer(serializers.ModelSerializer):
                 check_out = timezone.make_naive(check_out)
 
 
-            if check_in.date() < trip_start.date() or check_out.date() > trip_end.date():
-                raise serializers.ValidationError(
-                    "check_in and check_out times must be within trip dates."
-                )
+        if check_in < trip_start:
+            raise serializers.ValidationError(
+                "Check-in must be after trip start date."
+            )
+
+        if check_out > trip_end:
+            raise serializers.ValidationError(
+                "Check-out must be before trip end date."
+            )
             
         if check_in and check_out and check_out <= check_in:
             raise serializers.ValidationError(
