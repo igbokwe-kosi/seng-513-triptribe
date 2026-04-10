@@ -4,54 +4,55 @@ import React, { useState, useEffect } from 'react';
 import styles from './page.module.css';
 
 import BackButton from '../../../../../components/mobile/BackButton';
-
 import { useParams } from 'next/navigation';
-
 import Header from '@/components/mobile/mobileHeader';
 
-// FAKE POLL DATA
-// REPLACE LATER FOR BACKEND STUFF
-// Poll data type
-type Option = {
-  id: number;
-  text: string;
-  votes: number;
-};
+type PollStatus = 'open' | 'approved' | 'vetoed';
 
 type Poll = {
   id: number;
-  question: string;
-  options: Option[];
-  answered: boolean;
+  name: string;
+  desc: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+  status: PollStatus;
+  yes_count: number;
+  no_count: number;
 };
 
-// const initialPolls: Poll[] = [
-//     {
-//         id: 1,
-//         question: "Where should we eat?",
-//         options: [
-//             { id: 1, text: "Italian", votes: 3 },
-//             { id: 2, text: "Mexican", votes: 1 },
-//         ],
-//         answered: false,
-//     },
-// ];
 export default function MobilePollsPage() {
   const [polls, setPolls] = useState<Poll[]>([]);
-  const [activePollIndex, setActivePollIndex] = useState<number | null>(null);
-  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(
-    null,
-  );
+  const [activePoll, setActivePoll] = useState<Poll | null>(null);
+  const [tripName, setTripName] = useState('');
+  const [pollError, setPollError] = useState(false);
+
+  const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
   const apiBase = 'http://localhost:8000/api';
   const params = useParams();
   const slug = params?.slug as string;
-  const [pollError, setPollError] = useState(false);
-  const [tripName, setTripName] = useState('');
 
   const getAuthHeaders = () => ({
     'Content-Type': 'application/json',
     Authorization: `Bearer ${localStorage.getItem('access_token')}`,
   });
+
+  function getCurrentUserId(): number | null {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) return null;
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.user_id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  useEffect(() => {
+    setCurrentUserId(getCurrentUserId());
+  }, []);
 
   useEffect(() => {
     if (!slug) return;
@@ -59,68 +60,85 @@ export default function MobilePollsPage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.name) setTripName(data.name);
-      })
-      .catch(() => {});
+      });
   }, [slug]);
 
   useEffect(() => {
-    if (!slug) return;
+    if (!slug || currentUserId === null) return;
+
     fetch(`${apiBase}/trips/${slug}/polls/`, {
       headers: getAuthHeaders(),
     })
       .then((res) => {
         if (!res.ok) {
-          console.log('Poll fetch failed with status:', res.status);
           setPollError(true);
           return [];
         }
         return res.json();
       })
-      .then((data) => {
-        if (Array.isArray(data)) {
-          const formatted = data.map((p: any) => ({
-            id: p.id,
-            question: p.question,
-            options: (p.options || []).map((o: any) => ({
-              id: o.id,
-              text: o.text,
-              votes: o.votes || 0,
-            })),
-            answered: p.answered || false,
-          }));
+      .then(async (data) => {
+        if (!Array.isArray(data)) return;
 
-          setPolls(formatted);
-        }
+        setPolls(data);
+
+        const voteMap: Record<number, boolean> = {};
+
+        await Promise.all(
+          data.map(async (poll: Poll) => {
+            const res = await fetch(
+              `${apiBase}/polls/${poll.id}/votes/`,
+              { headers: getAuthHeaders() }
+            );
+
+            if (res.ok) {
+              const votes = await res.json();
+
+              const myVote = votes.find(
+                (v: { user: number; choice: boolean }) =>
+                  v.user === Number(currentUserId)
+              );
+
+              if (myVote !== undefined) {
+                voteMap[poll.id] = myVote.choice;
+              }
+            }
+          })
+        );
+
+        setUserVotes(voteMap);
       })
-      .catch((err) => {
-        console.log('Failed to fetch polls', err);
-      });
-  }, [slug]);
+      .catch(() => setPollError(true));
+  }, [slug, currentUserId]);
 
-  const handleVote = (optionIndex: number) => {
-    if (activePollIndex === null) return;
-
-    const poll = polls[activePollIndex];
-    const option = poll.options[optionIndex];
-
-    fetch(`${apiBase}/polls/${poll.id}/votes/`, {
+  const handleVote = (pollId: number, choice: boolean) => {
+    fetch(`${apiBase}/polls/${pollId}/votes/`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({
-        option_id: option.id,
-      }),
-    }).catch((err) => console.log('vote failed', err));
+      body: JSON.stringify({ choice }),
+    }).catch(() => {});
 
-    const newPolls = [...polls];
-    newPolls[activePollIndex].options[optionIndex].votes += 1;
-    newPolls[activePollIndex].answered = true;
+    setPolls((prev) =>
+      prev.map((p) =>
+        p.id === pollId
+          ? {
+              ...p,
+              yes_count: choice ? p.yes_count + 1 : p.yes_count,
+              no_count: !choice ? p.no_count + 1 : p.no_count,
+            }
+          : p
+      )
+    );
 
-    setPolls(newPolls);
-    setSelectedOptionIndex(optionIndex);
+
+    setUserVotes((prev) => ({
+      ...prev,
+      [pollId]: choice,
+    }));
   };
 
-  const unansweredPolls = polls.filter((p) => !p.answered);
-  const answeredPolls = polls.filter((p) => p.answered);
+  const openPolls = polls.filter((p) => p.status === 'open');
+  const approvedPolls = polls.filter((p) => p.status === 'approved');
+  const vetoedPolls = polls.filter((p) => p.status === 'vetoed');
 
   if (!slug) return null;
 
@@ -132,115 +150,102 @@ export default function MobilePollsPage() {
         <h1 className={styles.pageTitle}>Polls</h1>
 
         <BackButton to={`/mobile/trips/${slug}`} />
-
         <span className={styles.subtitle}>{tripName}</span>
 
-        {activePollIndex === null ? (
+        {!activePoll ? (
           <>
-            {/* Unanswered Polls Section */}
+            {/* OPEN */}
             <div className={styles.pollSectionWrapper}>
-              <h1 className={styles.pollSectionHeader}>Unanswered Polls</h1>
+              <h1 className={styles.pollSectionHeader}>Open Polls</h1>
               <section className={styles.card}>
                 {pollError ? (
                   <p>Unable to load polls.</p>
-                ) : unansweredPolls.length === 0 ? (
-                  <p>No polls left to vote.</p>
+                ) : openPolls.length === 0 ? (
+                  <p>No open polls.</p>
                 ) : null}
-                {unansweredPolls.map((poll, index) => (
+
+                {openPolls.map((poll) => (
                   <div
-                    key={index}
+                    key={poll.id}
                     className={styles.pollItem}
-                    onClick={() => {
-                      setActivePollIndex(polls.indexOf(poll));
-                      setSelectedOptionIndex(null);
-                    }}
+                    onClick={() => setActivePoll(poll)}
                   >
                     <span className={styles.pollQuestionText}>
-                      {poll.question}
+                      {poll.name}
                     </span>
-                    <button className={styles.button}>Vote</button>
+                    <button className={styles.button}>View</button>
                   </div>
                 ))}
               </section>
             </div>
 
-            {/* Answered Polls Section */}
+            {/* APPROVED */}
             <div className={styles.pollSectionWrapper}>
-              <h1 className={styles.pollSectionHeader}>Answered Polls</h1>
+              <h1 className={styles.pollSectionHeader}>Approved</h1>
               <section className={styles.card}>
-                {pollError ? (
-                  <p>Unable to load polls.</p>
-                ) : answeredPolls.length === 0 ? (
-                  <p>No polls answered yet.</p>
-                ) : null}
-                {answeredPolls.map((poll, index) => (
+                {approvedPolls.length === 0 ? <p>No approved polls.</p> : null}
+
+                {approvedPolls.map((poll) => (
                   <div
-                    key={index}
+                    key={poll.id}
                     className={styles.pollItem}
-                    onClick={() => {
-                      setActivePollIndex(polls.indexOf(poll));
-                      setSelectedOptionIndex(null);
-                    }}
+                    onClick={() => setActivePoll(poll)}
                   >
                     <span className={styles.pollQuestionText}>
-                      {poll.question}
+                      {poll.name}
                     </span>
-                    <button className={styles.button}>View Results</button>
+                    <button className={styles.button}>View</button>
                   </div>
                 ))}
               </section>
             </div>
+
           </>
         ) : (
-          // Poll Detail / Voting View
           <section className={styles.card}>
             <button
               className={styles.backButton}
-              onClick={() => setActivePollIndex(null)}
+              onClick={() => setActivePoll(null)}
             >
               ← Back
             </button>
-            <h2>{polls[activePollIndex].question}</h2>
 
-            {!polls[activePollIndex].answered ? (
-              <div style={{ marginTop: '12px' }}>
-                {polls[activePollIndex].options.map((option, i) => (
+            <h2>{activePoll.name}</h2>
+            <p style={{ marginBottom: '10px' }}>{activePoll.desc}</p>
+
+            {(() => {
+              const hasVoted = activePoll.id in userVotes;
+              const myVote = userVotes[activePoll.id];
+
+              return activePoll.status === 'open' && !hasVoted ? (
+                <div style={{ marginTop: '12px' }}>
                   <button
-                    key={i}
-                    className={`${styles.pollOptionButton} ${
-                      selectedOptionIndex === i ? styles.selected : ''
-                    }`}
-                    onClick={() => handleVote(i)}
+                    className={styles.pollOptionButton}
+                    onClick={() => handleVote(activePoll.id, true)}
                   >
-                    {option.text}
+                    Yes ({activePoll.yes_count})
                   </button>
-                ))}
-              </div>
-            ) : (
-              <div className={styles.pollResult}>
-                {polls[activePollIndex].options.map((option, i) => {
-                  const totalVotes = polls[activePollIndex].options.reduce(
-                    (sum, o) => sum + o.votes,
-                    0,
-                  );
-                  const percent =
-                    totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
-                  return (
-                    <div key={i} className={styles.pollResultItem}>
-                      <span>{option.text}</span>
-                      <div className={styles.resultBar}>
-                        <div
-                          className={styles.resultBarFill}
-                          style={{ width: `${percent}%` }}
-                        >
-                          {option.votes}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+
+                  <button
+                    className={styles.pollOptionButton}
+                    onClick={() => handleVote(activePoll.id, false)}
+                  >
+                    No ({activePoll.no_count})
+                  </button>
+                </div>
+              ) : (
+                <div className={styles.pollResult}>
+                  <p>Yes: {activePoll.yes_count}</p>
+                  <p>No: {activePoll.no_count}</p>
+
+                  {hasVoted && (
+                    <p style={{ marginTop: '8px' }}>
+                      You voted <b>{myVote ? 'Yes' : 'No'}</b>
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
           </section>
         )}
       </div>
