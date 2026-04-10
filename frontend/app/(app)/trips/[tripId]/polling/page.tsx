@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type PollStatus = 'open' | 'approved' | 'vetoed';
 
@@ -53,6 +55,7 @@ function generateTripDates(start: string, end: string): string[] {
 }
 
 export default function PollingPage() {
+  const { toasts, showToast, dismissToast } = useToast();
   const { tripId } = useParams<{ tripId: string }>();
   const [tripName, setTripName] = useState('');
   const [tripDates, setTripDates] = useState<string[]>([]);
@@ -143,37 +146,57 @@ export default function PollingPage() {
       if (res.ok) {
           if (decision === 'vetoed') {
               setPolls((prev) => prev.filter((p) => p.id !== pollId));
+              showToast('Poll rejected and deleted.');
           } else {
               setPolls((prev) => prev.map((p) => p.id === pollId ? { ...p, status: decision } : p));
+              showToast('Poll approved!');
           }
+      } else {
+          showToast('Failed to update poll.', 'error');
       }
   }
 
   async function handleSubmitNewPoll() {
-    if (!newPoll.name.trim() || !newPoll.date) return;
-    setSubmitting(true);
-    const token = localStorage.getItem('access_token');
-    const body: Record<string, string | number | boolean | null> = {
-      name: newPoll.name.trim(),
-      desc: newPoll.desc.trim(),
-      tied_to_activity: newPoll.tied,
-      date: newPoll.date,
-      creator: currentUserId,
-      start_time: newPoll.start_time || null,
-      end_time: newPoll.end_time || null,
-    };
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
-    });
-    if (res.ok) {
-      const created: Poll = await res.json();
-      setPolls((prev) => [...prev, created]);
-      setNewPoll(EMPTY_NEW_POLL);
-      setShowNewPoll(false);
-    }
-    setSubmitting(false);
+      if (!newPoll.name.trim() || !newPoll.date) return;
+
+      if (newPoll.tied) {
+          if (!newPoll.start_time || !newPoll.end_time) {
+              showToast('Start time and end time are required for activity-tied polls.', 'error');
+              return;
+          }
+          if (newPoll.start_time >= newPoll.end_time) {
+              showToast('Start time must be before end time.', 'error');
+              return;
+          }
+      }
+
+      setSubmitting(true);
+      const token = localStorage.getItem('access_token');
+      const body: Record<string, string | number | boolean | null> = {
+          name: newPoll.name.trim(),
+          desc: newPoll.desc.trim(),
+          tied_to_activity: newPoll.tied,
+          date: newPoll.date,
+          creator: currentUserId,
+          start_time: newPoll.start_time || null,
+          end_time: newPoll.end_time || null,
+      };
+      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+      });
+        if (res.ok) {
+            const created: Poll = await res.json();
+            setPolls((prev) => [...prev, created]);
+            setNewPoll(EMPTY_NEW_POLL);
+            setShowNewPoll(false);
+            showToast('Poll created successfully!');
+        } else {
+            const json = await res.json();
+            showToast(json.error || 'Failed to create poll.', 'error');
+        }
+      setSubmitting(false);
   }
 
   const [pollPendingDelete, setPollPendingDelete] = useState<number | null>(null);
@@ -202,6 +225,8 @@ export default function PollingPage() {
 
 
   return (
+    <>
+    <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     <div className='text-black'>
       <Link href={`/trips/${tripId}`} className='hover:underline'>
         <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-2 tracking-[-8%]'>
@@ -451,16 +476,30 @@ export default function PollingPage() {
                 </div>
               </Field>
 
-              <Field label='Start Time (optional)'>
-                <input type='time' value={newPoll.start_time}
-                  onChange={(e) => setNewPoll({ ...newPoll, start_time: e.target.value })}
-                  className={inputCls} />
+              <Field label='Start Time (optional if not tied to activity)'>
+                  <input
+                      type='time'
+                      value={newPoll.start_time}
+                      onChange={(e) => setNewPoll({ ...newPoll, start_time: e.target.value })}
+                      required={newPoll.tied}
+                      className={inputCls}
+                  />
+                  {newPoll.tied && !newPoll.start_time && (
+                      <p className='text-xs text-red-500 mt-1'>Required for activity-tied polls</p>
+                  )}
               </Field>
 
-              <Field label='End Time (optional)'>
-                <input type='time' value={newPoll.end_time}
-                  onChange={(e) => setNewPoll({ ...newPoll, end_time: e.target.value })}
-                  className={inputCls} />
+              <Field label='End Time (optional if not tied to activity)'>
+                  <input
+                      type='time'
+                      value={newPoll.end_time}
+                      onChange={(e) => setNewPoll({ ...newPoll, end_time: e.target.value })}
+                      required={newPoll.tied}
+                      className={inputCls}
+                  />
+                  {newPoll.tied && !newPoll.end_time && (
+                      <p className='text-xs text-red-500 mt-1'>Required for activity-tied polls</p>
+                  )}
               </Field>
             </div>
 
@@ -522,6 +561,7 @@ export default function PollingPage() {
           </div>
       )}
     </div>
+    </>
   );
 }
 
