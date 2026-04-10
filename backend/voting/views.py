@@ -64,6 +64,25 @@ def poll_votes(request, poll_id):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(['DELETE'])
+def poll_delete(request, trip_id, poll_id):
+    try:
+        trip = Trip.objects.get(id=trip_id)
+    except Trip.DoesNotExist:
+        return Response({"error": "Trip not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        poll = Poll.objects.get(id=poll_id, trip=trip)
+    except Poll.DoesNotExist:
+        return Response({"error": "Poll not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.user != trip.group.leader:
+        return Response({"error": "Only the leader can delete polls."}, status=status.HTTP_403_FORBIDDEN)
+
+    poll.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 @api_view(['GET'])
 def poll_detail(request, poll_id):
     try:
