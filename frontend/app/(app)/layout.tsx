@@ -18,6 +18,8 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const { background } = useTripBackground();
   const bgImage = background ? BACKGROUND_IMAGES[background] : null;
 
+  const hideNav = pathname === "/landingpage";
+
   useEffect(() => {
     const token = localStorage.getItem("access_token");
     if (!token) {
@@ -27,7 +29,7 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className='flex flex-col min-h-screen'>
-      <NavBar />
+        {!hideNav && <NavBar />}
       <main
         className='flex-1 p-10 bg-cover bg-center'
         style={
