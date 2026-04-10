@@ -309,7 +309,10 @@ export default function MobileFriendsPage() {
                                     ) : (
                                         <button
                                             className={styles.button}
-                                            onClick={() => handleLeaveGroup(group.id)}
+                                            onClick={() => {
+                                                setGroupToLeave(group.id);
+                                                setShowLeaveModal(true);
+                                            }}
                                         >
                                             Leave
                                         </button>
