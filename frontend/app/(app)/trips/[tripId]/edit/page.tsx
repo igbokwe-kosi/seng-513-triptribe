@@ -90,6 +90,7 @@ export default function EditTripPage() {
         },
       });
       if (!res.ok) throw new Error('Failed to delete trip');
+      setShowDeleteModal(false);
       router.push('/trips');
     } catch (err) {
       console.error(err);
