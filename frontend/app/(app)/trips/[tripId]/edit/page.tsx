@@ -309,6 +309,34 @@ export default function EditTripPage() {
           </button>
         )}
       </div>
+      {showDeleteModal && (
+      <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="bg-white rounded-2xl p-6 w-[90%] max-w-sm shadow-lg">
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">
+            Delete Trip
+          </h2>
+          <p className="text-sm text-slate-600 mb-4">
+            Are you sure you want to delete this trip? This cannot be undone.
+          </p>
+
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setShowDeleteModal(false)}
+              className="px-4 py-2 text-sm rounded-xl border border-slate-300 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+
+            <button
+              onClick={handleDelete}
+              className="px-4 py-2 text-sm rounded-xl bg-red-500 text-white hover:bg-red-600"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </main>
   );
 }
