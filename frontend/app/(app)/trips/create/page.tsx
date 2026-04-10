@@ -222,7 +222,7 @@ export default function CreateTripPage() {
         }
 
         const friendsRes = await fetch(
-          '${process.env.NEXT_PUBLIC_API_URL}/api/users/friends/',
+          `${process.env.NEXT_PUBLIC_API_URL}/api/users/friends/`,
           {
             headers: {
               'Content-Type': 'application/json',

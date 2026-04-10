@@ -34,7 +34,7 @@ export default function MobileDashboardPage() {
     const [polls, setPolls] = useState<Poll[]>([]);
     const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
 
-    const apiBase = "${process.env.NEXT_PUBLIC_API_URL}/api";
+    const apiBase = `${process.env.NEXT_PUBLIC_API_URL}/api`;
 
     const loadDashboard = async () => {
         try {

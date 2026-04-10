@@ -30,7 +30,7 @@ export default function MobilePollsPage() {
   const [userVotes, setUserVotes] = useState<Record<number, boolean>>({});
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
-  const apiBase = '${process.env.NEXT_PUBLIC_API_URL}/api';
+  const apiBase = `${process.env.NEXT_PUBLIC_API_URL}/api`;
   const params = useParams();
   const slug = params?.slug as string;
 

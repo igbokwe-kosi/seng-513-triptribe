@@ -90,7 +90,7 @@ export default function HomePage() {
 
     const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
 
-    const apiBase = '${process.env.NEXT_PUBLIC_API_URL}/api';
+    const apiBase = `${process.env.NEXT_PUBLIC_API_URL}/api`;
 
     const[trips, setTrips] = useState<Trip[]>([]);
 
