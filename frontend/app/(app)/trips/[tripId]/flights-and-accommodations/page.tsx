@@ -169,7 +169,7 @@ export default function FlightsAndAccommodationsPage() {
       if (entryType === 'Flight') {
         if (!flightForm.carrier.trim() || !flightForm.flight_number.trim() || !flightForm.date) return;
         url = `http://localhost:8000/api/trips/${tripId}/flights/`;
-        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing };
+        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing, departure_location: flightForm.departure_location, arrival_location: flightForm.arrival_location };
         kind = 'flight';
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
