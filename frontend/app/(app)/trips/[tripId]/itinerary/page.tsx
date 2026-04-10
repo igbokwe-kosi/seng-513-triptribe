@@ -61,6 +61,8 @@ type Activity = {
   end_time: string | null;
 };
 
+type Role = 'leader' | 'member' | 'viewer';
+
 function generateTripDates(start: string, end: string): string[] {
   const dates: string[] = [];
   const current = new Date(start);
@@ -208,6 +210,7 @@ export default function ItineraryPage() {
   const [events, setEvents] = useState<ItineraryEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userRole, setUserRole] = useState<Role | null>(null);
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -227,20 +230,31 @@ export default function ItineraryPage() {
     typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
   const headers = { Authorization: `Bearer ${token}` };
 
-  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   useEffect(() => {
     Promise.all([
       fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
       fetch(`http://localhost:8000/api/trips/${tripId}/activities/`, { headers }),
+      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+      fetch(`http://localhost:8000/api/auth/profile/`, { headers }),
     ])
-      .then(async ([tripRes, actRes]) => {
+      .then(async ([tripRes, actRes, membersRes, meRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
         const tripData: Trip = await tripRes.json();
         const activities: Activity[] = actRes.ok ? await actRes.json() : [];
+        const members: { user_id: number; role: string }[] = membersRes.ok ? await membersRes.json() : [];
+        const me = meRes.ok ? await meRes.json() : null;
+
         setTrip(tripData);
         setTripDates(generateTripDates(tripData.start_date, tripData.end_date));
         setEvents(activities.map(toEvent));
+
+        if (me) {
+          const membership = members.find((m) => m.user_id === me.id);
+          setUserRole((membership?.role as Role) ?? null);
+        }
       })
       .catch(() => setError('Could not load itinerary.'))
       .finally(() => setLoading(false));
@@ -248,50 +262,61 @@ export default function ItineraryPage() {
 
   useEffect(() => {
     if (!loading && scrollRef.current) {
-      const now = new Date();
-      const scrollTop =
-        minutesToPx(now.getHours() * 60 + now.getMinutes()) - 120;
+      const n = new Date();
+      const scrollTop = minutesToPx(n.getHours() * 60 + n.getMinutes()) - 120;
       scrollRef.current.scrollTop = Math.max(0, scrollTop);
     }
   }, [loading]);
 
-  async function handleSubmit() {
-    if (!form.date || !form.name.trim()) return;
-    setSubmitting(true);
-    setSubmitError('');
-    try {
-      const res = await fetch(
-        `http://localhost:8000/api/trips/${tripId}/activities/`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            desc: buildDesc(form.location, form.details),
-            date: `${form.date}T00:00:00`,
-            start_time: form.startTime || null,
-            end_time: form.endTime || null,
-          }),
-        },
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setSubmitError(
-          typeof data === 'object'
-            ? Object.values(data).flat().join(' ')
-            : 'Failed to add activity.',
-        );
-        return;
-      }
-      setEvents((prev) => [...prev, toEvent(data as Activity)]);
-      handleClose();
-    } finally {
-      setSubmitting(false);
-    }
+async function handleSubmit() {
+  if (!form.date) {
+    setSubmitError('Please select a date.');
+    return;
   }
+  if (!form.name.trim()) {
+    setSubmitError('Event name is required.');
+    return;
+  }
+  if (form.startTime && form.endTime && form.endTime <= form.startTime) {
+    setSubmitError('End time must be after start time.');
+    return;
+  }
+
+  setSubmitting(true);
+  setSubmitError('');
+  try {
+    const res = await fetch(
+      `http://localhost:8000/api/trips/${tripId}/activities/`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          desc: buildDesc(form.location, form.details),
+          date: `${form.date}T00:00:00`,
+          start_time: form.startTime || null,
+          end_time: form.endTime || null,
+        }),
+      },
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      setSubmitError(
+        typeof data === 'object'
+          ? Object.values(data).flat().join(' ')
+          : 'Failed to add activity.',
+      );
+      return;
+    }
+    setEvents((prev) => [...prev, toEvent(data as Activity)]);
+    handleClose();
+  } finally {
+    setSubmitting(false);
+  }
+}
 
   function handleClose() {
     setForm(EMPTY_FORM);
@@ -366,8 +391,6 @@ export default function ItineraryPage() {
 
   const hours = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i);
   const totalHeight = TOTAL_HOURS * HOUR_HEIGHT;
-
-  const now = new Date();
   const nowTop = minutesToPx(now.getHours() * 60 + now.getMinutes());
 
   return (
@@ -383,17 +406,32 @@ export default function ItineraryPage() {
       </p>
 
       <div className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
+        {}
         <div className='flex items-center gap-3 mb-6'>
           <span className='flex-1 text-sm text-slate-400 border border-gray-200 rounded-lg px-3 py-2'>
-            Create New Event
+            {userRole === 'leader'
+              ? 'Create New Event'
+              : userRole === 'member'
+              ? 'Want to suggest an activity?'
+              : 'You are viewing this itinerary'}
           </span>
-          <button
-            type='button'
-            onClick={() => setShowModal(true)}
-            className='rounded-lg border border-gray-200 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 transition'
-          >
-            Add
-          </button>
+          {userRole === 'leader' && (
+            <button
+              type='button'
+              onClick={() => setShowModal(true)}
+              className='rounded-lg border border-gray-200 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 transition'
+            >
+              Add
+            </button>
+          )}
+          {userRole === 'member' && (
+            <Link
+              href={`/trips/${tripId}/polling`}
+              className='rounded-lg border border-gray-200 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 transition'
+            >
+              Suggest
+            </Link>
+          )}
         </div>
 
         <div
@@ -421,9 +459,7 @@ export default function ItineraryPage() {
                   key={date}
                   style={{ width: DAY_COL_WIDTH, minWidth: DAY_COL_WIDTH }}
                   className={`flex flex-col items-center py-2 border-l border-gray-200 text-xs font-semibold select-none ${
-                    isToday
-                      ? 'bg-[#e6faf8] text-[#00c8b3]'
-                      : 'text-slate-600'
+                    isToday ? 'bg-[#e6faf8] text-[#00c8b3]' : 'text-slate-600'
                   }`}
                 >
                   <span>Day {i + 1}</span>
@@ -492,7 +528,11 @@ export default function ItineraryPage() {
                     <button
                       key={ev.id}
                       type='button'
-                      className='absolute rounded-lg px-2 py-1 overflow-hidden hover:opacity-90 hover:brightness-95 transition text-white text-left text-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1'
+                      className={`absolute rounded-lg px-2 py-1 overflow-hidden transition text-white text-left text-xs focus:outline-none focus:ring-2 focus:ring-offset-1 ${
+                        userRole === 'leader'
+                          ? 'cursor-pointer hover:opacity-90 hover:brightness-95'
+                          : 'cursor-default'
+                      }`}
                       style={{
                         top: ev.top + 1,
                         height: ev.height - 2,
@@ -501,6 +541,7 @@ export default function ItineraryPage() {
                         backgroundColor: ev.color,
                       }}
                       onClick={() => {
+                        if (userRole !== 'leader') return;
                         setEditingEvent(ev);
                         setEditForm({
                           name: ev.name,
@@ -533,7 +574,8 @@ export default function ItineraryPage() {
         </div>
       </div>
 
-      {eventPendingDelete ? (
+      {}
+      {eventPendingDelete && userRole === 'leader' ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
           onClick={() => setEventPendingDelete(null)}
@@ -578,7 +620,8 @@ export default function ItineraryPage() {
         </div>
       ) : null}
 
-      {editingEvent ? (
+      {}
+      {editingEvent && userRole === 'leader' ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
           onClick={() => setEditingEvent(null)}
@@ -682,7 +725,8 @@ export default function ItineraryPage() {
         </div>
       ) : null}
 
-      {showModal ? (
+      {}
+      {showModal && userRole === 'leader' ? (
         <div
           className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
           onClick={handleClose}
