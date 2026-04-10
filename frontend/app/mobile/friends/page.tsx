@@ -364,7 +364,37 @@ export default function MobileFriendsPage() {
                 </div>
                 </div>
             </div>
-        )}
+            )}
+            {showLeaveModal && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
+                <div className="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+                <h3 className="text-lg font-semibold">
+                    Leave this group?
+                </h3>
+
+                <div className="mt-4 flex flex-col gap-2">
+                    <button
+                    onClick={async () => {
+                        if (groupToLeave !== null) {
+                        await handleLeaveGroup(groupToLeave);
+                        }
+                        setShowLeaveModal(false);
+                    }}
+                    className="bg-red-500 text-white px-4 py-2 rounded"
+                    >
+                    Leave
+                    </button>
+
+                    <button
+                    onClick={() => setShowLeaveModal(false)}
+                    className="border px-4 py-2 rounded"
+                    >
+                    Cancel
+                    </button>
+                </div>
+                </div>
+            </div>
+            )}
         </main>
     );
 }
