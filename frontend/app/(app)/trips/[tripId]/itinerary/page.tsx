@@ -1,3 +1,4 @@
+// calendar grid layout inspired by https://www.youtube.com/watch?v=fBJgzK9DV64 (Google Calendar Clone with Reactjs | Nextjs)
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
