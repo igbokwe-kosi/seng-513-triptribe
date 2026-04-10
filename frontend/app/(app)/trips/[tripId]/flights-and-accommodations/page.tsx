@@ -34,6 +34,7 @@ type Rental = { id: number; type: string; company: string; pickup_date: string; 
 function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): UnifiedEntry {
   if (kind === 'flight') {
     const f = raw as Flight;
+    console.log("FLIGHT DATA:", f);
     const dt = new Date(f.date);
     return {
       id: f.id, kind,
@@ -41,10 +42,8 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
       details: `Flight #${f.flight_number}`,
       time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: dt.toLocaleDateString(),
-      location: f.departure_location && f.arrival_location
-        ? `${f.departure_location} → ${f.arrival_location}`
-        : '—',
-          };
+     location: f.arrival_location || f.departure_location || '—',
+    };
   }
   if (kind === 'accommodation') {
     const a = raw as Accommodation;
