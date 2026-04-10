@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ToastContainer } from '@/components/Toast';
+import { useToast } from '@/lib/useToast';
 
 type Trip = {
   id: number;
@@ -26,6 +28,7 @@ type Member = {
 
 export default function TripDetailPage() {
   const { tripId } = useParams<{ tripId: string }>();
+  const { toasts, showToast, dismissToast } = useToast();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +72,7 @@ export default function TripDetailPage() {
 
   return (
     <div>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       {/* Header */}
       <h1 className='text-3xl sm:text-5xl font-bold font-serif mb-3 tracking-[-8%]'>
         {trip.name}
@@ -83,7 +87,7 @@ export default function TripDetailPage() {
         Invite Code: {trip.invite_code}{' '}
         <button
           type='button'
-          onClick={() => navigator.clipboard.writeText(trip.invite_code).then(() => alert('Copied!'))}
+          onClick={() => navigator.clipboard.writeText(trip.invite_code).then(() => showToast('Invite code copied!', 'success'))}
           className='text-teal-600 hover:text-teal-700 underline text-xs font-medium'
         >
           Copy
