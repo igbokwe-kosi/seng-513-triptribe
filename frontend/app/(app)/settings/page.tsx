@@ -320,7 +320,7 @@ export default function SettingsPage() {
             <div className='mt-8 flex flex-col items-start gap-4'>
               <button
                 type='button'
-                className="rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
+                className="rounded-2xl bg-[#00c8b3] px-4 py-2 text-base font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
                 onClick={handleSaveChanges}
               >
                 Save Changes
@@ -328,7 +328,7 @@ export default function SettingsPage() {
 
               <button
                 type='button'
-                className='rounded-2xl bg-[#00c8b3] px-6 py-2.5 text-lg font-semibold text-slate-900 transition hover:bg-[#33d3c2]'
+                className="rounded-2xl bg-[#00c8b3] px-4 py-2 text-base font-semibold text-slate-900 transition hover:bg-[#33d3c2]"
                 onClick={() => setShowPasswordModal(true)}
               >
                 Change Password
@@ -336,7 +336,7 @@ export default function SettingsPage() {
 
               <button
                 type='button'
-                className="rounded-2xl bg-red-600 px-6 py-2.5 text-lg font-semibold text-black transition-all duration-200 hover:bg-red-500 hover:brightness-110 active:scale-95"                onClick={() => setShowDeleteModal(true)}
+                className="rounded-2xl bg-red-600 px-4 py-2 text-base font-semibold text-black transition-all duration-200 hover:bg-red-500 hover:brightness-110 active:scale-95"
               >
                 Delete Account
               </button>
