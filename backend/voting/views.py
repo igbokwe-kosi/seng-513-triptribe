@@ -136,7 +136,6 @@ def poll_decide(request, trip_id, poll_id):
         poll.delete()
         return Response({"message": "Poll rejected and deleted."}, status=status.HTTP_200_OK)
 
-    # decision == "approved"
     if poll.tied_to_activity:
         from trips.models import Activity
         from datetime import datetime
