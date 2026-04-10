@@ -25,6 +25,16 @@ def trip_polls(request, trip_id):
         membership = TripMembership.objects.filter(trip=trip, user=request.user).first()
         if membership and membership.role == "viewer":
             return Response({"error": "Viewers cannot create polls."}, status=status.HTTP_403_FORBIDDEN)
+
+        tied_to_activity = request.data.get("tied_to_activity", False)
+        if tied_to_activity:
+            start_time = request.data.get("start_time")
+            end_time = request.data.get("end_time")
+            if not start_time or not end_time:
+                return Response({"error": "Start time and end time are required for activity-tied polls."}, status=status.HTTP_400_BAD_REQUEST)
+            if start_time >= end_time:
+                return Response({"error": "Start time must be before end time."}, status=status.HTTP_400_BAD_REQUEST)
+
         serializer = PollSerializer(data=request.data, context={"trip": trip})
         if serializer.is_valid():
             serializer.save(trip=trip)
@@ -122,23 +132,14 @@ def poll_decide(request, trip_id, poll_id):
     if decision not in ["approved", "vetoed"]:
         return Response({"error": "decision must be 'approved' or 'vetoed'."}, status=status.HTTP_400_BAD_REQUEST)
 
-    if decision == "approved":
+    if decision == "vetoed":
+        poll.delete()
+        return Response({"message": "Poll rejected and deleted."}, status=status.HTTP_200_OK)
+
+    # decision == "approved"
+    if poll.tied_to_activity:
         from trips.models import Activity
         from datetime import datetime
-
-        if poll.start_time and poll.end_time:
-            conflicting = Activity.objects.filter(
-                trip=trip,
-                date=datetime.combine(poll.date, datetime.min.time()),
-                start_time__lt=poll.end_time,
-                end_time__gt=poll.start_time,
-            )
-            if conflicting.exists():
-                return Response(
-                    {"error": "This activity overlaps with an existing activity on the same day. Veto this poll and propose a new time."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
         activity = Activity.objects.create(
             trip=trip,
             name=poll.name,
@@ -148,10 +149,8 @@ def poll_decide(request, trip_id, poll_id):
             end_time=poll.end_time,
         )
         poll.activity = activity
-        poll.status = "approved"
-    else:
-        poll.status = "vetoed"
 
+    poll.status = "approved"
     poll.save()
     serializer = PollSerializer(poll)
     return Response(serializer.data)
