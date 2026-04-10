@@ -411,7 +411,7 @@ export default function PollingPage() {
                   placeholder='Enter Details' className={inputCls} />
               </Field>
 
-              <Field label='Tied'>
+              <Field label='Is this activity tied to an activity?'>
                 <div className='space-y-4'>
                   <label className="flex items-center gap-2">
                     <input type="radio" name="tied" checked={newPoll.tied === true}
