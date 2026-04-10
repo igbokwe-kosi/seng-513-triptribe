@@ -166,18 +166,13 @@ export default function MobileProfilePage() {
             <div className={styles.cardsContainer}>
 
             <h1 className={styles.pageTitle}>My Profile</h1>
+            <p className={styles.emailText}>{user.email}</p>
 
             {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
             {saveMessage && <p style={{ color: "green", fontSize: "13px" }}>{saveMessage}</p>}
 
             <section className={styles.cardsContainer}>
                 <div className={styles.card}>
-                    <label>Email</label>
-                    <input
-                    type="email"
-                    value={user.email}
-                    disabled
-                    />
 
                     <label>Name</label>
                     <input
