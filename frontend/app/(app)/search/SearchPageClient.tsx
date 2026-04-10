@@ -181,7 +181,7 @@ export default function SearchPageClient() {
     }, [query, selectedCategories]);
 
     return (
-        <section className="mx-auto w-full max-w-400 pb-28 font-[Ibarra_Real_Nova,serif]">
+        <section className="mx-auto w-full max-w-400 pb-28">
             <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
                 {/* LEFT */}
                 <div className="space-y-6">
