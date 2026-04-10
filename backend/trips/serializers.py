@@ -31,7 +31,31 @@ class FlightSerializer(serializers.ModelSerializer):
         read_only_fields = ["trip"]
 
     def validate(self, data):
-        #Waiting on confirmation about departing boolean; other than that no verification yet.
+        trip = self.context.get("trip")
+        date = data.get("date")
+
+        from django.utils import timezone
+
+        # prevent past flights
+        if date and date < timezone.now():
+            raise serializers.ValidationError(
+                "Flight date cannot be in the past."
+            )
+
+        if trip and date:
+            trip_start = trip.start_date
+            trip_end = trip.end_date
+
+            # timezone handling
+            if timezone.is_naive(date) and timezone.is_aware(trip_start):
+                date = timezone.make_aware(date)
+            elif timezone.is_aware(date) and timezone.is_naive(trip_start):
+                date = timezone.make_naive(date)
+
+            if date < trip_start or date > trip_end:
+                raise serializers.ValidationError(
+                    "Flight must be within trip dates."
+                )
 
         return data
     
