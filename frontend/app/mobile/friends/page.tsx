@@ -125,7 +125,8 @@ export default function MobileFriendsPage() {
         }
     };
 
-
+    const [showRemoveModal, setShowRemoveModal] = useState(false);
+    const [friendToRemove, setFriendToRemove] = useState<number | null>(null);
     const removeFriend = async (friendId: number) => {
         if (!confirm("Are you sure you want to remove this friend?")) return;
         try {
