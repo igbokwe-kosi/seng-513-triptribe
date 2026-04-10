@@ -508,6 +508,25 @@ function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange:
       <Field label='Flight Number (max 6 chars)'>
         <input type='text' value={form.flight_number} maxLength={6} onChange={(e) => onChange({ ...form, flight_number: e.target.value })} placeholder='e.g. AC567' className={inputCls} />
       </Field>
+      <Field label='Departure Location'>
+        <input
+          type='text'
+          value={form.departure_location}
+          onChange={(e) => onChange({ ...form, departure_location: e.target.value })}
+          placeholder='e.g. Calgary'
+          className={inputCls}
+        />
+      </Field>
+
+      <Field label='Arrival Location'>
+        <input
+          type='text'
+          value={form.arrival_location}
+          onChange={(e) => onChange({ ...form, arrival_location: e.target.value })}
+          placeholder='e.g. Paris'
+          className={inputCls}
+        />
+      </Field>
       <Field label='Date & Time'>
         <input type='datetime-local' value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} className={inputCls} />
       </Field>
