@@ -100,6 +100,12 @@ class AccommodationSerializer(serializers.ModelSerializer):
         check_in = data.get("check_in")
         check_out = data.get("check_out")
 
+        # check-in cannot be in the past
+        if check_in and check_in < timezone.now():
+            raise serializers.ValidationError(
+                "Check-in cannot be in the past."
+            )
+
         if trip and check_in and check_out:
             trip_start = trip.start_date
             trip_end = trip.end_date
