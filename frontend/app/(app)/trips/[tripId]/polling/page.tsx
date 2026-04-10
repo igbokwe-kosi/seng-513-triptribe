@@ -99,7 +99,7 @@ export default function PollingPage() {
             const vRes = await fetch(`http://localhost:8000/api/polls/${poll.id}/votes/`, { headers });
             if (vRes.ok) {
               const votes = await vRes.json();
-              const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === uid);
+              const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === Number(uid));
               if (myVote !== undefined) voteMap[poll.id] = myVote.choice;
             }
           })
