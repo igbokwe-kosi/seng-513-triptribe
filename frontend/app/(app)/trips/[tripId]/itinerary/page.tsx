@@ -12,6 +12,21 @@ import {
   TrashIcon,
 } from '@heroicons/react/20/solid';
 
+const COLOR_PALETTE = [
+  '#60a5fa',
+  '#f97316',
+  '#34d399',
+  '#e879f9',
+  '#a78bfa',
+  '#fbbf24',
+  '#22d3ee',
+  '#fb7185',
+];
+
+function colorForId(id: number): string {
+  return COLOR_PALETTE[id % COLOR_PALETTE.length];
+}
+
 type ItineraryEvent = {
   id: number;
   date: string; // YYYY-MM-DD
@@ -19,6 +34,7 @@ type ItineraryEvent = {
   time: string;
   location: string;
   details: string;
+  color: string;
 };
 
 type Trip = {
@@ -78,6 +94,14 @@ function buildDesc(location: string, details: string): string {
   return det;
 }
 
+function sortEvents(evts: ItineraryEvent[]): ItineraryEvent[] {
+  return [...evts].sort((a, b) => {
+    const keyA = `${a.date}T${a.time || '00:00'}`;
+    const keyB = `${b.date}T${b.time || '00:00'}`;
+    return keyA.localeCompare(keyB);
+  });
+}
+
 function toEvent(raw: Activity): ItineraryEvent {
   const { location, details } = parseDesc(raw.desc);
   return {
@@ -87,6 +111,7 @@ function toEvent(raw: Activity): ItineraryEvent {
     time: (raw.start_time ?? '').slice(0, 5),
     location,
     details,
+    color: colorForId(raw.id),
   };
 }
 
@@ -107,7 +132,7 @@ export default function ItineraryPage() {
     event: ItineraryEvent;
     dayNum: number;
   } | null>(null);
-  const [editForm, setEditForm] = useState({ name: '', time: '' });
+  const [editForm, setEditForm] = useState({ name: '', time: '', location: '', details: '' });
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
   const [eventPendingDelete, setEventPendingDelete] =
@@ -131,14 +156,7 @@ export default function ItineraryPage() {
 
         setTrip(tripData);
         setTripDates(generateTripDates(tripData.start_date, tripData.end_date));
-
-        const mapped = activities.map(toEvent);
-        mapped.sort((a, b) => {
-          const keyA = `${a.date}T${a.time || '00:00'}`;
-          const keyB = `${b.date}T${b.time || '00:00'}`;
-          return keyA.localeCompare(keyB);
-        });
-        setEvents(mapped);
+        setEvents(sortEvents(activities.map(toEvent)));
       })
       .catch(() => setError('Could not load itinerary.'))
       .finally(() => setLoading(false));
@@ -179,15 +197,7 @@ export default function ItineraryPage() {
         );
         return;
       }
-      setEvents((prev) => {
-        const next = [...prev, toEvent(data as Activity)];
-        next.sort((a, b) => {
-          const keyA = `${a.date}T${a.time || '00:00'}`;
-          const keyB = `${b.date}T${b.time || '00:00'}`;
-          return keyA.localeCompare(keyB);
-        });
-        return next;
-      });
+      setEvents((prev) => sortEvents([...prev, toEvent(data as Activity)]));
       handleClose();
     } finally {
       setSubmitting(false);
@@ -218,7 +228,7 @@ export default function ItineraryPage() {
     setEditError('');
     try {
       const existing = editingEvent.event;
-      const desc = buildDesc(existing.location, existing.details);
+      const desc = buildDesc(editForm.location, editForm.details);
       const res = await fetch(
         `http://localhost:8000/api/trips/${tripId}/activities/${existing.id}/`,
         {
@@ -246,7 +256,7 @@ export default function ItineraryPage() {
         return;
       }
       setEvents((prev) =>
-        prev.map((e) => (e.id === existing.id ? toEvent(data as Activity) : e)),
+        sortEvents(prev.map((e) => (e.id === existing.id ? toEvent(data as Activity) : e))),
       );
       setEditingEvent(null);
     } finally {
@@ -299,7 +309,7 @@ export default function ItineraryPage() {
         {/* Event list or empty state */}
         {events.length === 0 ? (
           <p className='text-sm text-slate-500'>
-            There are currently no itinerary details
+            No events yet — add one above to get started.
           </p>
         ) : (
           <ul className='space-y-3'>
@@ -310,18 +320,18 @@ export default function ItineraryPage() {
                   key={event.id}
                   className='flex rounded-xl border border-gray-200 overflow-hidden shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]'
                 >
-                  {/* Left stub */}
+                  {/* Left stub — now colored per event */}
                   <div
-                    className='relative flex w-14 shrink-0 items-center justify-center bg-gray-100'
+                    className='relative flex w-14 shrink-0 items-center justify-center'
                     style={{
-                      backgroundImage:
-                        'radial-gradient(circle at -5px 50%, transparent 9px, #f3f4f6 9px)',
+                      backgroundColor: event.color,
+                      backgroundImage: `radial-gradient(circle at -5px 50%, transparent 9px, ${event.color} 9px)`,
                     }}
                   >
-                    <span className='-rotate-90 whitespace-nowrap text-xs font-semibold text-slate-400'>
+                    <span className='-rotate-90 whitespace-nowrap text-xs font-semibold text-white'>
                       {dayNum > 0 ? `Day ${dayNum}` : event.date}
                     </span>
-                    <div className='absolute right-0 top-0 h-full border-r-2 border-dashed border-gray-300' />
+                    <div className='absolute right-0 top-0 h-full border-r-2 border-dashed border-white/40' />
                   </div>
 
                   {/* Content */}
@@ -343,7 +353,7 @@ export default function ItineraryPage() {
                           type='button'
                           onClick={() => {
                             setEditingEvent({ event, dayNum });
-                            setEditForm({ name: event.name, time: event.time });
+                            setEditForm({ name: event.name, time: event.time, location: event.location, details: event.details });
                             setEditError('');
                           }}
                           className='text-slate-400 hover:text-slate-600 transition'
@@ -468,7 +478,34 @@ export default function ItineraryPage() {
                   onChange={(e) =>
                     setEditForm({ ...editForm, time: e.target.value })
                   }
-                  placeholder='Enter Time'
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>
+                  Event Location
+                </label>
+                <input
+                  type='text'
+                  value={editForm.location}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, location: e.target.value })
+                  }
+                  placeholder='Enter Location'
+                  className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
+                />
+              </div>
+              <div>
+                <label className='block text-sm font-medium text-slate-800 mb-1'>
+                  Additional Details
+                </label>
+                <input
+                  type='text'
+                  value={editForm.details}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, details: e.target.value })
+                  }
+                  placeholder='Enter Details'
                   className='w-full rounded-xl bg-white px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c8b3]'
                 />
               </div>
