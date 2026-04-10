@@ -48,7 +48,7 @@ export default function EditTripPage() {
         const token = localStorage.getItem('access_token');
         const headers = { Authorization: `Bearer ${token}` };
 
-        const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers });
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers });
         if (!res.ok) throw new Error('Failed to fetch trip');
         const data = await res.json();
 
@@ -63,7 +63,7 @@ export default function EditTripPage() {
         });
         if (data.photo) setPhotoPreview(data.photo);
 
-        const membersRes = await fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers });
+        const membersRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers });
         if (membersRes.ok) {
           const membersData = await membersRes.json();
           const payload = JSON.parse(atob(token!.split('.')[1]));
@@ -83,7 +83,7 @@ export default function EditTripPage() {
 
   const handleDelete = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -110,7 +110,7 @@ export default function EditTripPage() {
         photoUrl = await uploadFile('trip-photos', photoFile);
       }
 
-      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

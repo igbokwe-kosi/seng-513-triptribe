@@ -119,10 +119,10 @@ export default function MobileHotelFlightsPage() {
         const headers = { Authorization: `Bearer ${token}` };
 
         Promise.all([
-            fetch(`http://localhost:8000/api/trips/${slug}/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/flights/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/accommodations/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/rentals/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/flights/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/accommodations/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/rentals/`, { headers }),
         ])
             .then(async ([tripRes, flightRes, accRes, rentalRes]) => {
                 if (!tripRes.ok) throw new Error('Trip not found');

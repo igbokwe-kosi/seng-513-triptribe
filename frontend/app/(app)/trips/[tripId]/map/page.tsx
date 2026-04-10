@@ -81,10 +81,10 @@ export default function TripMapPage() {
       try {
         // Fetch trip, accommodations, rentals, and saved pins in parallel
         const [tripRes, accRes, rentalRes, pinsRes] = await Promise.all([
-          fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-          fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
-          fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
-          fetch(`http://localhost:8000/api/trips/${tripId}/pins/`, { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/accommodations/`, { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/rentals/`, { headers }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/pins/`, { headers }),
         ]);
 
         if (!tripRes.ok) throw new Error('Trip not found');

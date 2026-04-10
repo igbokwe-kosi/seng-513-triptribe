@@ -34,7 +34,7 @@ export default function EditGroupPage() {
   const [isLeader, setIsLeader] = useState(false);
   const { toasts, showToast, dismissToast } = useToast();
 
-  const apiBase = 'http://localhost:8000/api';
+  const apiBase = '${process.env.NEXT_PUBLIC_API_URL}/api';
   const getAuthHeaders = () => ({
     'Content-Type': 'application/json',
     Authorization: `Bearer ${localStorage.getItem('access_token')}`,

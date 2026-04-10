@@ -32,7 +32,7 @@ export default function MobileFriendsPage() {
     const [newGroupName, setNewGroupName] = useState("");
     const [openDropdown, setOpenDropdown] = useState<number | null>(null);
     const [currentUserId, setCurrentUserId] = useState<number | null>(null);
-    const apiBase = "http://localhost:8000/api";
+    const apiBase = "${process.env.NEXT_PUBLIC_API_URL}/api";
     const { toasts, showToast, dismissToast } = useToast();
     
     const getAuthHeaders = () => ({

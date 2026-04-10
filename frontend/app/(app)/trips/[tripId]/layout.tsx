@@ -10,7 +10,7 @@ export default function TripLayout({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
-    fetch(`http://localhost:8000/api/trips/${tripId}/`, {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())

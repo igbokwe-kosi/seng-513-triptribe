@@ -31,7 +31,7 @@ export default function MobileProfilePage() {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const res = await fetch("http://localhost:8000/api/auth/profile/", {
+                const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/", {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("access_token")}`,
                     },
@@ -61,7 +61,7 @@ export default function MobileProfilePage() {
         setError(null);
         setSaveMessage(null);
         try {
-            const res = await fetch("http://localhost:8000/api/auth/profile/update/", {
+            const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/update/", {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -98,7 +98,7 @@ export default function MobileProfilePage() {
         if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
 
         try {
-            const res = await fetch("http://localhost:8000/api/auth/delete-account/", {
+            const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/delete-account/", {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("access_token")}`,
@@ -128,7 +128,7 @@ export default function MobileProfilePage() {
         }
 
         try {
-            const res = await fetch("http://localhost:8000/api/auth/change-password/", {
+            const res = await fetch("${process.env.NEXT_PUBLIC_API_URL}/api/auth/change-password/", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

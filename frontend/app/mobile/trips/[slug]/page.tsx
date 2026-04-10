@@ -33,7 +33,7 @@ export default function MobileTripDetailPage() {
     useEffect(() => {
         if (!slug) return;
         const token = localStorage.getItem('access_token');
-        fetch(`http://localhost:8000/api/trips/${slug}/`, {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/`, {
             headers: { Authorization: `Bearer ${token}` },
         })
             .then((res) => {

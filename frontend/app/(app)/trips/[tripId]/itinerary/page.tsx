@@ -236,10 +236,10 @@ export default function ItineraryPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/activities/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
-      fetch(`http://localhost:8000/api/auth/profile/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/activities/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/profile/`, { headers }),
     ])
       .then(async ([tripRes, actRes, membersRes, meRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
@@ -287,7 +287,7 @@ async function handleSubmit() {
   setSubmitError('');
   try {
     const res = await fetch(
-      `http://localhost:8000/api/trips/${tripId}/activities/`,
+      `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/activities/`,
       {
         method: 'POST',
         headers: {
@@ -328,7 +328,7 @@ async function handleSubmit() {
   async function confirmDelete() {
     if (!eventPendingDelete) return;
     const res = await fetch(
-      `http://localhost:8000/api/trips/${tripId}/activities/${eventPendingDelete.id}/`,
+      `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/activities/${eventPendingDelete.id}/`,
       { method: 'DELETE', headers },
     );
     if (res.ok) {
@@ -343,7 +343,7 @@ async function handleSubmit() {
     setEditError('');
     try {
       const res = await fetch(
-        `http://localhost:8000/api/trips/${tripId}/activities/${editingEvent.id}/`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/activities/${editingEvent.id}/`,
         {
           method: 'PUT',
           headers: {

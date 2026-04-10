@@ -16,7 +16,7 @@ export default function LoginPage() {
 
   const handleLogin = async (data: Record<string, string>) => {
     try {
-      const res = await fetch('http://localhost:8000/api/auth/login/', {
+      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/login/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -55,7 +55,7 @@ export default function LoginPage() {
     setForgotLoading(true);
 
     try {
-      const res = await fetch('http://localhost:8000/api/auth/forgot-password/', {
+      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: forgotEmail }),

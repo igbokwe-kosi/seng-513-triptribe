@@ -32,9 +32,9 @@ export default function MobileMembersPage() {
         const headers = { Authorization: `Bearer ${token}` };
 
         Promise.all([
-            fetch(`http://localhost:8000/api/trips/${slug}/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/members/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/invite-code/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/members/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/invite-code/`, { headers }),
         ])
             .then(async ([tripRes, membersRes, inviteRes]) => {
                 if (!tripRes.ok) throw new Error('Trip not found');
@@ -58,7 +58,7 @@ export default function MobileMembersPage() {
         setInviteStatus(null);
         try {
             const token = localStorage.getItem('access_token');
-            const res = await fetch('http://localhost:8000/api/trips/share_trip/', {
+            const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/share_trip/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({ invite_code: inviteCode, username: inviteUsername.trim() }),
@@ -71,7 +71,7 @@ export default function MobileMembersPage() {
             setInviteStatus({ type: 'success', message: `${inviteUsername.trim()} has been added!` });
             setInviteUsername('');
             // Refresh member list
-            const membersRes = await fetch(`http://localhost:8000/api/trips/${slug}/members/`, {
+            const membersRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/members/`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (membersRes.ok) setMembers(await membersRes.json());

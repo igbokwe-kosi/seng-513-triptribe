@@ -116,11 +116,11 @@ export default function FlightsAndAccommodationsPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/flights/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/accommodations/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/rentals/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/flights/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/accommodations/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/rentals/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers }),
     ])
       .then(async ([tripRes, flightsRes, accRes, rentalsRes, membersRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
@@ -178,7 +178,7 @@ export default function FlightsAndAccommodationsPage() {
 
       if (entryType === 'Flight') {
         if (!flightForm.carrier.trim() || !flightForm.flight_number.trim() || !flightForm.date) return;
-        url = `http://localhost:8000/api/trips/${tripId}/flights/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/flights/`;
         body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing, departure_location: flightForm.departure_location, arrival_location: flightForm.arrival_location };
         kind = 'flight';
       } else if (entryType === 'Hotels and Accommodation') {
@@ -191,7 +191,7 @@ export default function FlightsAndAccommodationsPage() {
         if (accommodationForm.check_in && accommodationForm.check_out && new Date(accommodationForm.check_out) <= new Date(accommodationForm.check_in)) {
           setAddAccDateError(true); return;
         }
-        url = `http://localhost:8000/api/trips/${tripId}/accommodations/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/accommodations/`;
         body = { name: accommodationForm.name, address: accommodationForm.address, check_in: accommodationForm.check_in, check_out: accommodationForm.check_out };
         kind = 'accommodation';
       } else {
@@ -200,7 +200,7 @@ export default function FlightsAndAccommodationsPage() {
         if (rentalForm.pickup_date && rentalForm.return_date && new Date(rentalForm.return_date) <= new Date(rentalForm.pickup_date)) {
           setAddRentalDateError(true); return;
         }
-        url = `http://localhost:8000/api/trips/${tripId}/rentals/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/rentals/`;
         body = { type: rentalForm.type, company: rentalForm.company, pickup_date: rentalForm.pickup_date, return_date: rentalForm.return_date, pickup_location: rentalForm.pickup_location };
         kind = 'rental';
       }
@@ -244,21 +244,21 @@ export default function FlightsAndAccommodationsPage() {
       let body: Record<string, unknown> = {};
 
       if (editingEntry.kind === 'flight') {
-        url = `http://localhost:8000/api/trips/${tripId}/flights/${editingEntry.id}/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/flights/${editingEntry.id}/`;
         body = { carrier: editFlightForm.carrier, flight_number: editFlightForm.flight_number, date: editFlightForm.date, departing: editFlightForm.departing };
       } else if (editingEntry.kind === 'accommodation') {
         if (editAccAddressError) { setEditError('Please enter a valid address.'); return; }
         if (editAccommodationForm.check_in && editAccommodationForm.check_out && new Date(editAccommodationForm.check_out) <= new Date(editAccommodationForm.check_in)) {
           setEditAccDateError(true); return;
         }
-        url = `http://localhost:8000/api/trips/${tripId}/accommodations/${editingEntry.id}/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/accommodations/${editingEntry.id}/`;
         body = { name: editAccommodationForm.name, address: editAccommodationForm.address, check_in: editAccommodationForm.check_in, check_out: editAccommodationForm.check_out };
       } else {
         if (editRentalPickupError) { setEditError('Please enter a valid pickup location.'); return; }
         if (editRentalForm.pickup_date && editRentalForm.return_date && new Date(editRentalForm.return_date) <= new Date(editRentalForm.pickup_date)) {
           setEditRentalDateError(true); return;
         }
-        url = `http://localhost:8000/api/trips/${tripId}/rentals/${editingEntry.id}/`;
+        url = `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/rentals/${editingEntry.id}/`;
         body = { type: editRentalForm.type, company: editRentalForm.company, pickup_date: editRentalForm.pickup_date, return_date: editRentalForm.return_date, pickup_location: editRentalForm.pickup_location };
       }
 
@@ -287,9 +287,9 @@ export default function FlightsAndAccommodationsPage() {
     if (!entryPendingDelete) return;
     const { id, kind } = entryPendingDelete;
     const urlMap: Record<EntryKind, string> = {
-      flight: `http://localhost:8000/api/trips/${tripId}/flights/${id}/`,
-      accommodation: `http://localhost:8000/api/trips/${tripId}/accommodations/${id}/`,
-      rental: `http://localhost:8000/api/trips/${tripId}/rentals/${id}/`,
+      flight: `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/flights/${id}/`,
+      accommodation: `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/accommodations/${id}/`,
+      rental: `${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/rentals/${id}/`,
     };
     const res = await fetch(urlMap[kind], { method: 'DELETE', headers });
     if (res.ok) {

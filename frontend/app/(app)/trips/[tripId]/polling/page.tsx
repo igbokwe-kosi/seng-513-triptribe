@@ -82,9 +82,9 @@ export default function PollingPage() {
     setCurrentUserId(uid);
 
     Promise.all([
-      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/polls/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers }),
     ])
       .then(async ([tripRes, pollsRes, membersRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
@@ -105,7 +105,7 @@ export default function PollingPage() {
         const voteMap: Record<number, boolean> = {};
         await Promise.all(
           pollsData.map(async (poll) => {
-            const vRes = await fetch(`http://localhost:8000/api/polls/${poll.id}/votes/`, { headers });
+            const vRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/polls/${poll.id}/votes/`, { headers });
             if (vRes.ok) {
               const votes = await vRes.json();
               const myVote = votes.find((v: { user: number; choice: boolean }) => v.user === Number(uid));
@@ -121,7 +121,7 @@ export default function PollingPage() {
 
   async function handleVote(pollId: number, choice: boolean) {
     const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/polls/${pollId}/votes/`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/polls/${pollId}/votes/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ user: currentUserId, choice }),
@@ -140,7 +140,7 @@ export default function PollingPage() {
 
   async function handleDecide(pollId: number, decision: 'approved' | 'vetoed') {
       const token = localStorage.getItem('access_token');
-      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/decide/`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/polls/${pollId}/decide/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ decision }),
@@ -183,7 +183,7 @@ export default function PollingPage() {
           start_time: newPoll.start_time || null,
           end_time: newPoll.end_time || null,
       };
-      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/polls/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify(body),
@@ -205,7 +205,7 @@ export default function PollingPage() {
 
   async function handleDeletePoll(pollId: number) {
     const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/delete/`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/polls/${pollId}/delete/`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
     });

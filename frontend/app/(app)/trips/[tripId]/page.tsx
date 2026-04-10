@@ -37,8 +37,8 @@ export default function TripDetailPage() {
     const headers = { Authorization: `Bearer ${token}` };
 
     Promise.all([
-      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers }),
     ])
       .then(async ([tripRes, membersRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');

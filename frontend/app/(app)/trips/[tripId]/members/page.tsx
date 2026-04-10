@@ -130,9 +130,9 @@ export default function MembersPage() {
     setCurrentUserId(uid);
 
     Promise.all([
-      fetch(`http://localhost:8000/api/trips/${tripId}/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/members/`, { headers }),
-      fetch(`http://localhost:8000/api/trips/${tripId}/invite-code/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, { headers }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/invite-code/`, { headers }),
     ])
       .then(async ([tripRes, membersRes, inviteRes]) => {
         if (!tripRes.ok) throw new Error('Trip not found');
@@ -160,7 +160,7 @@ export default function MembersPage() {
     if (!roleSwitchPending) return;
     const { member, newRole } = roleSwitchPending;
     const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/members/${member.user_id}/role/`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/${member.user_id}/role/`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ role: newRole }),
@@ -186,7 +186,7 @@ export default function MembersPage() {
   async function confirmRemove() {
     if (!memberPendingDelete) return;
     const token = localStorage.getItem('access_token');
-    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/members/${memberPendingDelete.user_id}/`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/${memberPendingDelete.user_id}/`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -205,7 +205,7 @@ export default function MembersPage() {
     }
     try {
       const token = localStorage.getItem('access_token');
-      const res = await fetch('http://localhost:8000/api/trips/share_trip/', {
+      const res = await fetch('${process.env.NEXT_PUBLIC_API_URL}/api/trips/share_trip/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ invite_code: inviteCode, username: invite.trim() }),
@@ -217,7 +217,7 @@ export default function MembersPage() {
       }
       setInviteSuccess(`${invite.trim()} has been added to the trip!`);
       setInvite('');
-      const membersRes = await fetch(`http://localhost:8000/api/trips/${tripId}/members/`, {
+      const membersRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/members/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (membersRes.ok) {
@@ -233,7 +233,7 @@ export default function MembersPage() {
     setLeavePending(false);
     try {
       const token = localStorage.getItem('access_token');
-      const res = await fetch(`http://localhost:8000/api/trips/${tripId}/leave/`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${tripId}/leave/`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });

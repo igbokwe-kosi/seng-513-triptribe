@@ -46,8 +46,8 @@ export default function MobileItineraryPage() {
         const headers = { Authorization: `Bearer ${token}` };
 
         Promise.all([
-            fetch(`http://localhost:8000/api/trips/${slug}/`, { headers }),
-            fetch(`http://localhost:8000/api/trips/${slug}/activities/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/`, { headers }),
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trips/${slug}/activities/`, { headers }),
         ])
             .then(async ([tripRes, actRes]) => {
                 if (!tripRes.ok) throw new Error('Trip not found');
