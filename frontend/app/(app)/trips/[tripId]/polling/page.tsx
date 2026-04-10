@@ -89,7 +89,7 @@ export default function PollingPage() {
         setPolls(pollsData);
         setMemberCount(membersData.length);
 
-        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === uid);
+        const me = membersData.find((m: { user_id: number; role: string }) => m.user_id === Number(uid));
         setIsLeader(me?.role === 'leader');
 
         // fetch votes for each poll to determine current user's vote
@@ -167,6 +167,21 @@ export default function PollingPage() {
     setSubmitting(false);
   }
 
+  const [pollPendingDelete, setPollPendingDelete] = useState<number | null>(null);
+
+  async function handleDeletePoll(pollId: number) {
+    const token = localStorage.getItem('access_token');
+    const res = await fetch(`http://localhost:8000/api/trips/${tripId}/polls/${pollId}/delete/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+        setPolls((prev) => prev.filter((p) => p.id !== pollId));
+    }
+    setPollPendingDelete(null);
+  }
+
+
   function handleCloseNewPoll() {
     setNewPoll(EMPTY_NEW_POLL);
     setDateOpen(false);
@@ -175,6 +190,9 @@ export default function PollingPage() {
 
   if (loading) return <p className='text-slate-600'>Loading...</p>;
   if (error) return <p className='text-slate-600'>{error}</p>;
+
+ 
+
 
   return (
     <div className='text-black'>
@@ -280,19 +298,23 @@ export default function PollingPage() {
 
                     {/* Leader controls */}
                     {isLeader && poll.status === 'open' && (
-                      <div className='mt-4'>
-                        <p className='text-xs font-semibold text-slate-600 mb-2'>Leader Controls</p>
-                        <div className='flex items-center gap-3'>
-                          <button type='button' onClick={() => handleDecide(poll.id, 'approved')}
-                            className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
-                            <CheckCircleIcon className='h-4 w-4' /> Approve
-                          </button>
-                          <button type='button' onClick={() => handleDecide(poll.id, 'vetoed')}
-                            className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
-                            <XCircleIcon className='h-4 w-4' /> Veto
-                          </button>
+                        <div className='mt-4'>
+                            <p className='text-xs font-semibold text-slate-600 mb-2'>Leader Controls</p>
+                            <div className='flex items-center gap-3'>
+                                <button
+                                    type='button'
+                                    onClick={() => handleDecide(poll.id, 'approved')}
+                                    className='flex items-center gap-1.5 rounded-lg bg-[#00c8b3] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#00b5a2]'>
+                                    <CheckCircleIcon className='h-4 w-4' /> Approve
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => setPollPendingDelete(poll.id)}
+                                    className='flex items-center gap-1.5 rounded-lg bg-rose-400 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500'>
+                                    <XCircleIcon className='h-4 w-4' /> Reject
+                                </button>
+                            </div>
                         </div>
-                      </div>
                     )}
                   </div>
                 </div>
@@ -373,6 +395,50 @@ export default function PollingPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {pollPendingDelete !== null && (
+          <div
+              className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 px-4'
+              onClick={() => setPollPendingDelete(null)}
+          >
+              <div
+                  className='w-full max-w-lg rounded-2xl border border-[#d7bcbc] bg-[#ebd4d6] p-5 shadow-xl'
+                  onClick={(e) => e.stopPropagation()}
+              >
+                  <div className='flex items-start justify-between gap-4'>
+                      <h3 className='text-2xl font-semibold leading-tight text-slate-900'>
+                          Are you sure you want to reject this poll?
+                      </h3>
+                      <button
+                          type='button'
+                          onClick={() => setPollPendingDelete(null)}
+                          className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-700 transition hover:bg-black/5'
+                      >
+                          <XMarkIcon className='h-4 w-4' />
+                      </button>
+                  </div>
+                  <p className='mt-4 text-sm text-slate-700'>
+                      This poll will be permanently deleted and cannot be undone.
+                  </p>
+                  <div className='mt-5 flex items-center justify-end gap-2'>
+                      <button
+                          type='button'
+                          onClick={() => setPollPendingDelete(null)}
+                          className='rounded-md border border-rose-400 bg-transparent px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-rose-400 hover:text-white'
+                      >
+                          Cancel
+                      </button>
+                      <button
+                          type='button'
+                          onClick={() => handleDeletePoll(pollPendingDelete)}
+                          className='rounded-md bg-rose-400 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-500'
+                      >
+                          Yes, delete it
+                      </button>
+                  </div>
+              </div>
+          </div>
       )}
     </div>
   );
