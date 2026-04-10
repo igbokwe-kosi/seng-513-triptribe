@@ -303,7 +303,7 @@ export default function EditTripPage() {
         {isLeader && (
           <button
             type='button'
-            onClick={handleDelete}
+            onClick={() => setShowDeleteModal(true)}
             className='rounded-xl bg-red-100 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-200 transition'
           >
             Delete Trip
