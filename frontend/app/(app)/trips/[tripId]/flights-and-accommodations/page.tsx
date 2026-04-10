@@ -27,13 +27,14 @@ type UnifiedEntry = {
 };
 
 // Raw backend shapes
-type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean };
+type Flight = { id: number; carrier: string; flight_number: string; date: string; departing: boolean; departure_location?: string;arrival_location?: string; };
 type Accommodation = { id: number; name: string; address: string; check_in: string; check_out: string };
 type Rental = { id: number; type: string; company: string; pickup_date: string; return_date: string; pickup_location: string };
 
 function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): UnifiedEntry {
   if (kind === 'flight') {
     const f = raw as Flight;
+    console.log("FLIGHT DATA:", f);
     const dt = new Date(f.date);
     return {
       id: f.id, kind,
@@ -41,7 +42,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
       details: `Flight #${f.flight_number}`,
       time: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       date: dt.toLocaleDateString(),
-      location: '',
+     location: f.arrival_location || f.departure_location || '—',
     };
   }
   if (kind === 'accommodation') {
@@ -66,7 +67,7 @@ function toEntry(kind: EntryKind, raw: Flight | Accommodation | Rental): Unified
   };
 }
 
-const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true };
+const EMPTY_FLIGHT = { carrier: '', flight_number: '', date: '', departing: true, departure_location: '', arrival_location: '' };
 const EMPTY_ACCOMMODATION = { name: '', address: '', check_in: '', check_out: '' };
 const EMPTY_RENTAL = { type: '', company: '', pickup_date: '', return_date: '', pickup_location: '' };
 
@@ -169,7 +170,7 @@ export default function FlightsAndAccommodationsPage() {
       if (entryType === 'Flight') {
         if (!flightForm.carrier.trim() || !flightForm.flight_number.trim() || !flightForm.date) return;
         url = `http://localhost:8000/api/trips/${tripId}/flights/`;
-        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing };
+        body = { carrier: flightForm.carrier, flight_number: flightForm.flight_number, date: flightForm.date, departing: flightForm.departing, departure_location: flightForm.departure_location, arrival_location: flightForm.arrival_location };
         kind = 'flight';
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
@@ -507,6 +508,25 @@ function FlightFields({ form, onChange }: { form: typeof EMPTY_FLIGHT; onChange:
       </Field>
       <Field label='Flight Number (max 6 chars)'>
         <input type='text' value={form.flight_number} maxLength={6} onChange={(e) => onChange({ ...form, flight_number: e.target.value })} placeholder='e.g. AC567' className={inputCls} />
+      </Field>
+      <Field label='Departure Location'>
+        <input
+          type='text'
+          value={form.departure_location}
+          onChange={(e) => onChange({ ...form, departure_location: e.target.value })}
+          placeholder='e.g. Calgary'
+          className={inputCls}
+        />
+      </Field>
+
+      <Field label='Arrival Location'>
+        <input
+          type='text'
+          value={form.arrival_location}
+          onChange={(e) => onChange({ ...form, arrival_location: e.target.value })}
+          placeholder='e.g. Paris'
+          className={inputCls}
+        />
       </Field>
       <Field label='Date & Time'>
         <input type='datetime-local' value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} className={inputCls} />

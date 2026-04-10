@@ -83,13 +83,15 @@ export default function MobileFriendsPage() {
         void Promise.all([loadFriends(), loadFriendRequests(), loadGroups()]);
     }, [loadFriends, loadFriendRequests, loadGroups]);
 
+    const [showInviteModal, setShowInviteModal] = useState(false);
+    const [inviteMessage, setInviteMessage] = useState("");
     const sendFriendRequest = async () => {
         if (!searchQuery.trim()) return;
         try {
             const searchRes = await fetch(`${apiBase}/users/search/?q=${searchQuery}`, { headers: getAuthHeaders() });
             const users = await searchRes.json();
             if (!Array.isArray(users) || users.length === 0) {
-                alert("User not found.");
+                console.log("User not found")
                 return;
             }
             const res = await fetch(`${apiBase}/users/friends/send/`, {
@@ -102,10 +104,12 @@ export default function MobileFriendsPage() {
                 alert(data.error || "Failed to send request.");
                 return;
             }
-            alert("Friend request sent!");
+            setInviteMessage("Invite sent successfully!");
+            setShowInviteModal(true);
             setSearchQuery("");
         } catch {
-            alert("Unable to send request right now.");
+            setInviteMessage("User not found.");
+            setShowInviteModal(true);
         }
     };
 
@@ -125,9 +129,10 @@ export default function MobileFriendsPage() {
         }
     };
 
-
+    const [showRemoveModal, setShowRemoveModal] = useState(false);
+    const [friendToRemove, setFriendToRemove] = useState<number | null>(null);
     const removeFriend = async (friendId: number) => {
-        if (!confirm("Are you sure you want to remove this friend?")) return;
+        if (!friendId) return;
         try {
             const res = await fetch(`${apiBase}/users/friends/${friendId}/`, {
                 method: "DELETE",
@@ -165,9 +170,10 @@ export default function MobileFriendsPage() {
         }
     };
 
-
+    const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [groupToLeave, setGroupToLeave] = useState<number | null>(null);
     const handleLeaveGroup = async (groupId: number) => {
-        if (!confirm("Are you sure you want to leave this group?")) return;
+        if (!groupId) return;
 
         try {
             const res = await fetch(`${apiBase}/groups/${groupId}/leave/`, {
@@ -258,7 +264,10 @@ export default function MobileFriendsPage() {
                                         <div className={styles.dropdownMenu}>
                                             <button
                                                 className={styles.dropdownItem}
-                                                onClick={() => removeFriend(friend.id)}
+                                                onClick={() => {
+                                                    setFriendToRemove(friend.id);
+                                                    setShowRemoveModal(true);
+                                                }}
                                             >
                                                 Remove Friend
                                             </button>
@@ -304,7 +313,10 @@ export default function MobileFriendsPage() {
                                     ) : (
                                         <button
                                             className={styles.button}
-                                            onClick={() => handleLeaveGroup(group.id)}
+                                            onClick={() => {
+                                                setGroupToLeave(group.id);
+                                                setShowLeaveModal(true);
+                                            }}
                                         >
                                             Leave
                                         </button>
@@ -327,6 +339,84 @@ export default function MobileFriendsPage() {
                     </div>
                 </section>
             </div>
+            {showRemoveModal && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
+                <div className="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+                <h3 className="text-lg font-semibold">
+                    Remove this friend?
+                </h3>
+
+                <div className="mt-4 flex flex-col gap-2 md:flex-row md:justify-end">
+                    <button
+                    onClick={async () => {
+                        if (friendToRemove !== null) {
+                        await removeFriend(friendToRemove);
+                        }
+                        setShowRemoveModal(false);
+                    }}
+                    className="bg-red-500 text-white px-4 py-2 rounded"
+                    >
+                    Remove
+                    </button>
+
+                    <button
+                    onClick={() => setShowRemoveModal(false)}
+                    className="border px-4 py-2 rounded"
+                    >
+                    Cancel
+                    </button>
+                </div>
+                </div>
+            </div>
+            )}
+            {showLeaveModal && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
+                <div className="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+                <h3 className="text-lg font-semibold">
+                    Leave this group?
+                </h3>
+
+                <div className="mt-4 flex flex-col gap-2 md:flex-row md:justify-end">
+                    <button
+                    onClick={async () => {
+                        if (groupToLeave !== null) {
+                        await handleLeaveGroup(groupToLeave);
+                        }
+                        setShowLeaveModal(false);
+                    }}
+                    className="bg-red-500 text-white px-4 py-2 rounded"
+                    >
+                    Leave
+                    </button>
+
+                    <button
+                    onClick={() => setShowLeaveModal(false)}
+                    className="border px-4 py-2 rounded"
+                    >
+                    Cancel
+                    </button>
+                </div>
+                </div>
+            </div>
+            )}
+            {showInviteModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center px-4 z-50">
+                    <div className="bg-white rounded-2xl p-5 w-[90%] max-w-sm">
+                    <h3 className="text-lg font-semibold">
+                        {inviteMessage}
+                    </h3>
+
+                    <div className="mt-4 flex justify-end">
+                        <button
+                        onClick={() => setShowInviteModal(false)}
+                        className="border px-4 py-2 rounded"
+                        >
+                        OK
+                        </button>
+                    </div>
+                    </div>
+                </div>
+                )}
         </main>
     );
 }
