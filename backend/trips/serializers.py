@@ -31,7 +31,31 @@ class FlightSerializer(serializers.ModelSerializer):
         read_only_fields = ["trip"]
 
     def validate(self, data):
-        #Waiting on confirmation about departing boolean; other than that no verification yet.
+        trip = self.context.get("trip")
+        date = data.get("date")
+
+        from django.utils import timezone
+
+        # prevent past flights
+        if date and date < timezone.now():
+            raise serializers.ValidationError(
+                "Flight date cannot be in the past."
+            )
+
+        if trip and date:
+            trip_start = trip.start_date
+            trip_end = trip.end_date
+
+            # timezone handling
+            if timezone.is_naive(date) and timezone.is_aware(trip_start):
+                date = timezone.make_aware(date)
+            elif timezone.is_aware(date) and timezone.is_naive(trip_start):
+                date = timezone.make_naive(date)
+
+            if date < trip_start or date > trip_end:
+                raise serializers.ValidationError(
+                    "Flight must be within trip dates."
+                )
 
         return data
     
@@ -100,7 +124,23 @@ class AccommodationSerializer(serializers.ModelSerializer):
         check_in = data.get("check_in")
         check_out = data.get("check_out")
 
-        if trip and check_in and check_out:
+        if not check_in or not check_out:
+            raise serializers.ValidationError(
+                "Both check-in and check-out are required."
+            )
+
+        # check-in cannot be in the past
+        if check_in < timezone.now():
+            raise serializers.ValidationError(
+                "Check-in cannot be in the past."
+            )
+        
+        if check_out <= check_in:
+            raise serializers.ValidationError(
+                "Check-out must be after check-in."
+            )
+
+        if trip:
             trip_start = trip.start_date
             trip_end = trip.end_date
 
@@ -115,15 +155,15 @@ class AccommodationSerializer(serializers.ModelSerializer):
                 check_out = timezone.make_naive(check_out)
 
 
-            if check_in.date() < trip_start.date() or check_out.date() > trip_end.date():
+            if check_in < trip_start:
                 raise serializers.ValidationError(
-                    "check_in and check_out times must be within trip dates."
+                    "Check-in must be after trip start date."
                 )
-            
-        if check_in and check_out and check_out <= check_in:
-            raise serializers.ValidationError(
-                "check_out must be after check_in."
-            )
+
+            if check_out > trip_end:
+                raise serializers.ValidationError(
+                    "Check-out must be before trip end date."
+                )
 
         return data
     

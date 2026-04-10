@@ -174,6 +174,10 @@ export default function FlightsAndAccommodationsPage() {
       } else if (entryType === 'Hotels and Accommodation') {
         if (!accommodationForm.name.trim() || !accommodationForm.check_in || !accommodationForm.check_out) return;
         if (addAccAddressError) { setSubmitError('Please enter a valid address.'); return; }
+        if (new Date(accommodationForm.check_in) < new Date()) {
+          setSubmitError("Check-in cannot be in the past.");
+          return;
+        }
         if (accommodationForm.check_in && accommodationForm.check_out && new Date(accommodationForm.check_out) <= new Date(accommodationForm.check_in)) {
           setAddAccDateError(true); return;
         }

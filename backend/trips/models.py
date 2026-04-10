@@ -45,7 +45,7 @@ class Flight(models.Model):
 class Accommodation(models.Model):
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='accommodations')
     name = models.CharField(max_length=100)
-    address = models.CharField(max_length=200)
+    address = models.CharField(max_length=200, blank=True)
     check_in = models.DateTimeField()
     check_out = models.DateTimeField()
 
