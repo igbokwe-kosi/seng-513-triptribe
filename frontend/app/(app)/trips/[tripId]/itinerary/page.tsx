@@ -244,8 +244,15 @@ export default function ItineraryPage() {
       })
       .catch(() => setError('Could not load itinerary.'))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId]);
+
+  useEffect(() => {
+    if (!loading && scrollRef.current) {
+      const now = new Date();
+      const scrollTop = minutesToPx(now.getHours() * 60 + now.getMinutes()) - 120;
+      scrollRef.current.scrollTop = Math.max(0, scrollTop);
+    }
+  }, [loading]);
 
   async function handleSubmit() {
     if (!form.date || !form.name.trim()) return;
@@ -338,6 +345,9 @@ export default function ItineraryPage() {
   const hours = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i);
   const totalHeight = TOTAL_HOURS * HOUR_HEIGHT;
 
+  const now = new Date();
+  const nowTop = minutesToPx(now.getHours() * 60 + now.getMinutes());
+
   return (
     <div className='text-black'>
       <Link href={`/trips/${tripId}`} className='hover:underline'>
@@ -428,6 +438,17 @@ export default function ItineraryPage() {
                       style={{ top: (h - START_HOUR) * HOUR_HEIGHT }}
                     />
                   ))}
+
+                  {}
+                  {isToday && (
+                    <div
+                      className='absolute w-full z-10 flex items-center pointer-events-none'
+                      style={{ top: nowTop }}
+                    >
+                      <div className='h-2.5 w-2.5 rounded-full bg-red-400 -ml-1.5 shrink-0' />
+                      <div className='flex-1 border-t-2 border-red-400' />
+                    </div>
+                  )}
 
                   {positioned.map((ev) => (
                     <button
