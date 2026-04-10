@@ -132,8 +132,8 @@ export default function HelpPage() {
                         {/* Image */}
                         <div className={styles.imageBox}>
                             <Image
-                                src="/palmbackground.png"
-                                alt="Roles screenshot"
+                                src="/help/friends.png"
+                                alt="Friends screenshot"
                                 fill
                                 className={styles.image}
                             />
@@ -141,8 +141,8 @@ export default function HelpPage() {
 
                         {/* Text */}
                         <div className={styles.textBox}>
-                            <h2>Roles</h2>
-                            <p>Explanation goes here...</p>
+                            <h2>Friends</h2>
+                            <p>Navigate to the friends tab on the top navigation bar. Once at the My Friends page, navigate down to "Add New Friends". To add your friends enter in their username or email address. </p>
                         </div>
 
                     </div>

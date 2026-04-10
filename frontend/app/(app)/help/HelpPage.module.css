@@ -60,7 +60,7 @@
     background: #f9fafb;
 }
 
-/* IMPORTANT: image must NOT block buttons */
+/* image must NOT block buttons */
 .image {
     object-fit: cover;
     z-index: 1;
@@ -80,12 +80,14 @@
     border-radius: 6px;
 }
 
+/* left arrow */
 .imageBox button:first-of-type {
-    right: 45px; /* left arrow */
+    right: 45px;
 }
 
+/* right arrow */
 .imageBox button:last-of-type {
-    right: 8px;  /* right arrow */
+    right: 8px;
 }
 
 /* RIGHT text */
@@ -99,15 +101,15 @@
 
 .imageBox {
     position: relative;
-    width: 240px;
-    height: 360px;
+    width: 500px;
+    height: 400px;
     overflow: hidden;
 }
 
 /* shared arrow style */
 .arrow {
     position: absolute;
-    bottom: 8px;   /* 👈 this moves it to bottom */
+    bottom: 8px;
     z-index: 10;
 
     background: rgba(0, 0, 0, 0.5);
