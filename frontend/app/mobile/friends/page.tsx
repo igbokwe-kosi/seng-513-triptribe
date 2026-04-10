@@ -166,7 +166,8 @@ export default function MobileFriendsPage() {
         }
     };
 
-
+    const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [groupToLeave, setGroupToLeave] = useState<number | null>(null);
     const handleLeaveGroup = async (groupId: number) => {
         if (!confirm("Are you sure you want to leave this group?")) return;
 
