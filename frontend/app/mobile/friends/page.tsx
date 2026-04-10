@@ -342,7 +342,7 @@ export default function MobileFriendsPage() {
                     Remove this friend?
                 </h3>
 
-                <div className="mt-4 flex flex-col gap-2">
+                <div className="mt-4 flex flex-col gap-2 md:flex-row md:justify-end">
                     <button
                     onClick={async () => {
                         if (friendToRemove !== null) {
@@ -372,7 +372,7 @@ export default function MobileFriendsPage() {
                     Leave this group?
                 </h3>
 
-                <div className="mt-4 flex flex-col gap-2">
+                <div className="mt-4 flex flex-col gap-2 md:flex-row md:justify-end">
                     <button
                     onClick={async () => {
                         if (groupToLeave !== null) {
