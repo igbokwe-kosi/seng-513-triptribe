@@ -7,7 +7,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.db import models
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from .models import FriendRequest
+from .models import FriendRequest, UserProfile
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
@@ -137,7 +137,7 @@ def get_profile(request):
 
 @api_view(['PUT'])
 def update_profile(request):
-    profile = request.user.profile
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     profile.name = request.data.get('name', profile.name)
     profile.location = request.data.get('location', profile.location)
     profile.profile_picture = request.data.get('profile_picture', profile.profile_picture)
@@ -146,6 +146,15 @@ def update_profile(request):
     email = request.data.get('email')
     if email:
         request.user.email = email
+        request.user.save()
+
+    new_username = request.data.get('username')
+    if new_username and new_username != request.user.username:
+        if '@' in new_username:
+            return Response({"error": "Username cannot contain @."}, status=status.HTTP_400_BAD_REQUEST)
+        if User.objects.filter(username=new_username).exists():
+            return Response({"error": "Username already taken."}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.username = new_username
         request.user.save()
 
     return Response({
