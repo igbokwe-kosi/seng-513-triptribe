@@ -19,6 +19,9 @@ export default function HelpPage() {
 
     const groupImages = ["/help/group1.png", "/help/group2.png", "/help/group3.png","/help/group4.png"];
 
+    const pollingImages = ["/help/it1.png", "/help/it2.png", "/help/poll2.png", "/help/poll3.png", "/help/poll4.png", "/help/poll5.png", "/help/poll6.png", "/help/poll7.png", "/help/poll8.png"];
+
+    const faImages = ["/help/it1.png", "/help/it2.png", "/help/fa1.png", "/help/fa2.png", "/help/fa3.png" ];
 
     return (
 
@@ -304,20 +307,52 @@ export default function HelpPage() {
                 {activeTab === "polling" && (
                     <div className={styles.card}>
 
-                        {/* Image */}
                         <div className={styles.imageBox}>
+
+                            {/* only show arrows if multiple images */}
+                            {pollingImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev - 1 + pollingImages.length) % pollingImages.length
+                                    )
+                                }>
+                                    {"<"}
+                                </button>
+                            )}
+
                             <Image
-                                src="/palmbackground.png"
-                                alt="Roles screenshot"
+                                src={pollingImages[activeImageIndex]}
+                                alt="screenshot"
                                 fill
                                 className={styles.image}
                             />
+
+                            {pollingImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev + 1) % pollingImages.length
+                                    )
+                                }>
+                                    {">"}
+                                </button>
+                            )}
+
                         </div>
 
-                        {/* Text */}
                         <div className={styles.textBox}>
-                            <h2>Roles</h2>
-                            <p>Explanation goes here...</p>
+                            <h2>Polling</h2>
+                            <p>
+                                Polling is a great feature of TripTribe where members are able to ask groups questions about the trip. Polls can also be attached to itinerary events and be automatically added to the itinerary details page when approved.
+
+                            </p>
+
+                            <br />
+                            <br />
+
+                            <p>
+                                To create a poll, navigate to the tips tab on the top navigation bar. Once at the Trips page, choose the trip you would like enter. Once on the specific trip detail page navigate down to "Polling" tab. Once on the polling page you must click "create poll" on the top. Once clicked you will be prompted to enter the polling details. Vote on the polls by either giving a thumbs up or down.
+                            </p>
+
                         </div>
 
                     </div>
@@ -326,20 +361,58 @@ export default function HelpPage() {
                 {activeTab === "flights and accommodations" && (
                     <div className={styles.card}>
 
-                        {/* Image */}
                         <div className={styles.imageBox}>
+
+                            {/* only show arrows if multiple images */}
+                            {faImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev - 1 + faImages.length) % faImages.length
+                                    )
+                                }>
+                                    {"<"}
+                                </button>
+                            )}
+
                             <Image
-                                src="/palmbackground.png"
-                                alt="Roles screenshot"
+                                src={faImages[activeImageIndex]}
+                                alt="screenshot"
                                 fill
                                 className={styles.image}
                             />
+
+                            {faImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev + 1) % faImages.length
+                                    )
+                                }>
+                                    {">"}
+                                </button>
+                            )}
+
                         </div>
 
-                        {/* Text */}
                         <div className={styles.textBox}>
-                            <h2>Roles</h2>
-                            <p>Explanation here...</p>
+                            <h2>Flights and Accommodations</h2>
+                            <p>
+                                The Flights and Accommodations feature on TripTribe is a easy way for you and group to communicate your hotels, flights and car rental details in one easy location.
+                            </p>
+
+                            <br />
+                            <br />
+
+                            <p>
+                                To create a Flights and Accommodations entry navigate to the tips tab on the top navigation bar. Once at the Trips page, choose the trip you would like enter. Once on the specific trip detail page navigate down to "Flights and Accommodations" tab. Once on the Flights and Accommodations page you must click "add" on the top. Once clicked you will be prompted to enter the details of your entry.
+                            </p>
+
+                            <br />
+                            <br />
+
+                            <p>
+                                Note only the Leader has the ability to create Flights and Accommodations entries.
+                            </p>
+
                         </div>
 
                     </div>
