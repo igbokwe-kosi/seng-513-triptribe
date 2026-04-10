@@ -1,0 +1,104 @@
+.container {
+    padding: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* TABS */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tabButton {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: rgba(38, 213, 153, 0.2);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.tabButton:hover {
+    background-color: rgb(89, 195, 178);
+}
+
+.active {
+    background-color: rgba(89, 195, 178, 0.7);
+    color: white;
+}
+
+/* CONTENT */
+.content {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f9fafb;
+}
+
+.content h2 {
+    margin-bottom: 10px;
+}
+
+/* CARD */
+.card {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+/* TEXT */
+.textBox {
+    flex: 1;
+}
+
+.textBox h2 {
+    font-weight: 700;
+}
+
+/* IMAGE BOX */
+.imageBox {
+    position: relative;
+    width: 240px;
+    height: 360px;
+    overflow: hidden;
+}
+
+/* IMAGE */
+.image {
+    object-fit: cover;
+}
+
+/* ARROWS */
+.arrow {
+    position: absolute;
+    bottom: 8px;
+    z-index: 10;
+
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* arrow positions */
+.leftArrow {
+    right: 45px;
+}
+
+.rightArrow {
+    right: 8px;
+}
