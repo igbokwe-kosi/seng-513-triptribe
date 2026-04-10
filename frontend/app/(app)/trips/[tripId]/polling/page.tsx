@@ -24,6 +24,7 @@ type Poll = {
 const EMPTY_NEW_POLL = {
   name: '',
   desc: '',
+  tied: false,
   date: '',
   start_time: '',
   end_time: '',
@@ -148,9 +149,10 @@ export default function PollingPage() {
     if (!newPoll.name.trim() || !newPoll.date) return;
     setSubmitting(true);
     const token = localStorage.getItem('access_token');
-    const body: Record<string, string | number | null> = {
+    const body: Record<string, string | number | boolean | null> = {
       name: newPoll.name.trim(),
       desc: newPoll.desc.trim(),
+      tied_to_activity: newPoll.tied,
       date: newPoll.date,
       creator: currentUserId,
       start_time: newPoll.start_time || null,
@@ -407,6 +409,21 @@ export default function PollingPage() {
                 <input type='text' value={newPoll.desc}
                   onChange={(e) => setNewPoll({ ...newPoll, desc: e.target.value })}
                   placeholder='Enter Details' className={inputCls} />
+              </Field>
+
+              <Field label='Tied'>
+                <div className='space-y-4'>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="tied" checked={newPoll.tied === true}
+                    onChange={() => setNewPoll({ ...newPoll, tied: true})} />
+                    Yes
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="tied" checked={newPoll.tied === false}
+                    onChange={() => setNewPoll({ ...newPoll, tied: false})} />
+                    No
+                  </label>
+                </div>
               </Field>
 
               <Field label='Event Date'>
