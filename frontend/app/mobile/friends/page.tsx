@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import styles from "./page.module.css";
 import Header from "@/components/mobile/mobileHeader";
-
+import { useToast } from '@/lib/useToast';
+import { ToastContainer } from '@/components/Toast';
 
 type Friend = {
     id: number;
@@ -32,6 +33,7 @@ export default function MobileFriendsPage() {
     const [openDropdown, setOpenDropdown] = useState<number | null>(null);
     const [currentUserId, setCurrentUserId] = useState<number | null>(null);
     const apiBase = "http://localhost:8000/api";
+    const { toasts, showToast, dismissToast } = useToast();
     
     const getAuthHeaders = () => ({
         "Content-Type": "application/json",
@@ -101,7 +103,7 @@ export default function MobileFriendsPage() {
             });
             const data = await res.json();
             if (!res.ok) {
-                alert(data.error || "Failed to send request.");
+                showToast(data.error || "Failed to send request.", 'error');
                 return;
             }
             setInviteMessage("Invite sent successfully!");
@@ -125,7 +127,7 @@ export default function MobileFriendsPage() {
             await loadFriendRequests();
             await loadFriends();
         } catch {
-            alert("Unable to respond right now.");
+            showToast("Unable to respond right now.", 'error');
         }
     };
 
@@ -142,14 +144,14 @@ export default function MobileFriendsPage() {
             setFriendList((prev) => prev.filter((f) => f.id !== friendId));
             setOpenDropdown(null);
         } catch {
-            alert("Unable to remove friend right now.");
+            showToast("Unable to remove friend right now.", 'error');
         }
     };
 
 
     const handleCreateGroup = async () => {
         if (!newGroupName.trim()) {
-            alert("Enter a group name.");
+            showToast("Enter a group name.", 'error');
             return;
         }
         try {
@@ -160,13 +162,13 @@ export default function MobileFriendsPage() {
             });
             const data = await res.json();
             if (!res.ok) {
-                alert(data.error || "Failed to create group.");
+                showToast(data.error || "Failed to create group.", 'error');
                 return;
             }
             setGroups((prev) => [...prev, data]);
             setNewGroupName("");
         } catch {
-            alert("Something went wrong.");
+            showToast("Something went wrong.", 'error');
         }
     };
 
@@ -184,19 +186,21 @@ export default function MobileFriendsPage() {
             const data = await res.json();
 
             if (!res.ok) {
-                alert(data.error || "Failed to leave group");
+                showToast(data.error || "Failed to leave group", 'error');
                 return;
             }
 
             setGroups((prev) => prev.filter((g) => g.id !== groupId));
-            alert("You have left the group.");
+            showToast("You have left the group.", 'error');
         } catch {
-            alert("Something went wrong.");
+            showToast("Something went wrong.", 'error');
         }
     };
 
 
     return (
+        <>
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
         <main className={styles.container}>
             <Header />
 
@@ -418,5 +422,6 @@ export default function MobileFriendsPage() {
                 </div>
                 )}
         </main>
+        </>
     );
 }
