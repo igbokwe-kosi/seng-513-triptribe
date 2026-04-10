@@ -13,9 +13,11 @@ export default function HelpPage() {
     // for multiple pics
     const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-    const exampleImages = ["/palmbackground.png", "/triptribelogo.png", "/palmbackground.png"];
+    const itineraryImages = ["/help/it1.png", "/help/it2.png", "/help/it3.png", "/help/it4.png", "/help/it5.png", "/help/it6.png", "/help/it7.png"];
 
     const tripImages = ["/help/trips1.2.png", "/help/trips2.1.png", "/help/trips3.png","/help/trips4.png"];
+
+    const groupImages = ["/help/group1.png", "/help/group2.png", "/help/group3.png","/help/group4.png"];
 
 
     return (
@@ -107,7 +109,7 @@ export default function HelpPage() {
                             <br />
                             <br />
 
-                            <p>Leader</p>
+                            <p><strong>Leader</strong></p>
 
                             <p>
                                 Leaders have ultimate power, allowing them to veto votes in polls, create itinerary plans without polling, edit trip details, change roles of members, and much more.
@@ -115,7 +117,7 @@ export default function HelpPage() {
                             <br />
                             <br />
 
-                            <p>Member</p>
+                            <p><strong>Member</strong></p>
 
                             <p>
                                 Members have the ability to add polls and itinerary plans but must be polled and approved by leader.
@@ -124,7 +126,7 @@ export default function HelpPage() {
                             <br />
                             <br />
 
-                            <p>Viewer</p>
+                            <p><strong>Viewer</strong></p>
 
                             <p>
                                 Viewers are given view only abilities, allowing them to view planning without making any edits or polls.
@@ -206,20 +208,50 @@ export default function HelpPage() {
                 {activeTab === "groups" && (
                     <div className={styles.card}>
 
-                        {/* Image */}
                         <div className={styles.imageBox}>
+
+                            {/* only show arrows if multiple images */}
+                            {groupImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev - 1 + groupImages.length) % groupImages.length
+                                    )
+                                }>
+                                    {"<"}
+                                </button>
+                            )}
+
                             <Image
-                                src="/palmbackground.png"
-                                alt="Roles screenshot"
+                                src={groupImages[activeImageIndex]}
+                                alt="screenshot"
                                 fill
                                 className={styles.image}
                             />
+
+                            {groupImages.length > 1 && (
+                                <button onClick={() =>
+                                    setActiveImageIndex((prev) =>
+                                        (prev + 1) % groupImages.length
+                                    )
+                                }>
+                                    {">"}
+                                </button>
+                            )}
+
                         </div>
 
-                        {/* Text */}
                         <div className={styles.textBox}>
-                            <h2>Roles</h2>
-                            <p>Explanation goes here...</p>
+                            <h2>Groups</h2>
+                            <p>To create a group for easier trip planning, navigate to the friends tab on the top navigation bar. Once at the My Friends page, navigate down to "Groups". To create a new group enter the name of the group and click "Create Group", once created click edit to change the members, roles and add description.
+                            </p>
+
+                            <br />
+                            <br />
+
+                            <p>
+                                Note when you create a group you are defaulted to Leader role, to change this edit the group and transfer leadership.
+                            </p>
+
                         </div>
 
                     </div>
@@ -232,10 +264,10 @@ export default function HelpPage() {
                         <div className={styles.imageBox}>
 
                             {/* only show arrows if multiple images */}
-                            {exampleImages.length > 1 && (
+                            {itineraryImages.length > 1 && (
                                 <button onClick={() =>
                                     setActiveImageIndex((prev) =>
-                                        (prev - 1 + exampleImages.length) % exampleImages.length
+                                        (prev - 1 + itineraryImages.length) % itineraryImages.length
                                     )
                                 }>
                                     {"<"}
@@ -243,16 +275,16 @@ export default function HelpPage() {
                             )}
 
                             <Image
-                                src={exampleImages[activeImageIndex]}
+                                src={itineraryImages[activeImageIndex]}
                                 alt="screenshot"
                                 fill
                                 className={styles.image}
                             />
 
-                            {exampleImages.length > 1 && (
+                            {itineraryImages.length > 1 && (
                                 <button onClick={() =>
                                     setActiveImageIndex((prev) =>
-                                        (prev + 1) % exampleImages.length
+                                        (prev + 1) % itineraryImages.length
                                     )
                                 }>
                                     {">"}
@@ -263,7 +295,7 @@ export default function HelpPage() {
 
                         <div className={styles.textBox}>
                             <h2>Itinerary Details</h2>
-                            <p>Explanation...</p>
+                            <p>To create a itinerary event, navigate to the tips tab on the top navigation bar. Once at the Trips page, choose the trip you would like enter. Once on the specific trip detail page navigate down to "Itinerary" tab. Once on the itinerary detail page you must click "add" on the top. Once clicked you will be prompted to enter the itinerary details. Once submitted it will be added onto the calendar view. To edit simplify click the box of the intended itinerary you wish to change. </p>
                         </div>
 
                     </div>
